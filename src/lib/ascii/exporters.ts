@@ -306,11 +306,12 @@ function drawCheckerboard(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  tileSize = 12
+  tileSize = 12,
+  darkContrast = false
 ): void {
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = darkContrast ? "#1b1b1b" : "#ffffff";
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = "#e6e6e6";
+  ctx.fillStyle = darkContrast ? "#2a2a2a" : "#e6e6e6";
   for (let y = 0; y < height; y += tileSize) {
     for (let x = 0; x < width; x += tileSize) {
       if (((x / tileSize + y / tileSize) | 0) % 2 === 1) {
@@ -318,6 +319,31 @@ function drawCheckerboard(
       }
     }
   }
+}
+
+function shouldUseDarkCheckerboard(grid: AsciiGridResult): boolean {
+  let lumSum = 0;
+  let visibleCount = 0;
+
+  for (let row = 0; row < grid.rows; row += 1) {
+    const lineChars = Array.from(grid.lines[row] ?? "");
+    for (let col = 0; col < grid.columns; col += 1) {
+      if ((lineChars[col] ?? " ") === " ") {
+        continue;
+      }
+      const idx = (row * grid.columns + col) * 4;
+      if ((grid.cellRgba[idx + 3] ?? 0) === 0) {
+        continue;
+      }
+      const r = grid.cellRgba[idx] ?? 0;
+      const g = grid.cellRgba[idx + 1] ?? 0;
+      const b = grid.cellRgba[idx + 2] ?? 0;
+      lumSum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      visibleCount += 1;
+    }
+  }
+
+  return visibleCount > 0 && lumSum / visibleCount > 0.72;
 }
 
 export interface CanvasRenderOptions {
@@ -357,7 +383,13 @@ export function renderAsciiToCanvas(
     ctx.fillStyle = normalizeHexColor(grid.backgroundColorHex) ?? "#ffffff";
     ctx.fillRect(0, 0, metrics.width, metrics.height);
   } else if (options.showCheckerboardOnTransparent) {
-    drawCheckerboard(ctx, metrics.width, metrics.height, 10);
+    drawCheckerboard(
+      ctx,
+      metrics.width,
+      metrics.height,
+      10,
+      shouldUseDarkCheckerboard(grid)
+    );
   }
 
   ctx.font = `${metrics.fontSizePx.toFixed(2)}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;

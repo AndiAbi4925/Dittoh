@@ -453,3 +453,10 @@
 - Removed `RetroSpaceBackdrop.tsx` so Spacewar plays strictly inside the framed `DotMatrixHero` box.
 - Completed full repository rebranding from previous brand naming to `Dittoh` (`dittoh`, `Dittoh`, `DITTOH`) across components, metadata, storage keys, session cookies, URLs (`https://dittoh.vercel.app`), docs, and tests.
 - Upgraded Dark/Light switching (`src/lib/theme-transition.ts`, `ThemeToggle.tsx`, `globals.css`) to a native View Transitions API pixelated square wipe expanding in 8px-snapped ease-out `clip-path: inset(...)` steps directly from the toggle button, with CSS crossfade fallback and `prefers-reduced-motion` support.
+
+## Fix: Pure White / Pure Black Transparent PNG Silhouette Rendering
+
+- Fixed a bug in `src/lib/ascii/engine.ts` where pure white elements on transparent PNG backgrounds (or pure black transparent elements on dark backgrounds) mapped every opaque pixel to ramp index `0` (`" "` space), rendering a completely blank preview on Step 3.
+- Added an automatic alpha-silhouette fallback pass inside `convertRgbaToAsciiGrid` that preserves anti-aliased edge feathering via `avgAlpha / 255` whenever a transparent image would otherwise collapse into `< 5%` visible opaque glyphs.
+- Updated `renderAsciiToCanvas` (`src/lib/ascii/exporters.ts`) to switch the transparent preview checkerboard automatically to dark gray (`#1b1b1b` / `#2a2a2a`) when rendered ASCII glyphs are bright (`avgFgLum > 0.72`), keeping white Photo Colors cutouts legible while leaving exported PNGs truly transparent.
+- Added regression tests in `tests/ascii-engine.test.ts`.

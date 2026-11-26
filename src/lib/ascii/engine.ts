@@ -96,23 +96,29 @@ export function convertRgbaToAsciiGrid(
     : 1.0;
   const darkBackground = !settings.transparentBackground && bgLuminance < 0.45;
 
-  const cellRgba = new Uint8ClampedArray(columns * rows * 4);
+  const totalCells = columns * rows;
+  const cellRgba = new Uint8ClampedArray(totalCells * 4);
   const lines: string[] = new Array<string>(rows);
 
-  const ditherEnabled = Boolean(settings.dithering);
-  let errorRow = ditherEnabled ? new Float32Array(columns) : null;
-  let nextErrorRow = ditherEnabled ? new Float32Array(columns) : null;
+  const cellOpaque = new Uint8Array(totalCells);
+  const cellAlphaNorm = new Float32Array(totalCells);
+  const cellAdjustedLum = new Float32Array(totalCells);
+  const cellR = new Uint8Array(totalCells);
+  const cellG = new Uint8Array(totalCells);
+  const cellB = new Uint8Array(totalCells);
 
   const cellWidth = srcWidth / columns;
   const cellHeight = srcHeight / rows;
 
+  let opaqueCellCount = 0;
+  let transparentCellCount = 0;
+  let visibleOpaqueCount = 0;
+  let flippedVisibleOpaqueCount = 0;
+  const rampStartsWithSpace = ramp[0] === " ";
+
   for (let row = 0; row < rows; row += 1) {
     const yStart = clamp(Math.floor(row * cellHeight), 0, srcHeight - 1);
     const yEnd = clamp(Math.ceil((row + 1) * cellHeight), yStart + 1, srcHeight);
-    const rowChars = new Array<string>(columns);
-    if (nextErrorRow) {
-      nextErrorRow.fill(0);
-    }
 
     for (let col = 0; col < columns; col += 1) {
       const xStart = clamp(Math.floor(col * cellWidth), 0, srcWidth - 1);
@@ -144,14 +150,10 @@ export function convertRgbaToAsciiGrid(
       }
 
       const avgAlpha = pixelCount > 0 ? sumA / pixelCount : 0;
-      const cellIdx = (row * columns + col) * 4;
+      const flatIdx = row * columns + col;
 
       if (avgAlpha < alphaThreshold || weightTotal <= 0) {
-        rowChars[col] = " ";
-        cellRgba[cellIdx] = 0;
-        cellRgba[cellIdx + 1] = 0;
-        cellRgba[cellIdx + 2] = 0;
-        cellRgba[cellIdx + 3] = 0;
+        transparentCellCount += 1;
         continue;
       }
 
@@ -167,9 +169,67 @@ export function convertRgbaToAsciiGrid(
         settings.gamma
       );
 
+      cellOpaque[flatIdx] = 1;
+      cellAlphaNorm[flatIdx] = clamp(avgAlpha / 255, 0, 1);
+      cellAdjustedLum[flatIdx] = adjustedLum;
+      cellR[flatIdx] = r;
+      cellG[flatIdx] = g;
+      cellB[flatIdx] = b;
+      opaqueCellCount += 1;
+
+      let baseDensity = darkBackground ? adjustedLum : 1 - adjustedLum;
+      if (settings.invert) {
+        baseDensity = 1 - baseDensity;
+      }
+      if (clamp(Math.round(baseDensity * rampMaxIndex), 0, rampMaxIndex) > 0) {
+        visibleOpaqueCount += 1;
+      }
+      const flippedDensity = (1 - baseDensity) * (cellAlphaNorm[flatIdx] ?? 1);
+      if (clamp(Math.round(flippedDensity * rampMaxIndex), 0, rampMaxIndex) > 0) {
+        flippedVisibleOpaqueCount += 1;
+      }
+    }
+  }
+
+  // Transparent PNGs containing solid white (on light/transparent bg) or solid black
+  // (on dark bg) shapes would otherwise collapse entirely into space characters.
+  const useAlphaSilhouetteFallback =
+    rampStartsWithSpace &&
+    transparentCellCount > 0 &&
+    opaqueCellCount > 0 &&
+    visibleOpaqueCount / opaqueCellCount < 0.05 &&
+    flippedVisibleOpaqueCount > visibleOpaqueCount;
+
+  const ditherEnabled = Boolean(settings.dithering);
+  let errorRow = ditherEnabled ? new Float32Array(columns) : null;
+  let nextErrorRow = ditherEnabled ? new Float32Array(columns) : null;
+
+  for (let row = 0; row < rows; row += 1) {
+    const rowChars = new Array<string>(columns);
+    if (nextErrorRow) {
+      nextErrorRow.fill(0);
+    }
+
+    for (let col = 0; col < columns; col += 1) {
+      const flatIdx = row * columns + col;
+      const cellIdx = flatIdx * 4;
+
+      if (!cellOpaque[flatIdx]) {
+        rowChars[col] = " ";
+        cellRgba[cellIdx] = 0;
+        cellRgba[cellIdx + 1] = 0;
+        cellRgba[cellIdx + 2] = 0;
+        cellRgba[cellIdx + 3] = 0;
+        continue;
+      }
+
+      const adjustedLum = cellAdjustedLum[flatIdx] ?? 0;
       let densityTone = darkBackground ? adjustedLum : 1 - adjustedLum;
       if (settings.invert) {
         densityTone = 1 - densityTone;
+      }
+      if (useAlphaSilhouetteFallback) {
+        densityTone = (1 - densityTone) * (cellAlphaNorm[flatIdx] ?? 1);
       }
 
       let targetTone = densityTone;
@@ -200,9 +260,9 @@ export function convertRgbaToAsciiGrid(
       }
 
       if (settings.colorMode === "original") {
-        cellRgba[cellIdx] = r;
-        cellRgba[cellIdx + 1] = g;
-        cellRgba[cellIdx + 2] = b;
+        cellRgba[cellIdx] = cellR[flatIdx] ?? 0;
+        cellRgba[cellIdx + 1] = cellG[flatIdx] ?? 0;
+        cellRgba[cellIdx + 2] = cellB[flatIdx] ?? 0;
       } else if (settings.colorMode === "custom") {
         cellRgba[cellIdx] = customFgRgb.r;
         cellRgba[cellIdx + 1] = customFgRgb.g;

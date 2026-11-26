@@ -150,4 +150,69 @@ describe("ASCII engine and tonal math", () => {
     expect(ditheredUniqueChars.has(" ")).toBe(true);
     expect(ditheredUniqueChars.has("#")).toBe(true);
   });
+
+  it("renders pure white shapes on transparent PNG backgrounds instead of collapsing to spaces", () => {
+    // 10x10 transparent canvas with a pure white 4x4 star/block in the center
+    const width = 10;
+    const height = 10;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let y = 3; y < 7; y += 1) {
+      for (let x = 3; x < 7; x += 1) {
+        const idx = (y * width + x) * 4;
+        rgba[idx] = 255;
+        rgba[idx + 1] = 255;
+        rgba[idx + 2] = 255;
+        rgba[idx + 3] = 255;
+      }
+    }
+
+    const result = convertRgbaToAsciiGrid(rgba, width, height, {
+      ...DEFAULT_ASCII_SETTINGS,
+      presetId: "minimal",
+      columns: 10,
+      aspectRatioCorrection: 1.0,
+      colorMode: "custom",
+      customForegroundHex: "#000000",
+      customBackgroundHex: "#ffffff",
+      transparentBackground: true,
+      invert: false,
+    });
+
+    // Transparent corners remain empty spaces
+    expect(result.lines[0]?.charAt(0)).toBe(" ");
+    expect(result.lines[9]?.charAt(9)).toBe(" ");
+    // Opaque pure-white center renders dense visible glyph ('#')
+    expect(result.lines[4]?.charAt(4)).toBe("#");
+    expect(result.lines[5]?.charAt(5)).toBe("#");
+  });
+
+  it("renders pure black shapes on transparent PNG backgrounds when using a dark background", () => {
+    const width = 8;
+    const height = 8;
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let y = 2; y < 6; y += 1) {
+      for (let x = 2; x < 6; x += 1) {
+        const idx = (y * width + x) * 4;
+        rgba[idx] = 0;
+        rgba[idx + 1] = 0;
+        rgba[idx + 2] = 0;
+        rgba[idx + 3] = 255;
+      }
+    }
+
+    const result = convertRgbaToAsciiGrid(rgba, width, height, {
+      ...DEFAULT_ASCII_SETTINGS,
+      presetId: "minimal",
+      columns: 8,
+      aspectRatioCorrection: 1.0,
+      colorMode: "custom",
+      customForegroundHex: "#ffffff",
+      customBackgroundHex: "#000000",
+      transparentBackground: false,
+      invert: false,
+    });
+
+    expect(result.lines[0]?.charAt(0)).toBe(" ");
+    expect(result.lines[3]?.charAt(3)).toBe("#");
+  });
 });
