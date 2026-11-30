@@ -220,6 +220,37 @@ export function StepStyleView() {
     clearHistory,
   } = useConverterSession();
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey && canUndoSettings) {
+        event.preventDefault();
+        undoSettings();
+      } else if (
+        ((key === "z" && event.shiftKey) || (key === "y" && !event.shiftKey)) &&
+        canRedoSettings
+      ) {
+        event.preventDefault();
+        redoSettings();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [canRedoSettings, canUndoSettings, redoSettings, undoSettings]);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}

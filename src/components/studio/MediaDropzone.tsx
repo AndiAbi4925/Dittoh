@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconCloseCross, IconUploadGrid } from "@/components/BrandMark";
 import type { AspectCropPreset, ImageFramingState } from "@/lib/ascii/types";
+import {
+  extractMediaFileFromClipboardData,
+  normalizeClipboardMediaFile,
+  readImageFromAsyncClipboard,
+} from "@/lib/media/clipboard";
 import type { ProceduralSampleVariant } from "@/lib/media/sample-assets";
 import {
   DEFAULT_IMAGE_FRAMING,
@@ -65,8 +70,10 @@ export function MediaDropzone({
 
   const [isDragging, setIsDragging] = useState(false);
   const [pasteNotice, setPasteNotice] = useState<string | null>(null);
+  const [pasteError, setPasteError] = useState<string | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const lastPasteHandledAtRef = useRef<number>(0);
 
   const acceptValue = buildAcceptAttribute(enabledRawFormats);
 
@@ -161,55 +168,93 @@ export function MediaDropzone({
     onFileSelected(file);
   };
 
-  // Global Cmd+V / Ctrl+V clipboard image paste on Step 1
+  const handlePasteFromButton = useCallback(async () => {
+    if (disabled) {
+      return;
+    }
+    setPasteError(null);
+    setCameraError(null);
+    const result = await readImageFromAsyncClipboard();
+    if (!result.ok) {
+      setPasteError(result.message);
+      return;
+    }
+    stopCamera();
+    setPasteNotice(`Pasted ${result.file.name} from clipboard.`);
+    onFileSelected(result.file);
+    window.setTimeout(() => setPasteNotice(null), 2600);
+  }, [disabled, onFileSelected, stopCamera]);
+
+  // Global Cmd+V / Ctrl+V clipboard paste on Step 1 (Safari, Chrome, Firefox, and Finder files)
   useEffect(() => {
     if (disabled) {
       return;
     }
+
+    const isEditableTarget = (target: EventTarget | null): boolean => {
+      const el = target as HTMLElement | null;
+      return Boolean(
+        el &&
+          (el.tagName === "INPUT" ||
+            el.tagName === "TEXTAREA" ||
+            el.isContentEditable)
+      );
+    };
+
     const handlePaste = (event: ClipboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      if (isEditableTarget(event.target)) {
+        return;
+      }
+
+      const rawFile = extractMediaFileFromClipboardData(event.clipboardData);
+      lastPasteHandledAtRef.current = Date.now();
+
+      if (!rawFile) {
+        setPasteError(
+          "No image found in your clipboard. Copy a photo or screenshot first, or click Paste Image."
+        );
+        return;
+      }
+
+      event.preventDefault();
+      setPasteError(null);
+      void normalizeClipboardMediaFile(rawFile).then((normalized) => {
+        stopCamera();
+        setPasteNotice(`Pasted ${normalized.name} from clipboard.`);
+        onFileSelected(normalized);
+        window.setTimeout(() => setPasteNotice(null), 2600);
+      });
+    };
+
+    // Safari on macOS often omits the `paste` event when focus is on non-editable page chrome.
+    // Fallback to Async Clipboard API shortly after Cmd+V / Ctrl+V if `paste` did not fire.
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
+        isEditableTarget(event.target) ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== "v"
       ) {
         return;
       }
 
-      const items = event.clipboardData?.items;
-      if (!items) {
-        return;
-      }
-
-      for (let i = 0; i < items.length; i += 1) {
-        const item = items[i];
-        if (item && item.kind === "file" && item.type.startsWith("image/")) {
-          const rawFile = item.getAsFile();
-          if (rawFile) {
-            event.preventDefault();
-            const ext = rawFile.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
-            const namedFile =
-              rawFile.name && rawFile.name.includes(".")
-                ? rawFile
-                : new File([rawFile], `pasted-image.${ext}`, {
-                    type: rawFile.type || "image/png",
-                  });
-            setPasteNotice(`Pasted ${namedFile.name} from clipboard.`);
-            stopCamera();
-            onFileSelected(namedFile);
-            window.setTimeout(() => setPasteNotice(null), 2600);
-            return;
-          }
+      const pressedAt = Date.now();
+      window.setTimeout(() => {
+        if (lastPasteHandledAtRef.current >= pressedAt) {
+          return;
         }
-      }
+        void handlePasteFromButton();
+      }, 120);
     };
 
-    window.addEventListener("paste", handlePaste);
+    document.addEventListener("paste", handlePaste, true);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("paste", handlePaste);
+      document.removeEventListener("paste", handlePaste, true);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [disabled, onFileSelected, stopCamera]);
+  }, [disabled, handlePasteFromButton, onFileSelected, stopCamera]);
 
   if (decoded && fileName) {
     const framingModified = !isDefaultFraming(framing);
@@ -332,6 +377,15 @@ export function MediaDropzone({
           </p>
         )}
 
+        {pasteError && (
+          <p
+            role="alert"
+            className="border border-[#d71921] bg-[#ffffff] px-3 py-2 text-xs text-[#d71921]"
+          >
+            {pasteError}
+          </p>
+        )}
+
         <input
           ref={inputRef}
           type="file"
@@ -450,24 +504,32 @@ export function MediaDropzone({
             <button
               type="button"
               disabled={disabled}
-              onClick={() => void startCamera()}
+              onClick={() => void handlePasteFromButton()}
               className="dittoh-btn min-h-[46px] border border-[#000000] bg-[#ffffff] px-5 py-3 text-xs text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] disabled:opacity-50"
+            >
+              Paste Image
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => void startCamera()}
+              className="dittoh-btn min-h-[46px] border border-[#d4d4d4] bg-[#ffffff] px-5 py-3 text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4] disabled:opacity-50"
             >
               Use Camera
             </button>
           </div>
 
-          {cameraError && (
+          {(cameraError || pasteError) && (
             <p
               role="alert"
               className="border border-[#d71921] bg-[#ffffff] px-3 py-2 text-xs text-[#d71921]"
             >
-              {cameraError}
+              {cameraError ?? pasteError}
             </p>
           )}
 
           <p className="font-mono text-[11px] text-[#525252]">
-            or press <kbd className="border border-[#d4d4d4] bg-[#f4f4f4] px-1.5 py-0.5 text-[#000000]">⌘V</kbd> /{" "}
+            or press <kbd className="border border-[#d4d4d4] bg-[#f4f4f4] px-1.5 py-0.5 text-[#000000]">Cmd+V</kbd> /{" "}
             <kbd className="border border-[#d4d4d4] bg-[#f4f4f4] px-1.5 py-0.5 text-[#000000]">Ctrl+V</kbd> to paste from clipboard
           </p>
 
