@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { DEFAULT_ASCII_SETTINGS, sanitizeCharacterRamp } from "@/lib/ascii/presets";
+import {
+  DEFAULT_ASCII_EFFECTS,
+  DEFAULT_ASCII_SETTINGS,
+  sanitizeCharacterRamp,
+} from "@/lib/ascii/presets";
 import type {
   AsciiConversionSettings,
   AsciiHistoryEntry,
@@ -21,11 +25,47 @@ const asciiPresetIdSchema = z.enum([
   "detailed",
   "minimal",
   "blocks",
+  "braille",
+  "quadrants",
+  "dots",
+  "bars",
   "binary",
+  "katakana",
+  "edge",
   "custom",
 ]);
 
 const asciiColorModeSchema = z.enum(["monochrome", "original", "custom"]);
+
+const asciiDitherModeSchema = z.enum([
+  "none",
+  "floyd-steinberg",
+  "atkinson",
+  "bayer-4x4",
+  "bayer-8x8",
+]);
+
+const asciiPaletteIdSchema = z.enum([
+  "none",
+  "terminal-green",
+  "amber-crt",
+  "gameboy",
+  "blueprint",
+  "risograph",
+  "sepia",
+  "cyberpunk",
+]);
+
+const asciiEffectsSchema = z
+  .object({
+    backdropOpacity: z.number().finite().min(0).max(100).default(0),
+    backdropBlurPx: z.number().finite().min(0).max(32).default(10),
+    scanlines: z.number().finite().min(0).max(100).default(0),
+    glow: z.number().finite().min(0).max(100).default(0),
+    vignette: z.number().finite().min(0).max(100).default(0),
+    grain: z.number().finite().min(0).max(100).default(0),
+  })
+  .default({ ...DEFAULT_ASCII_EFFECTS });
 
 const hexStringSchema = z
   .string()
@@ -51,6 +91,9 @@ const asciiSettingsSchema = z.object({
   gamma: z.number().finite().min(0.25).max(3.0),
   alphaThreshold: z.number().finite().min(0).max(254).transform((n) => Math.round(n)),
   dithering: z.boolean().default(false),
+  ditherMode: asciiDitherModeSchema.optional(),
+  paletteId: asciiPaletteIdSchema.default("none"),
+  effects: asciiEffectsSchema,
 });
 
 const savedPresetSchema = z.object({
@@ -75,7 +118,9 @@ const historyEntrySchema = z.object({
 
 const historyListSchema = z.array(historyEntrySchema).max(MAX_HISTORY_ENTRIES);
 
-function resolveStorage(customStorage?: Pick<Storage, "getItem" | "setItem" | "removeItem">): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
+function resolveStorage(
+  customStorage?: Pick<Storage, "getItem" | "setItem" | "removeItem">
+): Pick<Storage, "getItem" | "setItem" | "removeItem"> | null {
   if (customStorage) {
     return customStorage;
   }
@@ -106,9 +151,76 @@ export function cloneAsciiSettings(
 ): AsciiConversionSettings {
   const parsed = asciiSettingsSchema.safeParse(settings);
   if (parsed.success) {
-    return parsed.data;
+    const resolvedDither =
+      parsed.data.ditherMode ??
+      (parsed.data.dithering ? "floyd-steinberg" : "none");
+    return {
+      ...parsed.data,
+      ditherMode: resolvedDither,
+      dithering: resolvedDither !== "none",
+    };
   }
-  return { ...DEFAULT_ASCII_SETTINGS };
+  return {
+    ...DEFAULT_ASCII_SETTINGS,
+    effects: { ...DEFAULT_ASCII_EFFECTS },
+  };
+}
+
+/**
+ * Encodes settings into a compact URL-safe token for sharing custom Dittoh looks.
+ */
+export function encodeShareableRecipe(settings: AsciiConversionSettings): string {
+  const clean = cloneAsciiSettings(settings);
+  const json = JSON.stringify(clean);
+  if (typeof btoa === "function") {
+    const bytes = new TextEncoder().encode(json);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i] ?? 0);
+    }
+    return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  }
+  return Buffer.from(json, "utf8").toString("base64url");
+}
+
+export function decodeShareableRecipe(
+  token: string | null | undefined
+): AsciiConversionSettings | null {
+  if (!token || token.length > 2048) {
+    return null;
+  }
+  try {
+    let json: string;
+    if (typeof atob === "function") {
+      const padded = token
+        .replaceAll("-", "+")
+        .replaceAll("_", "/")
+        .padEnd(Math.ceil(token.length / 4) * 4, "=");
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      json = new TextDecoder().decode(bytes);
+    } else {
+      json = Buffer.from(token, "base64url").toString("utf8");
+    }
+    const decoded: unknown = JSON.parse(json);
+    const parsed = asciiSettingsSchema.safeParse(decoded);
+    if (!parsed.success) {
+      return null;
+    }
+    const resolvedDither =
+      parsed.data.ditherMode ??
+      (parsed.data.dithering ? "floyd-steinberg" : "none");
+    return {
+      ...parsed.data,
+      ditherMode: resolvedDither,
+      dithering: resolvedDither !== "none",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function loadSavedPresets(

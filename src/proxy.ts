@@ -18,6 +18,9 @@ export function proxy(request: NextRequest): NextResponse {
       originHeader: request.headers.get("origin"),
       requestUrl: request.url,
       secFetchSite: request.headers.get("sec-fetch-site"),
+      hostHeader:
+        request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+      forwardedProto: request.headers.get("x-forwarded-proto"),
     });
 
     if (!cors.allowed) {

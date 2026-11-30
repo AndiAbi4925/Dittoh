@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { AsciiControlsPanel } from "@/components/studio/AsciiControlsPanel";
 import { AsciiExportPanel } from "@/components/studio/AsciiExportPanel";
+import { AsciiMotionPanel } from "@/components/studio/AsciiMotionPanel";
 import { AsciiPresetsHistoryPanel } from "@/components/studio/AsciiPresetsHistoryPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
 import { BackgroundRemovalPanel } from "@/components/studio/BackgroundRemovalPanel";
@@ -15,6 +16,7 @@ import {
   MissingPhotoCard,
   StepStatusBanners,
 } from "@/components/studio/StepProgressHeader";
+import { resolvePresetRamp } from "@/lib/ascii/presets";
 
 const STEP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -30,9 +32,14 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
     fileName,
     fileSizeBytes,
     decoded,
+    framing,
     isBusy,
     handleFileSelected,
     handleSampleSelected,
+    rotatePhotoCw,
+    toggleFlipHorizontal,
+    setAspectCrop,
+    resetFraming,
     handleClear,
   } = useConverterSession();
 
@@ -64,7 +71,7 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
             Choose a photo
           </h1>
           <p className="text-sm text-[#525252]">
-            Step 1 of 4. Pick an image from your device or start with a sample.
+            Step 1 of 4. Pick, drop, or paste an image from your clipboard, or start with a sample.
           </p>
         </div>
         <Link
@@ -84,8 +91,13 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
         fileName={fileName}
         fileSizeBytes={fileSizeBytes}
         decoded={decoded}
+        framing={framing}
         onFileSelected={(file) => void handleFileSelected(file)}
         onSampleSelected={(variant) => void handleSampleSelected(variant)}
+        onRotateCw={rotatePhotoCw}
+        onToggleFlipH={toggleFlipHorizontal}
+        onAspectCropChange={setAspectCrop}
+        onResetFraming={resetFraming}
         onClear={handleClear}
       />
 
@@ -147,7 +159,7 @@ export function StepBackgroundView() {
       ) : (
         <>
           <BackgroundRemovalPanel
-            key={fileName ?? "photo"}
+            key={`${fileName ?? "photo"}-${decoded.width}x${decoded.height}`}
             decoded={decoded}
             cutout={cutout}
             useCutout={useCutout}
@@ -187,6 +199,8 @@ export function StepStyleView() {
     activeGrid,
     settings,
     settingsEpoch,
+    canUndoSettings,
+    canRedoSettings,
     isRendering,
     renderError,
     exportWidthPx,
@@ -194,6 +208,10 @@ export function StepStyleView() {
     history,
     historyEnabled,
     setSettings,
+    undoSettings,
+    redoSettings,
+    shuffleSettings,
+    applyRecipe,
     resetSettings,
     applySettings,
     savePreset,
@@ -214,8 +232,7 @@ export function StepStyleView() {
           Customize style
         </h1>
         <p className="text-sm text-[#525252]">
-          Step 3 of 4. Adjust detail, character style, and colors while checking
-          the live preview.
+          Step 3 of 4. Try a one-click recipe or dial in character set, palettes, dithering, and backdrop effects.
         </p>
       </div>
 
@@ -250,6 +267,12 @@ export function StepStyleView() {
                 settingsEpoch={settingsEpoch}
                 onChange={setSettings}
                 onReset={resetSettings}
+                onUndo={undoSettings}
+                onRedo={redoSettings}
+                canUndo={canUndoSettings}
+                canRedo={canRedoSettings}
+                onShuffle={shuffleSettings}
+                onApplyRecipe={applyRecipe}
               />
 
               <AsciiPresetsHistoryPanel
@@ -314,7 +337,7 @@ export function StepExportView() {
           Save your art
         </h1>
         <p className="text-sm text-[#525252]">
-          Step 4 of 4. Copy the text or download a file to your device.
+          Step 4 of 4. Copy text or PNG, preview in Terminal or Poster frames, or download in 8 formats.
         </p>
       </div>
 
@@ -330,6 +353,7 @@ export function StepExportView() {
             onExport={handleExport}
             isExporting={isExporting}
             exportNotice={exportNotice}
+            sourceImage={activeBufferPayload}
           />
 
           <AsciiPreviewCanvas
@@ -338,6 +362,18 @@ export function StepExportView() {
             isRendering={isRendering}
             fileName={fileName ?? "dittoh-image"}
             exportWidthPx={exportWidthPx}
+            compareImage={activeBufferPayload}
+            enableContextFrames
+          />
+
+          <AsciiMotionPanel
+            grid={activeGrid}
+            fileName={fileName ?? "dittoh-image"}
+            fontSizePx={settings.fontSizePx}
+            characterSpacingPx={settings.characterSpacingPx}
+            ramp={resolvePresetRamp(settings.presetId, settings.customCharacters)}
+            effects={settings.effects}
+            sourceImage={activeBufferPayload}
           />
 
           <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">

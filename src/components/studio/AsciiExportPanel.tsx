@@ -3,10 +3,13 @@
 import { useMemo, useState } from "react";
 import { IconCopy } from "@/components/BrandMark";
 import {
+  type CanvasSourceImage,
   computeGridMetrics,
+  exportAsciiAsPngBlob,
   exportAsciiAsTxt,
   resolveSafeExportConfig,
 } from "@/lib/ascii/exporters";
+import { encodeShareableRecipe } from "@/lib/ascii/storage";
 import type {
   AsciiConversionSettings,
   AsciiExportFormat,
@@ -21,6 +24,7 @@ interface AsciiExportPanelProps {
   onExport: (format: AsciiExportFormat) => Promise<void>;
   isExporting: AsciiExportFormat | null;
   exportNotice: string | null;
+  sourceImage?: CanvasSourceImage | null;
 }
 
 const EXPORT_FORMATS: ReadonlyArray<{
@@ -28,11 +32,14 @@ const EXPORT_FORMATS: ReadonlyArray<{
   label: string;
   spec: string;
 }> = [
-  { format: "png", label: "PNG", spec: "Image" },
+  { format: "png", label: "PNG", spec: "Lossless image" },
+  { format: "jpg", label: "JPG", spec: "Compact photo" },
+  { format: "svg", label: "SVG", spec: "Scalable vector" },
   { format: "txt", label: "TXT", spec: "Plain text" },
-  { format: "md", label: "MD", spec: "Markdown" },
-  { format: "svg", label: "SVG", spec: "Vector" },
-  { format: "html", label: "HTML", spec: "Webpage" },
+  { format: "md", label: "MD", spec: "Markdown block" },
+  { format: "html", label: "HTML", spec: "Webpage file" },
+  { format: "ansi", label: "ANSI", spec: "Terminal color" },
+  { format: "react", label: "REACT", spec: "TSX component" },
 ];
 
 const WIDTH_PRESETS = [800, 1400, 2400, 3200] as const;
@@ -46,9 +53,11 @@ export function AsciiExportPanel({
   onExport,
   isExporting,
   exportNotice,
+  sourceImage = null,
 }: AsciiExportPanelProps) {
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState<string | null>(null);
+  const [actionStatus, setActionStatus] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<"text" | "png" | "link" | null>(null);
 
   const plainTextLength = useMemo(() => {
     if (!grid) {
@@ -72,20 +81,83 @@ export function AsciiExportPanel({
     return { width: metrics.width, height: metrics.height };
   }, [exportWidthPx, grid, settings.characterSpacingPx, settings.fontSizePx]);
 
+  const flashCopied = (key: "text" | "png" | "link", message: string) => {
+    setActionError(null);
+    setActionStatus(message);
+    setCopiedKey(key);
+    window.setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 2000);
+  };
+
   const handleCopyText = async () => {
-    setCopyError(null);
+    setActionError(null);
     if (!grid || typeof navigator === "undefined" || !navigator.clipboard) {
-      setCopied(false);
-      setCopyError("Clipboard access is unavailable in this browser. Download TXT instead.");
+      setActionError(
+        "Clipboard access is unavailable in this browser. Download TXT instead."
+      );
       return;
     }
     try {
       await navigator.clipboard.writeText(exportAsciiAsTxt(grid));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      flashCopied("text", "Plain ASCII text copied to your clipboard.");
     } catch {
-      setCopied(false);
-      setCopyError("Could not copy to clipboard. Download the TXT file below instead.");
+      setActionError(
+        "Could not copy to clipboard. Download the TXT file below instead."
+      );
+    }
+  };
+
+  const handleCopyPng = async () => {
+    setActionError(null);
+    if (
+      !grid ||
+      typeof navigator === "undefined" ||
+      !navigator.clipboard ||
+      typeof ClipboardItem === "undefined"
+    ) {
+      setActionError(
+        "Image clipboard copy is not supported in this browser. Download PNG below instead."
+      );
+      return;
+    }
+    try {
+      const blob = await exportAsciiAsPngBlob(
+        grid,
+        {
+          targetWidthPx: exportWidthPx,
+          fontSizePx: settings.fontSizePx,
+          characterSpacingPx: settings.characterSpacingPx,
+        },
+        { effects: settings.effects, sourceImage }
+      );
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
+      flashCopied("png", "PNG image copied to your clipboard.");
+    } catch {
+      setActionError(
+        "Could not copy PNG to clipboard. Download the PNG file below instead."
+      );
+    }
+  };
+
+  const handleShareStyleLink = async () => {
+    setActionError(null);
+    if (typeof window === "undefined" || !navigator.clipboard) {
+      setActionError("Clipboard access is unavailable in this browser.");
+      return;
+    }
+    try {
+      const token = encodeShareableRecipe(settings);
+      const url = `${window.location.origin}/convert/photo?recipe=${encodeURIComponent(token)}`;
+      await navigator.clipboard.writeText(url);
+      flashCopied(
+        "link",
+        "Shareable Dittoh style link copied. Anyone opening it loads your exact recipe."
+      );
+    } catch {
+      setActionError("Could not copy style link to clipboard.");
     }
   };
 
@@ -97,21 +169,44 @@ export function AsciiExportPanel({
             Download or Copy
           </h2>
           <p className="mt-1 text-xs text-[#525252]">
-            Copy plain text or pick a file format below.
+            Copy text, PNG image, or a shareable style link, or export in 8 free formats.
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={!grid}
-          onClick={() => {
-            void handleCopyText();
-          }}
-          className="dittoh-btn min-h-[42px] border border-[#000000] bg-[#000000] px-5 py-2.5 text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-40"
-        >
-          <IconCopy className="h-3.5 w-3.5" />
-          <span>{copied ? "Copied!" : "Copy Text"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={!grid}
+            onClick={() => {
+              void handleCopyText();
+            }}
+            className="dittoh-btn min-h-[42px] border border-[#000000] bg-[#000000] px-4 py-2.5 text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-40"
+          >
+            <IconCopy className="h-3.5 w-3.5" />
+            <span>{copiedKey === "text" ? "Copied!" : "Copy Text"}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!grid}
+            onClick={() => {
+              void handleCopyPng();
+            }}
+            className="dittoh-btn min-h-[42px] border border-[#000000] bg-[#ffffff] px-4 py-2.5 text-xs text-[#000000] hover:bg-[#000000] hover:text-[#ffffff] disabled:opacity-40"
+          >
+            <span>{copiedKey === "png" ? "PNG Copied!" : "Copy PNG"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              void handleShareStyleLink();
+            }}
+            className="dittoh-btn min-h-[42px] border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2.5 font-mono text-[11px] text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+          >
+            {copiedKey === "link" ? "Link Copied!" : "Share Style Link"}
+          </button>
+        </div>
       </div>
 
       <div className="mt-5 space-y-5">
@@ -145,7 +240,7 @@ export function AsciiExportPanel({
         <div className="space-y-2.5 border border-[#e5e5e5] bg-[#f4f4f4] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <label htmlFor="export-width-px" className="font-medium text-[#000000]">
-              Image width (PNG, SVG, HTML)
+              Image width (PNG, JPG, SVG, HTML)
             </label>
             <span className="font-mono text-[#525252]">
               {outputDimensions
@@ -187,7 +282,7 @@ export function AsciiExportPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {EXPORT_FORMATS.map((item) => {
             const busy = isExporting === item.format;
             return (
@@ -198,7 +293,7 @@ export function AsciiExportPanel({
                 onClick={() => {
                   void onExport(item.format);
                 }}
-                className="dittoh-btn flex flex-col items-start border border-[#d4d4d4] bg-[#ffffff] px-4 py-3.5 text-left text-[#000000] hover:border-[#000000] hover:bg-[#000000] hover:text-[#ffffff] disabled:opacity-40"
+                className="dittoh-btn flex flex-col items-start border border-[#d4d4d4] bg-[#ffffff] px-4 py-3 text-left text-[#000000] hover:border-[#000000] hover:bg-[#000000] hover:text-[#ffffff] disabled:opacity-40"
               >
                 <span className="font-mono text-sm font-medium">
                   {busy ? "Saving..." : item.label}
@@ -211,22 +306,22 @@ export function AsciiExportPanel({
           })}
         </div>
 
-        {copyError && (
+        {actionError && (
           <div
             role="alert"
             className="border border-[#d71921] bg-[#ffffff] px-4 py-2.5 text-xs text-[#d71921]"
           >
-            {copyError}
+            {actionError}
           </div>
         )}
 
-        {copied && !copyError && (
+        {actionStatus && !actionError && (
           <div
             role="status"
             aria-live="polite"
             className="border border-[#000000] bg-[#f4f4f4] px-4 py-2.5 text-xs text-[#000000]"
           >
-            Plain ASCII text copied to your clipboard.
+            {actionStatus}
           </div>
         )}
 

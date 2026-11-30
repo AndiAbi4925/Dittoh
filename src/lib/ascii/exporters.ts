@@ -1,4 +1,9 @@
-import type { AsciiExportConfig, AsciiGridResult } from "@/lib/ascii/types";
+import { resolveEffectsConfig } from "@/lib/ascii/presets";
+import type {
+  AsciiEffectsConfig,
+  AsciiExportConfig,
+  AsciiGridResult,
+} from "@/lib/ascii/types";
 import { normalizeHexColor } from "@/lib/media/colors";
 
 const MAX_EXPORT_DIM_PX = 4096;
@@ -71,12 +76,14 @@ function rgbToHex(r: number, g: number, b: number): string {
 interface ColorRun {
   text: string;
   colorHex: string | null;
+  rgb: [number, number, number] | null;
 }
 
 function extractRowColorRuns(grid: AsciiGridResult, row: number): ColorRun[] {
   const lineChars = Array.from(grid.lines[row] ?? "");
   const runs: ColorRun[] = [];
   let currentColor: string | null = null;
+  let currentRgb: [number, number, number] | null = null;
   let currentChars: string[] = [];
 
   for (let col = 0; col < grid.columns; col += 1) {
@@ -84,19 +91,17 @@ function extractRowColorRuns(grid: AsciiGridResult, row: number): ColorRun[] {
     const alpha = grid.cellRgba[idx + 3] ?? 0;
     const ch = lineChars[col] ?? " ";
 
-    const cellHex =
-      alpha > 0
-        ? rgbToHex(
-            grid.cellRgba[idx] ?? 0,
-            grid.cellRgba[idx + 1] ?? 0,
-            grid.cellRgba[idx + 2] ?? 0
-          )
-        : null;
-
+    const r = grid.cellRgba[idx] ?? 0;
+    const g = grid.cellRgba[idx + 1] ?? 0;
+    const b = grid.cellRgba[idx + 2] ?? 0;
+    const cellHex = alpha > 0 ? rgbToHex(r, g, b) : null;
     const effectiveColor = ch === " " || cellHex === null ? null : cellHex;
+    const effectiveRgb: [number, number, number] | null =
+      effectiveColor === null ? null : [r, g, b];
 
     if (currentChars.length === 0) {
       currentColor = effectiveColor;
+      currentRgb = effectiveRgb;
       currentChars.push(ch);
       continue;
     }
@@ -104,14 +109,23 @@ function extractRowColorRuns(grid: AsciiGridResult, row: number): ColorRun[] {
     if (effectiveColor === currentColor) {
       currentChars.push(ch);
     } else {
-      runs.push({ text: currentChars.join(""), colorHex: currentColor });
+      runs.push({
+        text: currentChars.join(""),
+        colorHex: currentColor,
+        rgb: currentRgb,
+      });
       currentColor = effectiveColor;
+      currentRgb = effectiveRgb;
       currentChars = [ch];
     }
   }
 
   if (currentChars.length > 0) {
-    runs.push({ text: currentChars.join(""), colorHex: currentColor });
+    runs.push({
+      text: currentChars.join(""),
+      colorHex: currentColor,
+      rgb: currentRgb,
+    });
   }
 
   return runs;
@@ -141,6 +155,111 @@ export function exportAsciiAsMarkdown(
     : "";
   const header = safeTitle ? `# ${safeTitle}\n\n` : "";
   return `${header}${fence}text\n${body}\n${fence}\n`;
+}
+
+/**
+ * Exports 24-bit TrueColor ANSI escape sequences for terminal playback (`cat file.ans`).
+ */
+export function exportAsciiAsAnsi(grid: AsciiGridResult): string {
+  const ESC = "\x1b";
+  const RESET = `${ESC}[0m`;
+  const renderedRows: string[] = [];
+
+  for (let row = 0; row < grid.rows; row += 1) {
+    const runs = extractRowColorRuns(grid, row);
+    const parts: string[] = [];
+    let activeEscape = false;
+
+    for (const run of runs) {
+      if (run.rgb) {
+        const [r, g, b] = run.rgb;
+        parts.push(`${ESC}[38;2;${r};${g};${b}m${run.text}`);
+        activeEscape = true;
+      } else {
+        if (activeEscape) {
+          parts.push(RESET);
+          activeEscape = false;
+        }
+        parts.push(run.text);
+      }
+    }
+    if (activeEscape) {
+      parts.push(RESET);
+    }
+    renderedRows.push(parts.join(""));
+  }
+
+  return `${renderedRows.join("\n")}\n`;
+}
+
+/**
+ * Exports a self-contained, zero-dependency React TSX component.
+ */
+export function exportAsciiAsReactComponent(
+  grid: AsciiGridResult,
+  rawTitle = "DittohAsciiArt",
+  partialConfig?: Partial<AsciiExportConfig>
+): string {
+  const config = resolveSafeExportConfig(grid, partialConfig);
+  const bgHex = grid.backgroundColorHex
+    ? normalizeHexColor(grid.backgroundColorHex)
+    : null;
+  const defaultFgHex = normalizeHexColor(grid.defaultForegroundHex) ?? "#000000";
+
+  const rowsData: Array<Array<[string, string | null]>> = [];
+  for (let row = 0; row < grid.rows; row += 1) {
+    const runs = extractRowColorRuns(grid, row);
+    rowsData.push(
+      runs.map((run) => [
+        stripXmlControlChars(run.text),
+        run.colorHex ? (normalizeHexColor(run.colorHex) ?? defaultFgHex) : null,
+      ])
+    );
+  }
+
+  const safeLabel = stripXmlControlChars(rawTitle).replaceAll('"', "'").slice(0, 80);
+
+  return [
+    `import type { CSSProperties } from "react";`,
+    ``,
+    `const ROWS: ReadonlyArray<ReadonlyArray<readonly [string, string | null]>> = ${JSON.stringify(rowsData)};`,
+    ``,
+    `export function DittohAsciiArt({ style }: { style?: CSSProperties }) {`,
+    `  return (`,
+    `    <pre`,
+    `      aria-label=${JSON.stringify(safeLabel || "Dittoh ASCII art")}`,
+    `      style={{`,
+    `        margin: 0,`,
+    `        padding: "16px",`,
+    `        overflowX: "auto",`,
+    `        backgroundColor: ${JSON.stringify(bgHex ?? "transparent")},`,
+    `        color: ${JSON.stringify(defaultFgHex)},`,
+    `        fontFamily: 'ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace',`,
+    `        fontSize: "${config.fontSizePx}px",`,
+    `        lineHeight: 1.18,`,
+    `        letterSpacing: "${config.characterSpacingPx}px",`,
+    `        whiteSpace: "pre",`,
+    `        ...style,`,
+    `      }}`,
+    `    >`,
+    `      {ROWS.map((runs, rowIndex) => (`,
+    `        <span key={rowIndex} style={{ display: "block" }}>`,
+    `          {runs.map(([text, color], runIndex) =>`,
+    `            color ? (`,
+    `              <span key={runIndex} style={{ color }}>`,
+    `                {text}`,
+    `              </span>`,
+    `            ) : (`,
+    `              text`,
+    `            )`,
+    `          )}`,
+    `        </span>`,
+    `      ))}`,
+    `    </pre>`,
+    `  );`,
+    `}`,
+    ``,
+  ].join("\n");
 }
 
 export function computeGridMetrics(
@@ -255,7 +374,9 @@ export function exportAsciiAsHtml(
   partialConfig?: Partial<AsciiExportConfig>
 ): string {
   const config = resolveSafeExportConfig(grid, partialConfig);
-  const safeTitle = escapeHtmlText(stripXmlControlChars(rawTitle).slice(0, 80) || "Dittoh ASCII Export");
+  const safeTitle = escapeHtmlText(
+    stripXmlControlChars(rawTitle).slice(0, 80) || "Dittoh ASCII Export"
+  );
   const bgHex = grid.backgroundColorHex
     ? normalizeHexColor(grid.backgroundColorHex)
     : null;
@@ -346,12 +467,123 @@ function shouldUseDarkCheckerboard(grid: AsciiGridResult): boolean {
   return visibleCount > 0 && lumSum / visibleCount > 0.72;
 }
 
+export interface CanvasSourceImage {
+  width: number;
+  height: number;
+  rgba: Uint8ClampedArray;
+}
+
 export interface CanvasRenderOptions {
   targetWidthPx?: number;
   fontSizePx?: number;
   characterSpacingPx?: number;
   showCheckerboardOnTransparent?: boolean;
   pixelRatio?: number;
+  effects?: Partial<AsciiEffectsConfig>;
+  sourceImage?: CanvasSourceImage | null;
+  forceOpaqueBackgroundHex?: string;
+}
+
+function drawBlurredBackdrop(
+  ctx: CanvasRenderingContext2D,
+  source: CanvasSourceImage,
+  width: number,
+  height: number,
+  opacityPercent: number,
+  blurPx: number
+): void {
+  if (typeof document === "undefined" || source.width <= 0 || source.height <= 0) {
+    return;
+  }
+  const offscreen = document.createElement("canvas");
+  offscreen.width = source.width;
+  offscreen.height = source.height;
+  const offCtx = offscreen.getContext("2d");
+  if (!offCtx) {
+    return;
+  }
+  const imageData = offCtx.createImageData(source.width, source.height);
+  imageData.data.set(source.rgba);
+  offCtx.putImageData(imageData, 0, 0);
+
+  ctx.save();
+  ctx.globalAlpha = clamp(opacityPercent / 100, 0, 1);
+  if (blurPx > 0) {
+    ctx.filter = `blur(${blurPx}px)`;
+  }
+  ctx.drawImage(offscreen, 0, 0, width, height);
+  ctx.restore();
+
+  offscreen.width = 0;
+  offscreen.height = 0;
+}
+
+function drawPostEffects(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  fx: AsciiEffectsConfig
+): void {
+  if (fx.scanlines > 0) {
+    ctx.save();
+    ctx.fillStyle = `rgba(0, 0, 0, ${((fx.scanlines / 100) * 0.42).toFixed(3)})`;
+    const step = Math.max(3, Math.round(height / 240));
+    for (let y = 0; y < height; y += step * 2) {
+      ctx.fillRect(0, y, width, step);
+    }
+    ctx.restore();
+  }
+
+  if (fx.grain > 0 && typeof document !== "undefined") {
+    const tile = 96;
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = tile;
+    grainCanvas.height = tile;
+    const gCtx = grainCanvas.getContext("2d");
+    if (gCtx) {
+      const img = gCtx.createImageData(tile, tile);
+      let seed = 1337;
+      const alpha = Math.round((fx.grain / 100) * 48);
+      for (let i = 0; i < img.data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const v = (seed >>> 24) & 255;
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = alpha;
+      }
+      gCtx.putImageData(img, 0, 0);
+      const pattern = ctx.createPattern(grainCanvas, "repeat");
+      if (pattern) {
+        ctx.save();
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+      grainCanvas.width = 0;
+      grainCanvas.height = 0;
+    }
+  }
+
+  if (fx.vignette > 0) {
+    ctx.save();
+    const cx = width / 2;
+    const cy = height / 2;
+    const outerRadius = Math.hypot(cx, cy);
+    const grad = ctx.createRadialGradient(
+      cx,
+      cy,
+      outerRadius * 0.32,
+      cx,
+      cy,
+      outerRadius
+    );
+    grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+    grad.addColorStop(1, `rgba(0, 0, 0, ${((fx.vignette / 100) * 0.72).toFixed(3)})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
 }
 
 export function renderAsciiToCanvas(
@@ -366,6 +598,7 @@ export function renderAsciiToCanvas(
   });
   const metrics = computeGridMetrics(grid, config);
   const dpr = clamp(options.pixelRatio ?? 1, 1, 2);
+  const fx = resolveEffectsConfig(options.effects);
 
   canvas.width = Math.min(MAX_EXPORT_DIM_PX, Math.round(metrics.width * dpr));
   canvas.height = Math.min(MAX_EXPORT_DIM_PX, Math.round(metrics.height * dpr));
@@ -379,8 +612,11 @@ export function renderAsciiToCanvas(
   ctx.scale(dpr, dpr);
   ctx.clearRect(0, 0, metrics.width, metrics.height);
 
-  if (grid.backgroundColorHex) {
-    ctx.fillStyle = normalizeHexColor(grid.backgroundColorHex) ?? "#ffffff";
+  const effectiveBgHex =
+    grid.backgroundColorHex ?? options.forceOpaqueBackgroundHex ?? null;
+
+  if (effectiveBgHex) {
+    ctx.fillStyle = normalizeHexColor(effectiveBgHex) ?? "#ffffff";
     ctx.fillRect(0, 0, metrics.width, metrics.height);
   } else if (options.showCheckerboardOnTransparent) {
     drawCheckerboard(
@@ -392,8 +628,21 @@ export function renderAsciiToCanvas(
     );
   }
 
+  if (fx.backdropOpacity > 0 && options.sourceImage) {
+    drawBlurredBackdrop(
+      ctx,
+      options.sourceImage,
+      metrics.width,
+      metrics.height,
+      fx.backdropOpacity,
+      fx.backdropBlurPx
+    );
+  }
+
   ctx.font = `${metrics.fontSizePx.toFixed(2)}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
   ctx.textBaseline = "top";
+
+  const glowRadius = fx.glow > 0 ? (fx.glow / 100) * Math.max(4, metrics.fontSizePx * 0.9) : 0;
 
   for (let row = 0; row < grid.rows; row += 1) {
     const y = metrics.paddingY + row * metrics.lineHeightPx;
@@ -413,18 +662,34 @@ export function renderAsciiToCanvas(
       const r = grid.cellRgba[idx] ?? 0;
       const g = grid.cellRgba[idx + 1] ?? 0;
       const b = grid.cellRgba[idx + 2] ?? 0;
-      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      const fill = `rgb(${r}, ${g}, ${b})`;
+      ctx.fillStyle = fill;
+      if (glowRadius > 0) {
+        ctx.shadowColor = fill;
+        ctx.shadowBlur = glowRadius;
+      }
       ctx.fillText(ch, metrics.paddingX + col * metrics.cellAdvanceX, y);
     }
   }
+
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+
+  drawPostEffects(ctx, metrics.width, metrics.height, fx);
 
   ctx.restore();
   return { width: metrics.width, height: metrics.height };
 }
 
+export interface RasterExportExtras {
+  effects?: Partial<AsciiEffectsConfig>;
+  sourceImage?: CanvasSourceImage | null;
+}
+
 export async function exportAsciiAsPngBlob(
   grid: AsciiGridResult,
-  partialConfig?: Partial<AsciiExportConfig>
+  partialConfig?: Partial<AsciiExportConfig>,
+  extras?: RasterExportExtras
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
   renderAsciiToCanvas(canvas, grid, {
@@ -433,6 +698,8 @@ export async function exportAsciiAsPngBlob(
     characterSpacingPx: partialConfig?.characterSpacingPx,
     showCheckerboardOnTransparent: false,
     pixelRatio: 1,
+    effects: extras?.effects,
+    sourceImage: extras?.sourceImage,
   });
 
   return new Promise<Blob>((resolve, reject) => {
@@ -445,5 +712,39 @@ export async function exportAsciiAsPngBlob(
       }
       resolve(blob);
     }, "image/png");
+  });
+}
+
+export async function exportAsciiAsJpgBlob(
+  grid: AsciiGridResult,
+  partialConfig?: Partial<AsciiExportConfig>,
+  extras?: RasterExportExtras
+): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  renderAsciiToCanvas(canvas, grid, {
+    targetWidthPx: partialConfig?.targetWidthPx,
+    fontSizePx: partialConfig?.fontSizePx,
+    characterSpacingPx: partialConfig?.characterSpacingPx,
+    showCheckerboardOnTransparent: false,
+    pixelRatio: 1,
+    effects: extras?.effects,
+    sourceImage: extras?.sourceImage,
+    forceOpaqueBackgroundHex: shouldUseDarkCheckerboard(grid) ? "#0a0a0a" : "#ffffff",
+  });
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        canvas.width = 0;
+        canvas.height = 0;
+        if (!blob) {
+          reject(new Error("Browser failed to encode ASCII JPG export."));
+          return;
+        }
+        resolve(blob);
+      },
+      "image/jpeg",
+      0.92
+    );
   });
 }

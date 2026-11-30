@@ -10,18 +10,27 @@ import {
   useState,
 } from "react";
 import {
+  exportAsciiAsAnsi,
   exportAsciiAsHtml,
+  exportAsciiAsJpgBlob,
   exportAsciiAsMarkdown,
   exportAsciiAsPngBlob,
+  exportAsciiAsReactComponent,
   exportAsciiAsSvg,
   exportAsciiAsTxt,
   sanitizeDownloadFilename,
 } from "@/lib/ascii/exporters";
-import { DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
+import {
+  applyRecipeToSettings,
+  createShuffledSettings,
+  DEFAULT_ASCII_EFFECTS,
+  DEFAULT_ASCII_SETTINGS,
+} from "@/lib/ascii/presets";
 import {
   appendAsciiHistory,
   clearAsciiHistory,
   cloneAsciiSettings,
+  decodeShareableRecipe,
   deleteCustomPreset,
   loadAsciiHistory,
   loadHistoryPreference,
@@ -35,6 +44,9 @@ import type {
   AsciiExportFormat,
   AsciiGridResult,
   AsciiHistoryEntry,
+  AsciiRecipeDefinition,
+  AspectCropPreset,
+  ImageFramingState,
   SavedAsciiPreset,
 } from "@/lib/ascii/types";
 import { AsciiWorkerClient } from "@/lib/ascii/worker-client";
@@ -48,6 +60,10 @@ import {
   createGeometricSampleFile,
   type ProceduralSampleVariant,
 } from "@/lib/media/sample-assets";
+import {
+  DEFAULT_IMAGE_FRAMING,
+  transformDecodedImage,
+} from "@/lib/media/transform";
 import {
   type BackgroundFillOption,
   type BackgroundRemovalResult,
@@ -66,6 +82,8 @@ const IDLE_PROGRESS: ProcessingProgress = {
   progress: 0,
   message: "Waiting for a photo.",
 };
+
+const MAX_UNDO_STACK = 25;
 
 function formatProgressLabel(progress: ProcessingProgress): string {
   switch (progress.stage) {
@@ -115,6 +133,7 @@ interface ConverterSessionContextValue {
   fileName: string | null;
   fileSizeBytes: number | null;
   decoded: DecodedImagePayload | null;
+  framing: ImageFramingState;
   cutout: BackgroundRemovalResult | null;
   useCutout: boolean;
   fill: BackgroundFillOption;
@@ -126,6 +145,8 @@ interface ConverterSessionContextValue {
 
   settings: AsciiConversionSettings;
   settingsEpoch: number;
+  canUndoSettings: boolean;
+  canRedoSettings: boolean;
   exportWidthPx: number;
   activeGrid: AsciiGridResult | null;
   isRendering: boolean;
@@ -139,6 +160,10 @@ interface ConverterSessionContextValue {
 
   handleFileSelected: (file: File) => Promise<void>;
   handleSampleSelected: (variant: ProceduralSampleVariant) => Promise<void>;
+  rotatePhotoCw: () => void;
+  toggleFlipHorizontal: () => void;
+  setAspectCrop: (crop: AspectCropPreset) => void;
+  resetFraming: () => void;
   handleRunCutout: () => Promise<void>;
   applyManualCutout: (result: BackgroundRemovalResult) => void;
   setUseCutout: (enabled: boolean) => void;
@@ -149,6 +174,10 @@ interface ConverterSessionContextValue {
   dismissError: () => void;
 
   setSettings: (next: AsciiConversionSettings) => void;
+  undoSettings: () => void;
+  redoSettings: () => void;
+  shuffleSettings: () => void;
+  applyRecipe: (recipe: AsciiRecipeDefinition) => void;
   resetSettings: () => void;
   applySettings: (next: AsciiConversionSettings) => void;
   setExportWidthPx: (widthPx: number) => void;
@@ -180,7 +209,8 @@ export function ConverterSessionProvider({
 
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileSizeBytes, setFileSizeBytes] = useState<number | null>(null);
-  const [decoded, setDecoded] = useState<DecodedImagePayload | null>(null);
+  const [rawDecoded, setRawDecoded] = useState<DecodedImagePayload | null>(null);
+  const [framing, setFraming] = useState<ImageFramingState>(DEFAULT_IMAGE_FRAMING);
   const [cutout, setCutout] = useState<BackgroundRemovalResult | null>(null);
   const [useCutout, setUseCutout] = useState(false);
   const [fill, setFill] = useState<BackgroundFillOption>(INITIAL_FILL);
@@ -188,9 +218,12 @@ export function ConverterSessionProvider({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [decodeEpoch, setDecodeEpoch] = useState(0);
 
-  const [settings, setSettings] = useState<AsciiConversionSettings>(
-    DEFAULT_ASCII_SETTINGS
-  );
+  const [settings, setSettingsState] = useState<AsciiConversionSettings>(() => ({
+    ...DEFAULT_ASCII_SETTINGS,
+    effects: { ...DEFAULT_ASCII_EFFECTS },
+  }));
+  const [undoStack, setUndoStack] = useState<AsciiConversionSettings[]>([]);
+  const [redoStack, setRedoStack] = useState<AsciiConversionSettings[]>([]);
   const [settingsEpoch, setSettingsEpoch] = useState(0);
   const [exportWidthPx, setExportWidthPx] = useState(1400);
   const [renderState, setRenderState] = useState<{
@@ -210,6 +243,20 @@ export function ConverterSessionProvider({
       setSavedPresets(loadSavedPresets());
       setHistory(loadAsciiHistory());
       setHistoryEnabled(loadHistoryPreference());
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const recipeToken = params.get("recipe");
+        if (recipeToken) {
+          const decodedRecipe = decodeShareableRecipe(recipeToken);
+          if (decodedRecipe) {
+            setSettingsState(decodedRecipe);
+            setSettingsEpoch((prev) => prev + 1);
+          }
+        }
+      } catch {
+        // Ignore invalid URL query params cleanly.
+      }
     });
     return () => {
       window.cancelAnimationFrame(frameId);
@@ -237,6 +284,13 @@ export function ConverterSessionProvider({
     progress.stage !== "READY" &&
     progress.stage !== "ERROR";
 
+  const decoded = useMemo<DecodedImagePayload | null>(() => {
+    if (!rawDecoded) {
+      return null;
+    }
+    return transformDecodedImage(rawDecoded, framing);
+  }, [framing, rawDecoded]);
+
   const activeBufferPayload = useMemo<DecodedImagePayload | null>(() => {
     if (!decoded) {
       return null;
@@ -252,8 +306,17 @@ export function ConverterSessionProvider({
 
   const bufferRevision = useMemo(
     () =>
-      `${decodeEpoch}:${useCutout && cutout ? `cutout:${fill.mode}:${fill.customHex}` : "raw"}`,
-    [cutout, decodeEpoch, fill.customHex, fill.mode, useCutout]
+      `${decodeEpoch}:${framing.rotationDeg}:${framing.flipHorizontal ? 1 : 0}:${framing.aspectCrop}:${useCutout && cutout ? `cutout:${fill.mode}:${fill.customHex}` : "raw"}`,
+    [
+      cutout,
+      decodeEpoch,
+      fill.customHex,
+      fill.mode,
+      framing.aspectCrop,
+      framing.flipHorizontal,
+      framing.rotationDeg,
+      useCutout,
+    ]
   );
 
   const activeKey = useMemo(
@@ -309,6 +372,71 @@ export function ConverterSessionProvider({
     };
   }, [activeBufferPayload, activeKey, settings]);
 
+  const commitSettingsChange = useCallback(
+    (next: AsciiConversionSettings, bumpEpoch = false) => {
+      setSettingsState((prev) => {
+        if (JSON.stringify(prev) === JSON.stringify(next)) {
+          return prev;
+        }
+        setUndoStack((stack) => [...stack.slice(-(MAX_UNDO_STACK - 1)), prev]);
+        setRedoStack([]);
+        return next;
+      });
+      if (bumpEpoch) {
+        setSettingsEpoch((prev) => prev + 1);
+      }
+    },
+    []
+  );
+
+  const setSettings = useCallback(
+    (next: AsciiConversionSettings) => {
+      commitSettingsChange(next, false);
+    },
+    [commitSettingsChange]
+  );
+
+  const undoSettings = useCallback(() => {
+    setUndoStack((stack) => {
+      if (stack.length === 0) {
+        return stack;
+      }
+      const previous = stack[stack.length - 1]!;
+      setSettingsState((current) => {
+        setRedoStack((rStack) => [current, ...rStack.slice(0, MAX_UNDO_STACK - 1)]);
+        return previous;
+      });
+      setSettingsEpoch((prev) => prev + 1);
+      return stack.slice(0, -1);
+    });
+  }, []);
+
+  const redoSettings = useCallback(() => {
+    setRedoStack((stack) => {
+      if (stack.length === 0) {
+        return stack;
+      }
+      const next = stack[0]!;
+      setSettingsState((current) => {
+        setUndoStack((uStack) => [...uStack.slice(-(MAX_UNDO_STACK - 1)), current]);
+        return next;
+      });
+      setSettingsEpoch((prev) => prev + 1);
+      return stack.slice(1);
+    });
+  }, []);
+
+  const applyRecipe = useCallback(
+    (recipe: AsciiRecipeDefinition) => {
+      commitSettingsChange(applyRecipeToSettings(settings, recipe), true);
+    },
+    [commitSettingsChange, settings]
+  );
+
+  const shuffleSettings = useCallback(() => {
+    commitSettingsChange(createShuffledSettings(settings), true);
+  }, [commitSettingsChange, settings]);
+
   const handleFileSelected = useCallback(
     async (file: File) => {
       abortRef.current?.abort();
@@ -320,6 +448,7 @@ export function ConverterSessionProvider({
       setCutout(null);
       setUseCutout(false);
       setFill(INITIAL_FILL);
+      setFraming(DEFAULT_IMAGE_FRAMING);
       setFileName(file.name);
       setFileSizeBytes(file.size);
 
@@ -334,7 +463,7 @@ export function ConverterSessionProvider({
         );
 
         if (!controller.signal.aborted) {
-          setDecoded(result);
+          setRawDecoded(result);
           setDecodeEpoch((prev) => prev + 1);
           reportStudioTelemetry({
             eventType: "conversion",
@@ -349,7 +478,7 @@ export function ConverterSessionProvider({
           setProgress(IDLE_PROGRESS);
           return;
         }
-        setDecoded(null);
+        setRawDecoded(null);
         setFileName(null);
         setFileSizeBytes(null);
         const message =
@@ -381,6 +510,40 @@ export function ConverterSessionProvider({
     },
     [handleFileSelected]
   );
+
+  const updateFraming = useCallback(
+    (updater: (prev: ImageFramingState) => ImageFramingState) => {
+      setFraming((prev) => updater(prev));
+      setCutout(null);
+      setUseCutout(false);
+    },
+    []
+  );
+
+  const rotatePhotoCw = useCallback(() => {
+    updateFraming((prev) => ({
+      ...prev,
+      rotationDeg: (((prev.rotationDeg + 90) % 360) as 0 | 90 | 180 | 270),
+    }));
+  }, [updateFraming]);
+
+  const toggleFlipHorizontal = useCallback(() => {
+    updateFraming((prev) => ({
+      ...prev,
+      flipHorizontal: !prev.flipHorizontal,
+    }));
+  }, [updateFraming]);
+
+  const setAspectCrop = useCallback(
+    (aspectCrop: AspectCropPreset) => {
+      updateFraming((prev) => ({ ...prev, aspectCrop }));
+    },
+    [updateFraming]
+  );
+
+  const resetFraming = useCallback(() => {
+    updateFraming(() => DEFAULT_IMAGE_FRAMING);
+  }, [updateFraming]);
 
   const handleRunCutout = useCallback(async () => {
     if (!decoded) {
@@ -448,16 +611,17 @@ export function ConverterSessionProvider({
 
   const handleCancel = useCallback(() => {
     abortRef.current?.abort();
-    if (!decoded) {
+    if (!rawDecoded) {
       setFileName(null);
       setFileSizeBytes(null);
       setProgress(IDLE_PROGRESS);
     }
-  }, [decoded]);
+  }, [rawDecoded]);
 
   const handleClear = useCallback(() => {
     abortRef.current?.abort();
-    setDecoded(null);
+    setRawDecoded(null);
+    setFraming(DEFAULT_IMAGE_FRAMING);
     setCutout(null);
     setUseCutout(false);
     setFill(INITIAL_FILL);
@@ -471,14 +635,21 @@ export function ConverterSessionProvider({
   }, []);
 
   const resetSettings = useCallback(() => {
-    setSettings({ ...DEFAULT_ASCII_SETTINGS });
-    setSettingsEpoch((prev) => prev + 1);
-  }, []);
+    commitSettingsChange(
+      {
+        ...DEFAULT_ASCII_SETTINGS,
+        effects: { ...DEFAULT_ASCII_EFFECTS },
+      },
+      true
+    );
+  }, [commitSettingsChange]);
 
-  const applySettings = useCallback((next: AsciiConversionSettings) => {
-    setSettings(cloneAsciiSettings(next));
-    setSettingsEpoch((prev) => prev + 1);
-  }, []);
+  const applySettings = useCallback(
+    (next: AsciiConversionSettings) => {
+      commitSettingsChange(cloneAsciiSettings(next), true);
+    },
+    [commitSettingsChange]
+  );
 
   const savePreset = useCallback(
     (name: string) => {
@@ -517,14 +688,23 @@ export function ConverterSessionProvider({
           fontSizePx: settings.fontSizePx,
           characterSpacingPx: settings.characterSpacingPx,
         };
+        const rasterExtras = {
+          effects: settings.effects,
+          sourceImage: activeBufferPayload,
+        };
 
         let blob: Blob;
         let outName: string;
 
         switch (format) {
           case "png": {
-            blob = await exportAsciiAsPngBlob(activeGrid, exportConfig);
+            blob = await exportAsciiAsPngBlob(activeGrid, exportConfig, rasterExtras);
             outName = `${baseName}-ascii.png`;
+            break;
+          }
+          case "jpg": {
+            blob = await exportAsciiAsJpgBlob(activeGrid, exportConfig, rasterExtras);
+            outName = `${baseName}-ascii.jpg`;
             break;
           }
           case "txt": {
@@ -549,6 +729,22 @@ export function ConverterSessionProvider({
             const html = exportAsciiAsHtml(activeGrid, activeFileName, exportConfig);
             blob = new Blob([html], { type: "text/html;charset=utf-8" });
             outName = `${baseName}-ascii.html`;
+            break;
+          }
+          case "ansi": {
+            const ansi = exportAsciiAsAnsi(activeGrid);
+            blob = new Blob([ansi], { type: "text/plain;charset=utf-8" });
+            outName = `${baseName}-ascii.ans`;
+            break;
+          }
+          case "react": {
+            const tsx = exportAsciiAsReactComponent(
+              activeGrid,
+              activeFileName,
+              exportConfig
+            );
+            blob = new Blob([tsx], { type: "text/plain;charset=utf-8" });
+            outName = `${baseName}-ascii.tsx`;
             break;
           }
         }
@@ -599,6 +795,7 @@ export function ConverterSessionProvider({
       fileName,
       fileSizeBytes,
       decoded,
+      framing,
       cutout,
       useCutout,
       fill,
@@ -609,6 +806,8 @@ export function ConverterSessionProvider({
       activeBufferPayload,
       settings,
       settingsEpoch,
+      canUndoSettings: undoStack.length > 0,
+      canRedoSettings: redoStack.length > 0,
       exportWidthPx,
       activeGrid,
       isRendering,
@@ -620,6 +819,10 @@ export function ConverterSessionProvider({
       exportNotice,
       handleFileSelected,
       handleSampleSelected,
+      rotatePhotoCw,
+      toggleFlipHorizontal,
+      setAspectCrop,
+      resetFraming,
       handleRunCutout,
       applyManualCutout,
       setUseCutout,
@@ -629,6 +832,10 @@ export function ConverterSessionProvider({
       handleClear,
       dismissError: () => setErrorMessage(null),
       setSettings,
+      undoSettings,
+      redoSettings,
+      shuffleSettings,
+      applyRecipe,
       resetSettings,
       applySettings,
       setExportWidthPx,
@@ -642,6 +849,7 @@ export function ConverterSessionProvider({
       activeBufferPayload,
       activeGrid,
       applyManualCutout,
+      applyRecipe,
       applySettings,
       clearHistory,
       cutout,
@@ -654,6 +862,7 @@ export function ConverterSessionProvider({
       fileName,
       fileSizeBytes,
       fill,
+      framing,
       handleCancel,
       handleClear,
       handleExport,
@@ -667,14 +876,24 @@ export function ConverterSessionProvider({
       isRendering,
       maxImageSizeMb,
       progress,
+      redoSettings,
+      redoStack.length,
       renderError,
       resetCutout,
+      resetFraming,
       resetSettings,
+      rotatePhotoCw,
       savePreset,
       savedPresets,
+      setAspectCrop,
+      setSettings,
       settings,
       settingsEpoch,
+      shuffleSettings,
+      toggleFlipHorizontal,
       toggleHistoryEnabled,
+      undoSettings,
+      undoStack.length,
       useCutout,
     ]
   );

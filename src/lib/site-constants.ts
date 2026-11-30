@@ -24,6 +24,11 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
     description: "Turn an MP4, MOV, or GIF into moving ASCII",
   },
   {
+    href: "/text",
+    label: "Text Banner Studio",
+    description: "Create ASCII headers, ANSI banners, and title loops",
+  },
+  {
     href: "/guide",
     label: "Visual Guide",
     description: "Step-by-step GIF demos and file types",

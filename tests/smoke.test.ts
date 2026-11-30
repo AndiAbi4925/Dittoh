@@ -28,7 +28,16 @@ describe("foundation constants", () => {
       "nef",
       "raf",
     ]);
-    expect(SUPPORTED_EXPORT_FORMATS).toEqual(["png", "txt", "md", "svg", "html"]);
+    expect(SUPPORTED_EXPORT_FORMATS).toEqual([
+      "png",
+      "jpg",
+      "txt",
+      "md",
+      "svg",
+      "html",
+      "ansi",
+      "react",
+    ]);
     expect(SUPPORTED_VIDEO_EXTENSIONS).toEqual(["mp4", "mov", "gif"]);
   });
 });

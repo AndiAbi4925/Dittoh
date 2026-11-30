@@ -49,6 +49,7 @@ export class AsciiWorkerClient {
         backgroundColorHex: payload.backgroundColorHex,
         defaultForegroundHex: payload.defaultForegroundHex,
         renderMs: payload.renderMs,
+        autoContrastBackgroundApplied: payload.autoContrastBackgroundApplied,
       });
     };
 

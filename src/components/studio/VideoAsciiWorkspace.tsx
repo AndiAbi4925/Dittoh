@@ -13,7 +13,7 @@ import {
 import { AsciiControlsPanel } from "@/components/studio/AsciiControlsPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
 import { sanitizeDownloadFilename } from "@/lib/ascii/exporters";
-import { DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
+import { applyRecipeToSettings, DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
 import { cloneAsciiSettings } from "@/lib/ascii/storage";
 import { reportStudioTelemetry } from "@/lib/ascii/telemetry-client";
 import type { AsciiConversionSettings, AsciiGridResult } from "@/lib/ascii/types";
@@ -1048,6 +1048,11 @@ export function VideoAsciiWorkspace({
                 settings={asciiSettings}
                 settingsEpoch={settingsEpoch}
                 onChange={setAsciiSettings}
+                onApplyRecipe={(recipe) => {
+                  setAsciiSettings((prev) => applyRecipeToSettings(prev, recipe));
+                  setSettingsEpoch((prev) => prev + 1);
+                }}
+                showEffectsControls={false}
                 onReset={() => {
                   setAsciiSettings(cloneAsciiSettings(DEFAULT_ASCII_SETTINGS));
                   setSettingsEpoch((prev) => prev + 1);

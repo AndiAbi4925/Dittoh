@@ -42,10 +42,13 @@ export const DEFAULT_ENABLED_RAW_FORMATS = [
 
 export const SUPPORTED_EXPORT_FORMATS = [
   "png",
+  "jpg",
   "txt",
   "md",
   "svg",
   "html",
+  "ansi",
+  "react",
 ] as const;
 
 export const SUPPORTED_VIDEO_EXTENSIONS = ["mp4", "mov", "gif"] as const;

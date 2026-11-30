@@ -15,19 +15,29 @@ function normalizeOrigin(raw: string | null | undefined): string | null {
   }
 }
 
-function normalizeHostOrigin(host: string | undefined): string | null {
+function normalizeHostOrigin(
+  host: string | null | undefined,
+  preferredProtocol?: string | null
+): string | null {
   if (!host) {
     return null;
   }
-  const trimmed = host.trim();
+  const trimmed = host.split(",")[0]?.trim() ?? "";
   if (!trimmed) {
     return null;
   }
-  const withScheme =
-    trimmed.startsWith("http://") || trimmed.startsWith("https://")
-      ? trimmed
-      : `https://${trimmed}`;
-  return normalizeOrigin(withScheme);
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return normalizeOrigin(trimmed);
+  }
+  const proto =
+    preferredProtocol === "http" || preferredProtocol === "http:"
+      ? "http"
+      : preferredProtocol === "https" || preferredProtocol === "https:"
+        ? "https"
+        : /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(trimmed)
+          ? "http"
+          : "https";
+  return normalizeOrigin(`${proto}://${trimmed}`);
 }
 
 export function getAllowedOrigins(
@@ -36,6 +46,8 @@ export function getAllowedOrigins(
   vercelHosts: {
     vercelUrl?: string;
     vercelProductionUrl?: string;
+    hostHeader?: string | null;
+    forwardedProto?: string | null;
   } = {
     vercelUrl: process.env.VERCEL_URL,
     vercelProductionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL,
@@ -43,8 +55,29 @@ export function getAllowedOrigins(
 ): Set<string> {
   const origins = new Set<string>();
   const requestOrigin = normalizeOrigin(requestUrl);
+  let requestProtocol: string | null = null;
   if (requestOrigin) {
     origins.add(requestOrigin);
+    try {
+      const parsed = new URL(requestOrigin);
+      requestProtocol = parsed.protocol;
+      // Next.js local server binds request.url as localhost even when accessed via 127.0.0.1 / [::1].
+      if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+        const portPart = parsed.port ? `:${parsed.port}` : "";
+        origins.add(`${parsed.protocol}//localhost${portPart}`);
+        origins.add(`${parsed.protocol}//127.0.0.1${portPart}`);
+      }
+    } catch {
+      // Ignore invalid URL
+    }
+  }
+
+  const servedHostOrigin = normalizeHostOrigin(
+    vercelHosts.hostHeader,
+    vercelHosts.forwardedProto ?? requestProtocol
+  );
+  if (servedHostOrigin) {
+    origins.add(servedHostOrigin);
   }
 
   const appOrigin = normalizeOrigin(
@@ -79,6 +112,8 @@ export function evaluateApiCors(
     originHeader: string | null;
     requestUrl: string;
     secFetchSite?: string | null;
+    hostHeader?: string | null;
+    forwardedProto?: string | null;
     configuredAppUrl?: string;
     vercelUrl?: string;
     vercelProductionUrl?: string;
@@ -123,6 +158,8 @@ export function evaluateApiCors(
       vercelUrl: params.vercelUrl ?? process.env.VERCEL_URL,
       vercelProductionUrl:
         params.vercelProductionUrl ?? process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      hostHeader: params.hostHeader,
+      forwardedProto: params.forwardedProto,
     }
   );
 
@@ -149,7 +186,7 @@ export function applyCorsHeaders(
     return;
   }
   headers.set("Access-Control-Allow-Origin", allowOrigin);
-  headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+  headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
   headers.set("Access-Control-Max-Age", "300");
   headers.set("Vary", "Origin");

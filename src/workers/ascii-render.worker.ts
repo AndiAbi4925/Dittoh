@@ -20,6 +20,7 @@ export type AsciiWorkerResponse =
       backgroundColorHex: string | null;
       defaultForegroundHex: string;
       renderMs: number;
+      autoContrastBackgroundApplied?: boolean;
     }
   | {
       id: number;
@@ -64,6 +65,7 @@ workerScope.onmessage = (event: MessageEvent<AsciiWorkerRequest>) => {
         backgroundColorHex: grid.backgroundColorHex,
         defaultForegroundHex: grid.defaultForegroundHex,
         renderMs: grid.renderMs,
+        autoContrastBackgroundApplied: grid.autoContrastBackgroundApplied,
       },
       [ownedCellBuffer]
     );

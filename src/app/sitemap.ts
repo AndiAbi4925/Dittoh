@@ -12,6 +12,7 @@ const PUBLIC_PATHS: ReadonlyArray<{
   { path: "/convert", changeFrequency: "weekly", priority: 0.9 },
   { path: "/convert/photo", changeFrequency: "weekly", priority: 0.85 },
   { path: "/video", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/text", changeFrequency: "weekly", priority: 0.85 },
   { path: "/guide", changeFrequency: "monthly", priority: 0.7 },
   { path: "/privacy", changeFrequency: "monthly", priority: 0.4 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.4 },

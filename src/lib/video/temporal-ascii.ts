@@ -2,7 +2,7 @@ import {
   applyTonalAdjustments,
   computeAsciiRows,
 } from "@/lib/ascii/engine";
-import { resolvePresetRamp } from "@/lib/ascii/presets";
+import { resolvePaletteDefinition, resolvePresetRamp } from "@/lib/ascii/presets";
 import type { AsciiConversionSettings, AsciiGridResult } from "@/lib/ascii/types";
 import { normalizeHexColor, parseHexToRgb } from "@/lib/media/colors";
 import type { FrameConsistencyConfig } from "@/lib/video/types";
@@ -108,17 +108,29 @@ export function convertVideoFrameToAsciiGrid(
   const rampMaxIndex = ramp.length - 1;
   const alphaThreshold = clamp(Math.round(settings.alphaThreshold), 0, 254);
 
+  const palette = resolvePaletteDefinition(settings.paletteId);
+  const paletteStops = palette
+    ? palette.swatches.map(
+        (hex) => parseHexToRgb(hex) ?? { r: 0, g: 0, b: 0, a: 255 }
+      )
+    : null;
+
   const customFgHex =
     normalizeHexColor(settings.customForegroundHex) ?? "#000000";
   const customBgHex =
     normalizeHexColor(settings.customBackgroundHex) ?? "#ffffff";
   const backgroundColorHex = settings.transparentBackground
     ? "#000000"
-    : settings.colorMode === "monochrome"
-      ? "#ffffff"
-      : customBgHex;
-  const defaultForegroundHex =
-    settings.colorMode === "custom" ? customFgHex : "#000000";
+    : palette
+      ? palette.backgroundHex
+      : settings.colorMode === "monochrome"
+        ? "#ffffff"
+        : customBgHex;
+  const defaultForegroundHex = palette
+    ? (palette.swatches[palette.swatches.length - 1] ?? customFgHex)
+    : settings.colorMode === "custom"
+      ? customFgHex
+      : "#000000";
 
   const customFgRgb = parseHexToRgb(customFgHex) ?? { r: 0, g: 0, b: 0, a: 255 };
   const bgRgb = parseHexToRgb(backgroundColorHex) ?? {
@@ -261,7 +273,17 @@ export function convertVideoFrameToAsciiGrid(
 
       rowChars[col] = ramp[rampIndex] ?? " ";
 
-      if (settings.colorMode === "original") {
+      if (paletteStops && paletteStops.length > 0) {
+        const stopIdx = clamp(
+          Math.round(adjustedLum * (paletteStops.length - 1)),
+          0,
+          paletteStops.length - 1
+        );
+        const stop = paletteStops[stopIdx] ?? paletteStops[0]!;
+        cellRgba[cellIdx] = stop.r;
+        cellRgba[cellIdx + 1] = stop.g;
+        cellRgba[cellIdx + 2] = stop.b;
+      } else if (settings.colorMode === "original") {
         cellRgba[cellIdx] = r;
         cellRgba[cellIdx + 1] = g;
         cellRgba[cellIdx + 2] = b;

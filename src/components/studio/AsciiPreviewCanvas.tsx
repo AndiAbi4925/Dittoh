@@ -19,7 +19,10 @@ interface AsciiPreviewCanvasProps {
   fileName: string;
   exportWidthPx: number;
   compareImage?: Pick<DecodedImagePayload, "width" | "height" | "rgba"> | null;
+  enableContextFrames?: boolean;
 }
+
+type PreviewContextFrame = "plain" | "terminal" | "poster";
 
 export function AsciiPreviewCanvas({
   grid,
@@ -28,12 +31,14 @@ export function AsciiPreviewCanvas({
   fileName,
   exportWidthPx,
   compareImage = null,
+  enableContextFrames = false,
 }: AsciiPreviewCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const compareCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const compareFrameRef = useRef<HTMLDivElement | null>(null);
   const [surfaceMode, setSurfaceMode] = useState<"canvas" | "text">("canvas");
   const [zoomMode, setZoomMode] = useState<"fit" | "actual">("fit");
+  const [contextFrame, setContextFrame] = useState<PreviewContextFrame>("plain");
   const [showChecker, setShowChecker] = useState(true);
   const [compareActive, setCompareActive] = useState(false);
   const [splitPercent, setSplitPercent] = useState(50);
@@ -83,11 +88,15 @@ export function AsciiPreviewCanvas({
       showCheckerboardOnTransparent:
         settings.transparentBackground && showChecker,
       pixelRatio: dpr,
+      effects: settings.effects,
+      sourceImage: compareImage,
     });
   }, [
+    compareImage,
     exportWidthPx,
     grid,
     settings.characterSpacingPx,
+    settings.effects,
     settings.fontSizePx,
     settings.transparentBackground,
     showChecker,
@@ -172,6 +181,103 @@ export function AsciiPreviewCanvas({
     return exportAsciiAsTxt(grid);
   }, [grid, surfaceMode]);
 
+  const canvasElement = (
+    <div
+      ref={compareFrameRef}
+      onPointerDown={
+        compareActive && compareImage
+          ? (e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setIsDraggingSplit(true);
+              updateSplitFromClientX(e.clientX);
+            }
+          : undefined
+      }
+      onPointerMove={
+        compareActive && compareImage && isDraggingSplit
+          ? (e) => {
+              updateSplitFromClientX(e.clientX);
+            }
+          : undefined
+      }
+      onPointerUp={
+        compareActive && compareImage
+          ? () => {
+              setIsDraggingSplit(false);
+            }
+          : undefined
+      }
+      onPointerCancel={
+        compareActive && compareImage
+          ? () => {
+              setIsDraggingSplit(false);
+            }
+          : undefined
+      }
+      className={`relative max-w-full ${
+        compareActive && compareImage ? "touch-none select-none cursor-ew-resize" : ""
+      }`}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-label={`ASCII preview (${grid?.columns ?? 0} by ${grid?.rows ?? 0} characters)`}
+        className={
+          zoomMode === "fit"
+            ? "block h-auto max-h-[500px] w-auto max-w-full border border-[#e5e5e5]"
+            : "block h-auto w-auto max-w-none border border-[#e5e5e5]"
+        }
+      />
+
+      {compareActive && compareImage && (
+        <>
+          <canvas
+            ref={compareCanvasRef}
+            aria-hidden="true"
+            style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
+            className="pointer-events-none absolute inset-0 block h-full w-full"
+          />
+
+          <span className="pointer-events-none absolute top-2 left-2 rounded-[2px] border border-[#000000] bg-[#ffffff]/90 px-1.5 py-0.5 font-mono text-[10px] text-[#000000]">
+            Original
+          </span>
+          <span className="pointer-events-none absolute top-2 right-2 rounded-[2px] border border-[#000000] bg-[#000000]/85 px-1.5 py-0.5 font-mono text-[10px] text-[#ffffff]">
+            ASCII
+          </span>
+
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Comparison split position"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(splitPercent)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+                e.preventDefault();
+                setSplitPercent((prev) => Math.max(0, prev - 5));
+              } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setSplitPercent((prev) => Math.min(100, prev + 5));
+              } else if (e.key === "Home") {
+                e.preventDefault();
+                setSplitPercent(0);
+              } else if (e.key === "End") {
+                e.preventDefault();
+                setSplitPercent(100);
+              }
+            }}
+            style={{ left: `${splitPercent}%` }}
+            className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[#d71921] focus:outline-none"
+          >
+            <span className="absolute top-1/2 left-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#000000] bg-[#ffffff] font-mono text-[10px] text-[#000000] shadow-xs">
+              {"<>"}
+            </span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
   return (
     <div className="border border-[#d4d4d4] bg-[#ffffff]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5] bg-[#f4f4f4] px-4 py-2.5">
@@ -183,7 +289,7 @@ export function AsciiPreviewCanvas({
             }`}
           />
           <span className="font-mono text-xs text-[#000000]">Preview</span>
-          <span className="hidden truncate max-w-[180px] font-mono text-[11px] text-[#525252] sm:inline">
+          <span className="hidden max-w-[180px] truncate font-mono text-[11px] text-[#525252] sm:inline">
             {fileName}
           </span>
         </div>
@@ -216,6 +322,32 @@ export function AsciiPreviewCanvas({
             </button>
           </div>
 
+          {enableContextFrames && surfaceMode === "canvas" && (
+            <div className="inline-flex border border-[#d4d4d4] bg-[#ffffff] p-0.5">
+              {(
+                [
+                  { id: "plain", label: "Flat" },
+                  { id: "terminal", label: "Terminal" },
+                  { id: "poster", label: "Poster" },
+                ] as const
+              ).map((frame) => (
+                <button
+                  key={frame.id}
+                  type="button"
+                  onClick={() => setContextFrame(frame.id)}
+                  aria-pressed={contextFrame === frame.id}
+                  className={`rounded-[2px] px-2 py-1 font-mono text-[11px] ${
+                    contextFrame === frame.id
+                      ? "bg-[#000000] text-[#ffffff]"
+                      : "text-[#525252] hover:text-[#000000]"
+                  }`}
+                >
+                  {frame.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {surfaceMode === "canvas" && (
             <div className="inline-flex border border-[#d4d4d4] bg-[#ffffff] p-0.5">
               <button
@@ -245,7 +377,7 @@ export function AsciiPreviewCanvas({
             </div>
           )}
 
-          {compareImage && surfaceMode === "canvas" && (
+          {compareImage && surfaceMode === "canvas" && !enableContextFrames && (
             <button
               type="button"
               onClick={() => setCompareActive((prev) => !prev)}
@@ -302,7 +434,16 @@ export function AsciiPreviewCanvas({
         </div>
       </div>
 
-      <div className="relative min-h-[280px] max-h-[560px] overflow-auto bg-[#fafafa] p-4">
+      {grid?.autoContrastBackgroundApplied && (
+        <div
+          role="status"
+          className="border-b border-[#e5e5e5] bg-[#f4f4f4] px-4 py-2 font-mono text-[11px] text-[#525252]"
+        >
+          Auto-adjusted solid canvas contrast so bright/dark transparent shapes stay visible.
+        </div>
+      )}
+
+      <div className="relative min-h-[280px] max-h-[600px] overflow-auto bg-[#fafafa] p-4">
         {!grid && (
           <div className="flex min-h-[240px] items-center justify-center text-sm text-[#525252]">
             {isRendering ? (
@@ -319,100 +460,38 @@ export function AsciiPreviewCanvas({
               zoomMode === "fit" ? "justify-center" : "justify-start"
             }`}
           >
-            <div
-              ref={compareFrameRef}
-              onPointerDown={
-                compareActive && compareImage
-                  ? (e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                      setIsDraggingSplit(true);
-                      updateSplitFromClientX(e.clientX);
-                    }
-                  : undefined
-              }
-              onPointerMove={
-                compareActive && compareImage && isDraggingSplit
-                  ? (e) => {
-                      updateSplitFromClientX(e.clientX);
-                    }
-                  : undefined
-              }
-              onPointerUp={
-                compareActive && compareImage
-                  ? () => {
-                      setIsDraggingSplit(false);
-                    }
-                  : undefined
-              }
-              onPointerCancel={
-                compareActive && compareImage
-                  ? () => {
-                      setIsDraggingSplit(false);
-                    }
-                  : undefined
-              }
-              className={`relative max-w-full ${
-                compareActive && compareImage ? "touch-none select-none cursor-ew-resize" : ""
-              }`}
-            >
-              <canvas
-                ref={canvasRef}
-                aria-label={`ASCII preview (${grid.columns} by ${grid.rows} characters)`}
-                className={
-                  zoomMode === "fit"
-                    ? "block h-auto max-h-[500px] w-auto max-w-full border border-[#e5e5e5]"
-                    : "block h-auto w-auto max-w-none border border-[#e5e5e5]"
-                }
-              />
-
-              {compareActive && compareImage && (
-                <>
-                  <canvas
-                    ref={compareCanvasRef}
-                    aria-hidden="true"
-                    style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
-                    className="pointer-events-none absolute inset-0 block h-full w-full"
-                  />
-
-                  <span className="pointer-events-none absolute top-2 left-2 rounded-[2px] border border-[#000000] bg-[#ffffff]/90 px-1.5 py-0.5 font-mono text-[10px] text-[#000000]">
-                    Original
-                  </span>
-                  <span className="pointer-events-none absolute top-2 right-2 rounded-[2px] border border-[#000000] bg-[#000000]/85 px-1.5 py-0.5 font-mono text-[10px] text-[#ffffff]">
-                    ASCII
-                  </span>
-
-                  <div
-                    role="slider"
-                    tabIndex={0}
-                    aria-label="Comparison split position"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(splitPercent)}
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setSplitPercent((prev) => Math.max(0, prev - 5));
-                      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setSplitPercent((prev) => Math.min(100, prev + 5));
-                      } else if (e.key === "Home") {
-                        e.preventDefault();
-                        setSplitPercent(0);
-                      } else if (e.key === "End") {
-                        e.preventDefault();
-                        setSplitPercent(100);
-                      }
-                    }}
-                    style={{ left: `${splitPercent}%` }}
-                    className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[#d71921] focus:outline-none"
-                  >
-                    <span className="absolute top-1/2 left-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#000000] bg-[#ffffff] font-mono text-[10px] text-[#000000] shadow-xs">
-                      {"<>"}
-                    </span>
+            {enableContextFrames && contextFrame === "terminal" ? (
+              <div
+                data-theme-preserve="true"
+                className="max-w-full border border-[#2a2a2a] bg-[#0d0d0d] shadow-md"
+              >
+                <div className="flex items-center justify-between border-b border-[#262626] bg-[#171717] px-3 py-2 font-mono text-[10px] text-[#a3a3a3]">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2 w-2 rounded-[1px] bg-[#d71921]" />
+                    <span className="h-2 w-2 rounded-[1px] bg-[#525252]" />
+                    <span className="h-2 w-2 rounded-[1px] bg-[#404040]" />
                   </div>
-                </>
-              )}
-            </div>
+                  <span>dittoh / {fileName}</span>
+                  <span>{grid.columns}x{grid.rows}</span>
+                </div>
+                <div className="p-3">{canvasElement}</div>
+              </div>
+            ) : enableContextFrames && contextFrame === "poster" ? (
+              <div
+                data-theme-preserve="true"
+                className="max-w-full border-4 border-[#111111] bg-[#f5f3ee] p-6 shadow-md"
+              >
+                {canvasElement}
+                <div className="mt-4 flex items-center justify-between border-t border-[#d4d4d4] pt-2.5 font-mono text-[10px] uppercase tracking-widest text-[#111111]">
+                  <span>DITTOH STUDIO PRINT</span>
+                  <span>
+                    {grid.columns}×{grid.rows} · {settings.presetId.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              canvasElement
+            )}
           </div>
         )}
 
