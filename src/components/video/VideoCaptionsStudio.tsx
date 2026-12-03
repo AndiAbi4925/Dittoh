@@ -1,0 +1,760 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { HandoffBar, StudioShell } from "@/components/StudioShell";
+import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
+import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
+import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { getToolById } from "@/lib/tools/registry";
+import { FfmpegWorkerClient } from "@/lib/video/ffmpeg-client";
+import { buildCaptionBurnMuxArgs } from "@/lib/video/ffmpeg-studio-recipes";
+import {
+  buildAutoTimedCuesFromScript,
+  detectSpeechSegmentsFromPcm,
+  drawCaptionOverlayOnCanvas,
+  exportCuesAsAss,
+  exportCuesAsPlainText,
+  exportCuesAsSrt,
+  exportCuesAsVtt,
+  findActiveCue,
+  parseSubtitlesText,
+  type CaptionCue,
+  type CaptionPosition,
+  type CaptionStyleConfig,
+  type CaptionStylePreset,
+} from "@/lib/video/subtitle-engine";
+
+const STYLE_PRESETS: Array<{ id: CaptionStylePreset; label: string }> = [
+  { id: "kinetic-pop", label: "Kinetic Pop" },
+  { id: "minimal-swiss", label: "Minimal Swiss" },
+  { id: "bold-outline", label: "Bold Outline" },
+  { id: "mono-terminal", label: "Mono Terminal" },
+  { id: "broadcast-bar", label: "Broadcast Bar" },
+];
+
+export function VideoCaptionsStudio() {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ffmpegRef = useRef<FfmpegWorkerClient | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [durationSec, setDurationSec] = useState(0);
+  const [videoDims, setVideoDims] = useState<{ w: number; h: number }>({
+    w: 1280,
+    h: 720,
+  });
+  const [currentTime, setCurrentTime] = useState(0);
+
+  const [scriptDraft, setScriptDraft] = useState("");
+  const [wordsPerCue, setWordsPerCue] = useState(5);
+  const [cues, setCues] = useState<CaptionCue[]>([
+    {
+      id: "starter-1",
+      startSec: 0,
+      endSec: 2.5,
+      text: "Local captions burned right in your browser.",
+    },
+    {
+      id: "starter-2",
+      startSec: 2.5,
+      endSec: 5.5,
+      text: "Zero uploads. Crisp kinetic typography.",
+    },
+  ]);
+
+  const [style, setStyle] = useState<CaptionStyleConfig>({
+    preset: "kinetic-pop",
+    position: "bottom",
+    fontSizeScale: 1,
+    accentHex: "#d71921",
+    uppercase: false,
+  });
+  const [burnFps, setBurnFps] = useState<15 | 24>(15);
+
+  const [isWorking, setIsWorking] = useState(false);
+  const [statusText, setStatusText] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [outputFile, setOutputFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      abortRef.current?.abort();
+      ffmpegRef.current?.terminate();
+    };
+  }, [videoUrl]);
+
+  const loadVideo = (files: File[]) => {
+    const first = files[0];
+    if (!first) return;
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    setError(null);
+    setOutputFile(null);
+    setStatusText(null);
+    setVideoFile(first);
+    setVideoUrl(URL.createObjectURL(first));
+  };
+
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      const staged = consumeHandoffFiles("video-captions");
+      if (active && staged.length > 0) {
+        loadVideo(staged);
+      }
+    };
+    void check();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Redraw live caption preview overlay whenever playback time, cues, or style updates
+  useEffect(() => {
+    const canvas = overlayCanvasRef.current;
+    if (!canvas) return;
+    const w = Math.max(320, videoDims.w);
+    const h = Math.max(180, videoDims.h);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    const active = findActiveCue(cues, currentTime);
+    drawCaptionOverlayOnCanvas(ctx, w, h, active, currentTime, style);
+  }, [cues, currentTime, style, videoDims]);
+
+  const handleImportSubtitles = async (file: File | undefined) => {
+    if (!file) return;
+    const text = await file.text();
+    const parsed = parseSubtitlesText(text);
+    if (parsed.length === 0) {
+      setError("No valid SRT or VTT subtitle cues found in that file.");
+      return;
+    }
+    setError(null);
+    setCues(parsed);
+    setStatusText(`Imported ${parsed.length} caption cues from ${file.name}.`);
+  };
+
+  const handleAutoTimeScript = () => {
+    if (!scriptDraft.trim()) {
+      setError("Paste a transcript or script first to auto-time captions.");
+      return;
+    }
+    const targetDur = durationSec > 0 ? durationSec : 12;
+    const generated = buildAutoTimedCuesFromScript(scriptDraft, targetDur, {
+      wordsPerCue,
+    });
+    setError(null);
+    setCues(generated);
+    setStatusText(
+      `Generated ${generated.length} timed captions across ${targetDur.toFixed(1)}s.`
+    );
+  };
+
+  const handleDetectSpeechSlots = async () => {
+    if (!videoFile) return;
+    setIsWorking(true);
+    setError(null);
+    setStatusText("Analyzing local audio track for spoken intervals...");
+    try {
+      const arrayBuf = await videoFile.arrayBuffer();
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      const ctx = new AudioCtx();
+      try {
+        const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+        const pcm = decoded.getChannelData(0);
+        const segments = detectSpeechSegmentsFromPcm(pcm, decoded.sampleRate);
+        if (segments.length === 0) {
+          setStatusText(
+            "No distinct speech pauses found. Paste a script or add cues manually."
+          );
+          return;
+        }
+        if (scriptDraft.trim()) {
+          const words = scriptDraft.trim().split(/\s+/).filter(Boolean);
+          const perSeg = Math.max(1, Math.ceil(words.length / segments.length));
+          const mapped: CaptionCue[] = segments.map((seg, idx) => ({
+            id: `vad-${idx + 1}`,
+            startSec: seg.startSec,
+            endSec: seg.endSec,
+            text:
+              words.slice(idx * perSeg, (idx + 1) * perSeg).join(" ") ||
+              `[Phrase ${idx + 1}]`,
+          }));
+          setCues(mapped);
+          setStatusText(
+            `Mapped script onto ${mapped.length} detected speech intervals.`
+          );
+        } else {
+          setCues(
+            segments.map((seg, idx) => ({
+              id: `vad-${idx + 1}`,
+              startSec: seg.startSec,
+              endSec: seg.endSec,
+              text: `Caption phrase ${idx + 1}`,
+            }))
+          );
+          setStatusText(
+            `Detected ${segments.length} speech windows locally. Edit text below.`
+          );
+        }
+      } finally {
+        await ctx.close();
+      }
+    } catch {
+      setError(
+        "Could not decode audio track for speech detection. Try pasting a script or importing SRT/VTT."
+      );
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const updateCue = (id: string, patch: Partial<CaptionCue>) => {
+    setCues((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...patch } : c))
+    );
+  };
+
+  const addCue = () => {
+    const last = cues[cues.length - 1];
+    const startSec = last ? Number(last.endSec.toFixed(2)) : 0;
+    const endSec = Number(
+      Math.min(Math.max(durationSec || startSec + 3, startSec + 1), startSec + 2.5).toFixed(2)
+    );
+    setCues((prev) => [
+      ...prev,
+      {
+        id: `cue-${Date.now()}`,
+        startSec,
+        endSec: Math.max(startSec + 0.5, endSec),
+        text: "New caption line",
+      },
+    ]);
+  };
+
+  const removeCue = (id: string) => {
+    setCues((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  const exportTextSubtitles = (kind: "srt" | "vtt" | "ass" | "txt") => {
+    const stem = sanitizePdfStem(videoFile?.name ?? "dittoh-captions");
+    const content =
+      kind === "srt"
+        ? exportCuesAsSrt(cues)
+        : kind === "vtt"
+          ? exportCuesAsVtt(cues)
+          : kind === "ass"
+            ? exportCuesAsAss(cues)
+            : exportCuesAsPlainText(cues);
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    triggerBlobDownload(blob, `${stem}.${kind}`);
+  };
+
+  const handleBurnMp4 = async () => {
+    const videoEl = videoRef.current;
+    if (!videoFile || !videoEl || durationSec <= 0) return;
+
+    const maxClipSec = Math.min(durationSec, 30);
+    const totalFrames = Math.max(1, Math.round(maxClipSec * burnFps));
+    const maxEdge = 960;
+    const scale = Math.min(
+      1,
+      maxEdge / Math.max(videoDims.w, videoDims.h, 1)
+    );
+    const outW = Math.max(2, Math.round((videoDims.w * scale) / 2) * 2);
+    const outH = Math.max(2, Math.round((videoDims.h * scale) / 2) * 2);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsWorking(true);
+    setError(null);
+    setOutputFile(null);
+
+    try {
+      const client = ffmpegRef.current ?? new FfmpegWorkerClient();
+      ffmpegRef.current = client;
+      setStatusText("Loading local FFmpeg.wasm engine...");
+      await client.load(controller.signal);
+
+      const srcName = "source_audio_input.mp4";
+      await client.writeFile(
+        srcName,
+        new Uint8Array(await videoFile.arrayBuffer()),
+        controller.signal
+      );
+
+      const renderCanvas = document.createElement("canvas");
+      renderCanvas.width = outW;
+      renderCanvas.height = outH;
+      const ctx = renderCanvas.getContext("2d");
+      if (!ctx) throw new Error("2D canvas unavailable.");
+
+      videoEl.pause();
+      const frameNames: string[] = [];
+
+      for (let f = 0; f < totalFrames; f++) {
+        if (controller.signal.aborted) throw new Error("Burn cancelled.");
+        const t = Math.min(maxClipSec - 0.01, f / burnFps);
+
+        await new Promise<void>((resolve) => {
+          const onSeeked = () => {
+            videoEl.removeEventListener("seeked", onSeeked);
+            resolve();
+          };
+          videoEl.addEventListener("seeked", onSeeked, { once: true });
+          videoEl.currentTime = t;
+        });
+
+        ctx.drawImage(videoEl, 0, 0, outW, outH);
+        const activeCue = findActiveCue(cues, t);
+        drawCaptionOverlayOnCanvas(ctx, outW, outH, activeCue, t, style);
+
+        const jpgBlob = await new Promise<Blob>((resolve, reject) => {
+          renderCanvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error("Frame encode failed."))),
+            "image/jpeg",
+            0.86
+          );
+        });
+        const frameName = `cap_${String(f + 1).padStart(5, "0")}.jpg`;
+        frameNames.push(frameName);
+        await client.writeFile(
+          frameName,
+          new Uint8Array(await jpgBlob.arrayBuffer()),
+          controller.signal
+        );
+
+        if (f % 5 === 0 || f === totalFrames - 1) {
+          setStatusText(
+            `Compositing captions onto frames (${f + 1}/${totalFrames})...`
+          );
+        }
+      }
+
+      renderCanvas.width = 0;
+      renderCanvas.height = 0;
+
+      setStatusText("Muxing H.264 MP4 with original audio locally...");
+      const outName = "captioned.mp4";
+      const args = buildCaptionBurnMuxArgs({
+        framePattern: "cap_%05d.jpg",
+        audioSourceFile: srcName,
+        fps: burnFps,
+        outputFile: outName,
+      });
+
+      const exitCode = await client.exec(args, 180_000, controller.signal);
+      if (exitCode !== 0) {
+        throw new Error(`FFmpeg exited with code ${exitCode}.`);
+      }
+
+      const outBytes = await client.readFile(outName, controller.signal);
+      const safeOut = new Uint8Array(outBytes);
+      const blob = new Blob([safeOut], { type: "video/mp4" });
+      const dlName = `${sanitizePdfStem(videoFile.name, "dittoh")}-captioned.mp4`;
+      triggerBlobDownload(blob, dlName);
+      setOutputFile(new File([blob], dlName, { type: "video/mp4" }));
+      setStatusText(
+        `Burned captions and exported ${dlName} (${formatBytes(blob.size)}).${durationSec > 30 ? " (Capped at first 30s for browser RAM safety.)" : ""}`
+      );
+
+      // Clean scratch files
+      await client.deleteFile(srcName);
+      await client.deleteFile(outName);
+      for (const fn of frameNames) {
+        await client.deleteFile(fn);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to burn video captions."
+      );
+    } finally {
+      setIsWorking(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handoffTargets = ["video-compress", "video-trim", "ascii-video"]
+    .map((id) => getToolById(id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+  return (
+    <StudioShell
+      toolId="video-captions"
+      sectionLabel="Video Studio"
+      sectionHref="/tools"
+      title="Video Captions & Kinetic Burn-In Studio"
+      description="Create, auto-time, style, and hardcode kinetic captions directly into MP4 videos or export SRT, VTT, and ASS files 100% locally."
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Video Preview + Live Kinetic Caption Canvas + Export */}
+        <div className="space-y-5 lg:col-span-7">
+          <PdfDropzone
+            accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+            label={
+              videoFile
+                ? `Loaded: ${videoFile.name} (${durationSec.toFixed(1)}s · ${videoDims.w}x${videoDims.h})`
+                : "Drop an MP4, MOV, or WebM video to caption"
+            }
+            hint="Zero uploads - preview & MP4 burn-in run locally on your device"
+            buttonLabel={videoFile ? "Replace Video" : "Choose Video"}
+            onFiles={loadVideo}
+          />
+
+          {videoUrl && (
+            <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#000000] p-2">
+              <div className="relative overflow-hidden bg-[#000000]">
+                <video
+                  ref={videoRef}
+                  src={videoUrl}
+                  controls
+                  playsInline
+                  onLoadedMetadata={(e) => {
+                    const v = e.currentTarget;
+                    setDurationSec(v.duration || 0);
+                    setVideoDims({
+                      w: v.videoWidth || 1280,
+                      h: v.videoHeight || 720,
+                    });
+                  }}
+                  onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                  className="max-h-[420px] w-full object-contain"
+                />
+                <canvas
+                  ref={overlayCanvasRef}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Style Controls */}
+          <div className="space-y-4 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-5">
+            <span className="block font-mono text-xs font-medium uppercase text-[#000000]">
+              Caption Style &amp; Burn-In Export
+            </span>
+
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+              {STYLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() =>
+                    setStyle((prev) => ({ ...prev, preset: preset.id }))
+                  }
+                  className={`dittoh-btn border px-2 py-2 font-mono text-[10px] ${
+                    style.preset === preset.id
+                      ? "border-[#000000] bg-[#000000] text-[#ffffff]"
+                      : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-1">
+                <span className="block font-mono text-[11px] text-[#525252]">
+                  Position
+                </span>
+                <div className="grid grid-cols-3 gap-1">
+                  {(["top", "center", "bottom"] as CaptionPosition[]).map(
+                    (pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() =>
+                          setStyle((prev) => ({ ...prev, position: pos }))
+                        }
+                        className={`border py-1.5 font-mono text-[10px] capitalize ${
+                          style.position === pos
+                            ? "border-[#000000] bg-[#000000] text-[#ffffff]"
+                            : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                        }`}
+                      >
+                        {pos}
+                      </button>
+                    )
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between font-mono text-[11px]">
+                  <label htmlFor="cap-size">Size</label>
+                  <span>{Math.round(style.fontSizeScale * 100)}%</span>
+                </div>
+                <input
+                  id="cap-size"
+                  type="range"
+                  min={0.7}
+                  max={1.5}
+                  step={0.05}
+                  value={style.fontSizeScale}
+                  onChange={(e) =>
+                    setStyle((prev) => ({
+                      ...prev,
+                      fontSizeScale: Number(e.target.value),
+                    }))
+                  }
+                  className="w-full accent-[#d71921]"
+                />
+              </div>
+
+              <div className="flex items-end justify-between gap-2 font-mono text-[11px]">
+                <label className="flex items-center gap-1.5">
+                  <span>Accent</span>
+                  <input
+                    type="color"
+                    value={style.accentHex}
+                    onChange={(e) =>
+                      setStyle((prev) => ({
+                        ...prev,
+                        accentHex: e.target.value,
+                      }))
+                    }
+                    className="h-7 w-9 border border-[#d4d4d4]"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={style.uppercase}
+                    onChange={(e) =>
+                      setStyle((prev) => ({
+                        ...prev,
+                        uppercase: e.target.checked,
+                      }))
+                    }
+                    className="h-3.5 w-3.5 accent-[#d71921]"
+                  />
+                  <span>CAPS</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(["srt", "vtt", "ass", "txt"] as const).map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    disabled={cues.length === 0}
+                    onClick={() => exportTextSubtitles(fmt)}
+                    className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-mono text-[11px] uppercase text-[#000000] hover:border-[#000000] disabled:opacity-40"
+                  >
+                    .{fmt}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Burn frame rate"
+                  value={burnFps}
+                  onChange={(e) =>
+                    setBurnFps(Number(e.target.value) === 24 ? 24 : 15)
+                  }
+                  className="border border-[#d4d4d4] bg-[#ffffff] px-2 py-2 font-mono text-xs"
+                >
+                  <option value={15}>15 FPS (Fast)</option>
+                  <option value={24}>24 FPS (Smooth)</option>
+                </select>
+                {isWorking ? (
+                  <button
+                    type="button"
+                    onClick={() => abortRef.current?.abort()}
+                    className="dittoh-btn border border-[#d71921] bg-[#d71921] px-4 py-2 font-mono text-xs text-[#ffffff]"
+                  >
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!videoFile || cues.length === 0}
+                    onClick={() => void handleBurnMp4()}
+                    className="dittoh-btn border border-[#000000] bg-[#000000] px-4 py-2 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
+                  >
+                    Burn Captions to MP4
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {statusText && (
+              <p className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] p-2.5 font-mono text-xs text-[#000000]">
+                {statusText}
+              </p>
+            )}
+            {error && (
+              <p className="border border-[#d71921] bg-[#f4f4f4] p-2.5 font-mono text-xs text-[#d71921]">
+                {error}
+              </p>
+            )}
+          </div>
+
+          {outputFile && (
+            <HandoffBar
+              files={[outputFile]}
+              sourceToolId="video-captions"
+              targets={handoffTargets}
+            />
+          )}
+        </div>
+
+        {/* Right: Auto-Timing Script, Speech VAD & Cue Editor */}
+        <div className="space-y-5 lg:col-span-5">
+          <div className="space-y-3 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs font-medium uppercase text-[#000000]">
+                Quick Import / Auto-Time
+              </span>
+              <label className="cursor-pointer border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1 font-mono text-[11px] hover:border-[#000000]">
+                <span>Import SRT / VTT</span>
+                <input
+                  type="file"
+                  accept=".srt,.vtt,text/vtt,text/plain"
+                  className="sr-only"
+                  onChange={(e) => {
+                    void handleImportSubtitles(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+
+            <textarea
+              rows={3}
+              value={scriptDraft}
+              onChange={(e) => setScriptDraft(e.target.value)}
+              placeholder="Paste your voiceover script here to auto-split into synced captions..."
+              className="w-full border border-[#d4d4d4] p-2.5 font-mono text-xs focus:border-[#000000] focus:outline-none"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-1.5 font-mono text-[11px]">
+                <span>Words/cue:</span>
+                <input
+                  type="number"
+                  min={2}
+                  max={10}
+                  value={wordsPerCue}
+                  onChange={(e) =>
+                    setWordsPerCue(
+                      Math.max(2, Math.min(10, Number(e.target.value) || 5))
+                    )
+                  }
+                  className="w-14 border border-[#d4d4d4] px-1.5 py-1 text-center font-mono text-xs"
+                />
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleAutoTimeScript}
+                  className="dittoh-btn border border-[#000000] bg-[#000000] px-3 py-1.5 font-mono text-[11px] text-[#ffffff]"
+                >
+                  Auto-Time Script
+                </button>
+                <button
+                  type="button"
+                  disabled={!videoFile || isWorking}
+                  onClick={() => void handleDetectSpeechSlots()}
+                  className="dittoh-btn border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-1.5 font-mono text-[11px] text-[#000000] hover:border-[#000000] disabled:opacity-45"
+                >
+                  Detect Speech
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-4">
+            <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-2">
+              <span className="font-mono text-xs font-medium uppercase text-[#000000]">
+                Caption Cues ({cues.length})
+              </span>
+              <button
+                type="button"
+                onClick={addCue}
+                className="border border-[#000000] bg-[#000000] px-2.5 py-1 font-mono text-[11px] text-[#ffffff]"
+              >
+                + Add Cue
+              </button>
+            </div>
+
+            <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1">
+              {cues.map((cue, index) => (
+                <div
+                  key={cue.id}
+                  className="space-y-2 rounded-[2px] border border-[#e5e5e5] bg-[#f4f4f4] p-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[#525252]">#{index + 1}</span>
+                      <input
+                        type="number"
+                        step={0.1}
+                        min={0}
+                        value={cue.startSec}
+                        aria-label={`Cue ${index + 1} start seconds`}
+                        onChange={(e) =>
+                          updateCue(cue.id, {
+                            startSec: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        className="w-16 border border-[#d4d4d4] bg-[#ffffff] px-1.5 py-0.5 text-center"
+                      />
+                      <span>-&gt;</span>
+                      <input
+                        type="number"
+                        step={0.1}
+                        min={0.1}
+                        value={cue.endSec}
+                        aria-label={`Cue ${index + 1} end seconds`}
+                        onChange={(e) =>
+                          updateCue(cue.id, {
+                            endSec: Math.max(
+                              cue.startSec + 0.1,
+                              Number(e.target.value) || cue.startSec + 1
+                            ),
+                          })
+                        }
+                        className="w-16 border border-[#d4d4d4] bg-[#ffffff] px-1.5 py-0.5 text-center"
+                      />
+                      <span>s</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeCue(cue.id)}
+                      className="text-[#d71921] hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={cue.text}
+                    onChange={(e) => updateCue(cue.id, { text: e.target.value })}
+                    className="w-full border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-sans text-xs focus:border-[#000000] focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </StudioShell>
+  );
+}

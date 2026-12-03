@@ -29,7 +29,7 @@ const HERO_WORDS = [
 ] as const;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-type HomeFilter = "all" | "pdf" | "ascii";
+type HomeFilter = "all" | "pdf" | "image" | "media" | "ascii";
 
 export function MinimalHomeHero() {
   const router = useRouter();
@@ -61,6 +61,11 @@ export function MinimalHomeHero() {
     }
     if (activeTab === "all") {
       return liveTools;
+    }
+    if (activeTab === "media") {
+      return liveTools.filter(
+        (tool) => tool.category === "video" || tool.category === "audio"
+      );
     }
     return liveTools.filter((tool) => tool.category === activeTab);
   }, [activeTab, liveTools, omniDetection, omniText]);
@@ -362,11 +367,19 @@ export function MinimalHomeHero() {
                   { id: "all", label: `All (${liveTools.length})` },
                   {
                     id: "pdf",
-                    label: `PDF Suite (${liveTools.filter((t) => t.category === "pdf").length})`,
+                    label: `PDF (${liveTools.filter((t) => t.category === "pdf").length})`,
+                  },
+                  {
+                    id: "image",
+                    label: `Image (${liveTools.filter((t) => t.category === "image").length})`,
+                  },
+                  {
+                    id: "media",
+                    label: `Video & Audio (${liveTools.filter((t) => t.category === "video" || t.category === "audio").length})`,
                   },
                   {
                     id: "ascii",
-                    label: `ASCII Studio (${liveTools.filter((t) => t.category === "ascii").length})`,
+                    label: `ASCII (${liveTools.filter((t) => t.category === "ascii").length})`,
                   },
                 ] as const
               ).map((tab) => (
@@ -396,7 +409,15 @@ export function MinimalHomeHero() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#525252]">
-                      {tool.category === "pdf" ? "PDF & Docs" : "ASCII & FX"}
+                      {tool.category === "pdf"
+                        ? "PDF & Docs"
+                        : tool.category === "image"
+                          ? "Image Studio"
+                          : tool.category === "video"
+                            ? "Video Studio"
+                            : tool.category === "audio"
+                              ? "Audio Studio"
+                              : "ASCII & FX"}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#000000]">
                       <span
@@ -444,9 +465,8 @@ export function MinimalHomeHero() {
                 {upcomingTools.length} next-phase studios on the roadmap
               </h2>
               <p className="text-xs text-[#525252]">
-                Video Auto-Captions (local Whisper), AI Background Remover,
-                Squoosh Image Compressor, Target-MB Video Compressor, Audio
-                Studio, Colour Atlas, and isolated Media Fetch.
+                Colour Atlas, WCAG contrast matrix, device mockups, print zine
+                imposer, vector tracer, and isolated media fetch.
               </p>
             </div>
             <Link

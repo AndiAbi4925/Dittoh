@@ -24,6 +24,16 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
     description: "Convert, merge, split, compress, sign, and lock PDFs",
   },
   {
+    href: "/studio/video/captions",
+    label: "Video Captions & Burn-In",
+    description: "Auto-time scripts, style kinetic captions, and burn MP4s",
+  },
+  {
+    href: "/studio/image/compress",
+    label: "Image Compressor & BG Remover",
+    description: "Optimize WebP/JPG/PNG, strip EXIF, or cut out backgrounds",
+  },
+  {
     href: "/convert/photo",
     label: "Photo to ASCII",
     description: "Turn a photo into text art step by step",
