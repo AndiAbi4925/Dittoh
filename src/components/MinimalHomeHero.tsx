@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
-import { DotMatrixHero } from "@/components/DotMatrixHero";
 import { IconUploadGrid } from "@/components/BrandMark";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
 import {
@@ -128,16 +127,10 @@ export function MinimalHomeHero() {
       .slice(0, 6);
   }, [omniDetection, omniText]);
 
-  const handleScrollToStudios = () => {
-    document
-      .getElementById("live-studios")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <div className="relative overflow-x-clip bg-[#ffffff] text-[#000000]">
       {/* Above-the-Fold Hero: Occupies full initial viewport so catalog stays strictly below the fold */}
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-80px)] max-w-5xl flex-col justify-between px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-80px)] max-w-5xl flex-col justify-center px-4 py-6 sm:px-6 sm:py-8">
         <div className="my-auto w-full">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mb-3 inline-flex items-center gap-2 rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#000000]">
@@ -493,33 +486,12 @@ export function MinimalHomeHero() {
               )}
           </motion.div>
         </div>
-
-        {/* Clean Scroll Cue at bottom of initial viewport */}
-        <div className="mt-3 flex justify-center">
-          <button
-            type="button"
-            onClick={handleScrollToStudios}
-            className="group inline-flex items-center gap-2 rounded-[2px] border border-transparent px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525252] transition-colors hover:border-[#d4d4d4] hover:text-[#000000]"
-          >
-            <span>Scroll to explore {liveTools.length} studios</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 12 12"
-              className="h-3 w-3 transition-transform group-hover:translate-y-0.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path d="M2.5 4.5L6 8L9.5 4.5" />
-            </svg>
-          </button>
-        </div>
       </section>
 
-      {/* Below-the-Fold Studio Catalog, Showcase & Footer Strip */}
+      {/* Below-the-Fold Studio Catalog & Footer Strip */}
       <section
         id="live-studios"
-        className="relative z-10 mx-auto max-w-5xl scroll-mt-20 border-t border-[#e5e5e5] px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24"
+        className="relative z-10 mx-auto max-w-5xl scroll-mt-20 px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24"
       >
         {/* Live Studio Catalog */}
         <motion.div
@@ -637,17 +609,6 @@ export function MinimalHomeHero() {
               </Link>
             ))}
           </div>
-        </motion.div>
-
-        {/* Preserved Interactive Swiss Dot-Matrix Showcase */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.44, ease: EASE_OUT_EXPO }}
-          className="mt-14"
-        >
-          <DotMatrixHero />
         </motion.div>
 
         {/* Full Suite Catalog Strip */}
