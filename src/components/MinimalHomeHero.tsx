@@ -121,284 +121,424 @@ export function MinimalHomeHero() {
     }
   };
 
+  const inlineQueryMatches = useMemo(() => {
+    if (!omniText.trim() || omniDetection.kind !== "query") {
+      return [];
+    }
+    return omniDetection.tools
+      .filter((t) => t.status === "live" && t.id !== "pdf-hub")
+      .slice(0, 6);
+  }, [omniDetection, omniText]);
+
+  const handleScrollToStudios = () => {
+    document
+      .getElementById("live-studios")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="relative overflow-x-clip bg-[#ffffff] text-[#000000]">
-      <section className="relative z-10 mx-auto max-w-5xl px-4 pt-10 pb-16 sm:px-6 sm:pt-16 sm:pb-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#000000]">
-            <span className="inline-block h-2 w-2 bg-[#d71921]" aria-hidden="true" />
-            <span>Local-First Creative Studio · Stays on Your Device · Offline Ready</span>
+      {/* Above-the-Fold Hero: Occupies full initial viewport so catalog stays strictly below the fold */}
+      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-80px)] max-w-5xl flex-col justify-between px-4 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
+        <div className="my-auto w-full">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#000000]">
+              <span className="inline-block h-2 w-2 bg-[#d71921]" aria-hidden="true" />
+              <span>Local-First Creative Studio · Stays on Your Device · Offline Ready</span>
+            </div>
+
+            <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-[#000000] sm:text-5xl">
+              {HERO_WORDS.map((word, index) => (
+                <span key={`${word}-${index}`}>
+                  <span className="inline-block overflow-hidden align-bottom">
+                    <motion.span
+                      initial={{ y: "105%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      transition={{
+                        duration: 0.44,
+                        delay: index * 0.035,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                      className="inline-block"
+                    >
+                      {word}
+                    </motion.span>
+                  </span>
+                  {index < HERO_WORDS.length - 1 ? " " : ""}
+                </span>
+              ))}
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, delay: 0.2, ease: EASE_OUT_EXPO }}
+              className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[#525252] sm:text-base"
+            >
+              Convert and edit PDFs, turn photos and clips into ASCII art, sign
+              documents, and ship clean media without uploading a single file.
+            </motion.p>
           </div>
 
-          <h1 className="font-display text-4xl leading-tight tracking-tight text-[#000000] sm:text-6xl">
-            {HERO_WORDS.map((word, index) => (
-              <span key={`${word}-${index}`}>
-                <span className="inline-block overflow-hidden align-bottom">
-                  <motion.span
-                    initial={{ y: "105%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    transition={{
-                      duration: 0.44,
-                      delay: index * 0.035,
-                      ease: EASE_OUT_EXPO,
-                    }}
-                    className="inline-block"
-                  >
-                    {word}
-                  </motion.span>
-                </span>
-                {index < HERO_WORDS.length - 1 ? " " : ""}
-              </span>
-            ))}
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
+          {/* Enlarged Universal Smart Omni-Drop */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.36, delay: 0.2, ease: EASE_OUT_EXPO }}
-            className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#525252] sm:text-lg"
+            transition={{ duration: 0.38, delay: 0.24, ease: EASE_OUT_EXPO }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setIsDragging(false);
+              handleFilesSelected(event.dataTransfer.files);
+            }}
+            className={`mx-auto mt-5 max-w-4xl rounded-[2px] border p-4 transition-colors sm:mt-6 sm:p-5 ${
+              isDragging
+                ? "border-[#d71921] bg-[#f4f4f4]"
+                : "border-[#000000] bg-[#ffffff] shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
+            }`}
           >
-            Convert and edit PDFs, turn photos and clips into ASCII art, sign
-            documents, and ship clean media without uploading a single file.
-          </motion.p>
-        </div>
-
-        {/* Universal Smart Omni-Drop */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, delay: 0.24, ease: EASE_OUT_EXPO }}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setIsDragging(false);
-            handleFilesSelected(event.dataTransfer.files);
-          }}
-          className={`mx-auto mt-8 max-w-3xl rounded-[2px] border p-4 transition-colors sm:p-5 ${
-            isDragging
-              ? "border-[#d71921] bg-[#f4f4f4]"
-              : "border-[#000000] bg-[#ffffff] shadow-[0_12px_32px_rgba(0,0,0,0.06)]"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            className="sr-only"
-            aria-label="Choose files to route into a Dittoh tool"
-            onChange={(event) => handleFilesSelected(event.target.files)}
-          />
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
-              type="text"
-              value={omniText}
-              onChange={(event) => {
-                setOmniText(event.target.value);
-                if (droppedFiles.length > 0) {
-                  setDroppedFiles([]);
+              ref={fileInputRef}
+              type="file"
+              multiple
+              className="sr-only"
+              aria-label="Choose files to route into a Dittoh tool"
+              onChange={(event) => handleFilesSelected(event.target.files)}
+            />
+
+            {/* Spacious Clickable Dropzone Surface */}
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  fileInputRef.current?.click();
                 }
               }}
-              placeholder="Drop any PDF, photo, or clip here - or search tools / paste #d71921..."
-              aria-label="Universal tool search and smart detector"
-              className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:bg-[#ffffff] focus:outline-none"
-            />
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="dittoh-btn border border-[#000000] bg-[#000000] px-3.5 py-2.5 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+              aria-label="Drop files here or click to browse"
+              className={`group flex min-h-[168px] cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed px-5 py-5 text-center transition-colors sm:min-h-[196px] sm:px-8 sm:py-6 ${
+                isDragging
+                  ? "border-[#d71921] bg-[#ffffff]"
+                  : "border-[#b1b3b3] bg-[#fafafa] hover:border-[#000000] hover:bg-[#f4f4f4]"
+              }`}
+            >
+              <div
+                className={`mb-3.5 flex h-11 w-11 items-center justify-center rounded-[2px] border transition-colors ${
+                  isDragging
+                    ? "border-[#d71921] bg-[#d71921] text-[#ffffff]"
+                    : "border-[#000000] bg-[#ffffff] text-[#000000] group-hover:bg-[#000000] group-hover:text-[#ffffff]"
+                }`}
               >
-                <IconUploadGrid className="h-3.5 w-3.5" />
-                <span>Files</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void handlePasteFromClipboard()}
-                className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3 py-2.5 font-mono text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
-              >
-                Paste
-              </button>
+                <IconUploadGrid className="h-5 w-5" />
+              </div>
+
+              <p className="font-sans text-base font-medium text-[#000000] sm:text-lg">
+                {isDragging
+                  ? "Release to stage files for Dittoh studios"
+                  : "Drop any PDF, photo, video, or audio file here"}
+              </p>
+              <p className="mt-1 max-w-lg font-mono text-xs text-[#525252]">
+                Click anywhere in this area to choose one or multiple files, or
+                paste straight from your clipboard.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  className="dittoh-btn border border-[#000000] bg-[#000000] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                >
+                  <IconUploadGrid className="h-3.5 w-3.5" />
+                  <span>Choose Files</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void handlePasteFromClipboard();
+                  }}
+                  className="dittoh-btn border border-[#000000] bg-[#ffffff] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+                >
+                  Paste Clipboard
+                </button>
+              </div>
+            </div>
+
+            {/* Integrated Search / Colour / URL Quick Bar */}
+            <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <input
+                type="text"
+                value={omniText}
+                onChange={(event) => {
+                  setOmniText(event.target.value);
+                  if (droppedFiles.length > 0) {
+                    setDroppedFiles([]);
+                  }
+                }}
+                placeholder="Search 23 tools, paste #d71921 for colour specs, or paste a video link..."
+                aria-label="Universal tool search and smart detector"
+                className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-4 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:bg-[#ffffff] focus:outline-none"
+              />
               <button
                 type="button"
                 onClick={openPalette}
-                className="dittoh-btn hidden border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-2.5 font-mono text-xs text-[#525252] hover:border-[#000000] hover:text-[#000000] sm:inline-flex"
+                className="dittoh-btn hidden shrink-0 border border-[#d4d4d4] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#525252] hover:border-[#000000] hover:text-[#000000] sm:inline-flex"
               >
                 CMD+K
               </button>
             </div>
-          </div>
 
-          {/* Smart Inline Hex Colour Inspector */}
-          {omniDetection.kind === "colour" && omniDetection.colour && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#e5e5e5] pt-4">
-              <div className="flex items-center gap-3">
-                <span
-                  data-theme-preserve="true"
-                  className="inline-block h-12 w-12 shrink-0 border border-[#000000]"
-                  style={{ backgroundColor: omniDetection.colour.hex }}
-                  aria-hidden="true"
-                />
-                <div className="space-y-0.5 font-mono text-xs">
-                  <div className="font-medium text-[#000000]">
-                    {omniDetection.colour.hex.toUpperCase()} ·{" "}
-                    {omniDetection.colour.rgb}
-                  </div>
-                  <div className="text-[11px] text-[#525252]">
-                    {omniDetection.colour.hsl}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                <span className="border border-[#d4d4d4] bg-[#f4f4f4] px-2 py-1 text-[#000000]">
-                  On White: {omniDetection.colour.contrastOnWhite}:1 (
-                  {omniDetection.colour.aaWhite ? "WCAG AA" : "Fail"})
-                </span>
-                <span className="border border-[#d4d4d4] bg-[#f4f4f4] px-2 py-1 text-[#000000]">
-                  On Black: {omniDetection.colour.contrastOnBlack}:1 (
-                  {omniDetection.colour.aaBlack ? "WCAG AA" : "Fail"})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(
-                      omniDetection.colour?.hex ?? ""
-                    );
-                    setCopiedHex(true);
-                    window.setTimeout(() => setCopiedHex(false), 1500);
-                  }}
-                  className="dittoh-btn border border-[#000000] bg-[#000000] px-2.5 py-1 text-[#ffffff]"
-                >
-                  {copiedHex ? "Copied" : "Copy HEX"}
-                </button>
-                <Link
-                  href="/studio/design/colour"
-                  className="dittoh-btn border border-[#000000] bg-[#ffffff] px-2.5 py-1 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
-                >
-                  Colour Atlas -&gt;
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Smart Inline Social URL Detector */}
-          {omniDetection.kind === "url" && omniDetection.urlHost && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4">
-              <div className="space-y-0.5 font-mono text-xs">
-                <div className="flex items-center gap-2 text-[#000000]">
-                  <span
-                    className="inline-block h-2 w-2 bg-[#d71921]"
-                    aria-hidden="true"
-                  />
-                  <span>Detected link: {omniDetection.urlHost}</span>
-                </div>
-                <p className="text-[11px] text-[#525252]">
-                  Route to Social Media Fetch (Network Assist) or generate a QR
-                  code locally.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                <Link
-                  href={`/studio/media/fetch?url=${encodeURIComponent(omniText.trim())}`}
-                  className="dittoh-btn border border-[#000000] bg-[#000000] px-3 py-1.5 text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
-                >
-                  Open in Media Fetch -&gt;
-                </Link>
-                <Link
-                  href="/studio/design/assets"
-                  className="dittoh-btn border border-[#000000] bg-[#ffffff] px-3 py-1.5 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
-                >
-                  Make QR Code -&gt;
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* Smart Dropped-File Router */}
-          {droppedFiles.length > 0 && (
-            <div className="mt-4 space-y-3 border-t border-[#e5e5e5] pt-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-xs text-[#000000]">
-                  Staged {droppedFiles.length} file
-                  {droppedFiles.length > 1 ? "s" : ""}:{" "}
-                  <span className="text-[#525252]">
-                    {droppedFiles
-                      .slice(0, 3)
-                      .map((f) => f.name)
-                      .join(", ")}
-                    {droppedFiles.length > 3
-                      ? ` +${droppedFiles.length - 3} more`
-                      : ""}
+            {/* Inline Quick Search Results (so search works immediately above the fold) */}
+            {inlineQueryMatches.length > 0 && (
+              <div className="mt-4 space-y-2.5 border-t border-[#e5e5e5] pt-4">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#525252]">
+                  <span>
+                    Matching studios for &quot;{omniText.trim()}&quot; (
+                    {inlineQueryMatches.length})
                   </span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setDroppedFiles([])}
-                  className="font-mono text-[11px] text-[#525252] underline hover:text-[#000000]"
-                >
-                  Clear
-                </button>
-              </div>
-
-              {matchedFileTools.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setOmniText("")}
+                    className="underline hover:text-[#000000]"
+                  >
+                    Clear
+                  </button>
+                </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-                  {matchedFileTools.map((tool) => (
-                    <button
+                  {inlineQueryMatches.map((tool) => (
+                    <Link
                       key={tool.id}
-                      type="button"
-                      onClick={() => handleOpenWithFiles(tool)}
+                      href={tool.href}
                       className="flex flex-col items-start justify-between gap-1 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-3 text-left transition-colors hover:bg-[#000000] hover:text-[#ffffff]"
                     >
                       <span className="font-sans text-xs font-medium">
-                        Open in {tool.shortTitle} -&gt;
+                        {tool.title} -&gt;
                       </span>
                       <span className="text-[11px] opacity-80">
                         {tool.description}
                       </span>
-                    </button>
+                    </Link>
                   ))}
                 </div>
-              ) : (
-                <p className="font-mono text-xs text-[#525252]">
-                  No direct local tool matched that file type yet. Browse all
-                  studios below.
-                </p>
-              )}
-            </div>
-          )}
+              </div>
+            )}
 
-          {droppedFiles.length === 0 &&
-            omniDetection.kind !== "colour" &&
-            omniDetection.kind !== "url" && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3 font-mono text-[11px] text-[#525252]">
-                <span>
-                  Try dropping a .pdf, .png, .jpg, or .mp4, or type &quot;#d71921&quot;
-                </span>
+            {/* Smart Inline Hex Colour Inspector */}
+            {omniDetection.kind === "colour" && omniDetection.colour && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#e5e5e5] pt-4">
                 <div className="flex items-center gap-3">
-                  <Link href="/studio/pdf" className="text-[#000000] underline">
-                    PDF Studio
-                  </Link>
+                  <span
+                    data-theme-preserve="true"
+                    className="inline-block h-12 w-12 shrink-0 border border-[#000000]"
+                    style={{ backgroundColor: omniDetection.colour.hex }}
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-0.5 font-mono text-xs">
+                    <div className="font-medium text-[#000000]">
+                      {omniDetection.colour.hex.toUpperCase()} ·{" "}
+                      {omniDetection.colour.rgb}
+                    </div>
+                    <div className="text-[11px] text-[#525252]">
+                      {omniDetection.colour.hsl}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span className="border border-[#d4d4d4] bg-[#f4f4f4] px-2 py-1 text-[#000000]">
+                    On White: {omniDetection.colour.contrastOnWhite}:1 (
+                    {omniDetection.colour.aaWhite ? "WCAG AA" : "Fail"})
+                  </span>
+                  <span className="border border-[#d4d4d4] bg-[#f4f4f4] px-2 py-1 text-[#000000]">
+                    On Black: {omniDetection.colour.contrastOnBlack}:1 (
+                    {omniDetection.colour.aaBlack ? "WCAG AA" : "Fail"})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(
+                        omniDetection.colour?.hex ?? ""
+                      );
+                      setCopiedHex(true);
+                      window.setTimeout(() => setCopiedHex(false), 1500);
+                    }}
+                    className="dittoh-btn border border-[#000000] bg-[#000000] px-2.5 py-1 text-[#ffffff]"
+                  >
+                    {copiedHex ? "Copied" : "Copy HEX"}
+                  </button>
                   <Link
                     href="/studio/design/colour"
-                    className="text-[#000000] underline"
+                    className="dittoh-btn border border-[#000000] bg-[#ffffff] px-2.5 py-1 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
                   >
-                    Colour Atlas
-                  </Link>
-                  <Link href="/convert" className="text-[#000000] underline">
-                    ASCII Studio
+                    Colour Atlas -&gt;
                   </Link>
                 </div>
               </div>
             )}
-        </motion.div>
 
+            {/* Smart Inline Social URL Detector */}
+            {omniDetection.kind === "url" && omniDetection.urlHost && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4">
+                <div className="space-y-0.5 font-mono text-xs">
+                  <div className="flex items-center gap-2 text-[#000000]">
+                    <span
+                      className="inline-block h-2 w-2 bg-[#d71921]"
+                      aria-hidden="true"
+                    />
+                    <span>Detected link: {omniDetection.urlHost}</span>
+                  </div>
+                  <p className="text-[11px] text-[#525252]">
+                    Route to Social Media Fetch (Network Assist) or generate a QR
+                    code locally.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <Link
+                    href={`/studio/media/fetch?url=${encodeURIComponent(omniText.trim())}`}
+                    className="dittoh-btn border border-[#000000] bg-[#000000] px-3 py-1.5 text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                  >
+                    Open in Media Fetch -&gt;
+                  </Link>
+                  <Link
+                    href="/studio/design/assets"
+                    className="dittoh-btn border border-[#000000] bg-[#ffffff] px-3 py-1.5 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+                  >
+                    Make QR Code -&gt;
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Smart Dropped-File Router */}
+            {droppedFiles.length > 0 && (
+              <div className="mt-4 space-y-3 border-t border-[#e5e5e5] pt-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-xs text-[#000000]">
+                    Staged {droppedFiles.length} file
+                    {droppedFiles.length > 1 ? "s" : ""}:{" "}
+                    <span className="text-[#525252]">
+                      {droppedFiles
+                        .slice(0, 3)
+                        .map((f) => f.name)
+                        .join(", ")}
+                      {droppedFiles.length > 3
+                        ? ` +${droppedFiles.length - 3} more`
+                        : ""}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setDroppedFiles([])}
+                    className="font-mono text-[11px] text-[#525252] underline hover:text-[#000000]"
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                {matchedFileTools.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
+                    {matchedFileTools.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => handleOpenWithFiles(tool)}
+                        className="flex flex-col items-start justify-between gap-1 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-3 text-left transition-colors hover:bg-[#000000] hover:text-[#ffffff]"
+                      >
+                        <span className="font-sans text-xs font-medium">
+                          Open in {tool.shortTitle} -&gt;
+                        </span>
+                        <span className="text-[11px] opacity-80">
+                          {tool.description}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="font-mono text-xs text-[#525252]">
+                    No direct local tool matched that file type yet. Scroll down
+                    to browse all studios.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {droppedFiles.length === 0 &&
+              inlineQueryMatches.length === 0 &&
+              omniDetection.kind !== "colour" &&
+              omniDetection.kind !== "url" && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3 font-mono text-[11px] text-[#525252]">
+                  <span>
+                    Supports .pdf, .png, .jpg, .mp4, .mp3, or hex like &quot;#d71921&quot;
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link href="/studio/pdf" className="text-[#000000] underline">
+                      PDF Studio
+                    </Link>
+                    <Link
+                      href="/studio/design/colour"
+                      className="text-[#000000] underline"
+                    >
+                      Colour Atlas
+                    </Link>
+                    <Link
+                      href="/studio/video/captions"
+                      className="text-[#000000] underline"
+                    >
+                      Video Captions
+                    </Link>
+                    <Link href="/convert" className="text-[#000000] underline">
+                      ASCII Studio
+                    </Link>
+                  </div>
+                </div>
+              )}
+          </motion.div>
+        </div>
+
+        {/* Clean Scroll Cue at bottom of initial viewport */}
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            onClick={handleScrollToStudios}
+            className="group inline-flex items-center gap-2 rounded-[2px] border border-transparent px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-[#525252] transition-colors hover:border-[#d4d4d4] hover:text-[#000000]"
+          >
+            <span>Scroll to explore {liveTools.length} studios</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 12 12"
+              className="h-3 w-3 transition-transform group-hover:translate-y-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M2.5 4.5L6 8L9.5 4.5" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      {/* Below-the-Fold Studio Catalog, Showcase & Footer Strip */}
+      <section
+        id="live-studios"
+        className="relative z-10 mx-auto max-w-5xl scroll-mt-20 border-t border-[#e5e5e5] px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24"
+      >
         {/* Live Studio Catalog */}
-        <div className="mt-14 space-y-6">
-          <div className="flex flex-col items-start justify-between gap-4 border-b border-[#e5e5e5] pb-4 sm:flex-row sm:items-end">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.05 }}
+          transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+          className="space-y-6"
+        >
+          <div className="flex flex-col items-start justify-between gap-4 border-b border-[#e5e5e5] pb-4 lg:flex-row lg:items-end">
             <div className="space-y-1">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#d71921]">
                 Live Studios ({liveTools.length})
@@ -408,7 +548,7 @@ export function MinimalHomeHero() {
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
               {(
                 [
                   { id: "all", label: `All (${liveTools.length})` },
@@ -438,7 +578,7 @@ export function MinimalHomeHero() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
+                  className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
                     activeTab === tab.id
                       ? "border-[#000000] bg-[#000000] text-[#ffffff]"
                       : "border-[#d4d4d4] bg-[#ffffff] text-[#525252] hover:border-[#000000] hover:text-[#000000]"
@@ -506,7 +646,7 @@ export function MinimalHomeHero() {
               </Link>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Preserved Interactive Swiss Dot-Matrix Showcase */}
         <motion.div
