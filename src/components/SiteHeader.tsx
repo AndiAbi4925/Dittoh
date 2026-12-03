@@ -10,7 +10,6 @@ import {
   IconDownloadBox,
   IconMenuGrid,
 } from "@/components/BrandMark";
-import { useCommandPalette } from "@/components/CommandPalette";
 import { useOfflineStatus } from "@/components/OfflineProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { OFFLINE_PACK_APPROX_MB } from "@/lib/pwa/offline-config";
@@ -21,7 +20,6 @@ export function SiteHeader() {
   const [openAtPath, setOpenAtPath] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const offline = useOfflineStatus();
-  const { openPalette } = useCommandPalette();
 
   const menuOpen = openAtPath === pathname;
 
@@ -125,19 +123,6 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={openPalette}
-              aria-label="Search tools (Cmd+K)"
-              title="Search tools (Cmd+K)"
-              className="dittoh-btn min-h-[38px] border border-[#d4d4d4] bg-[#ffffff]/90 px-2.5 py-2 font-mono text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4] sm:px-3"
-            >
-              <span>Search</span>
-              <span className="hidden border border-[#d4d4d4] bg-[#f4f4f4] px-1 py-0.5 text-[10px] text-[#525252] md:inline">
-                CMD+K
-              </span>
-            </button>
-
             <ThemeToggle />
 
             <button

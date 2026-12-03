@@ -91,22 +91,10 @@ export function ToolsDirectoryClient() {
         </div>
 
         {/* Live Studios */}
-        <section className="mt-10 space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-[#000000]">
-              Live Now ({liveMatches.length})
-            </h2>
-            <Link
-              href="/studio/pdf"
-              className="font-mono text-xs text-[#d71921] underline"
-            >
-              Open PDF Studio Hub -&gt;
-            </Link>
-          </div>
-
+        <section className="mt-8 space-y-5">
           {liveMatches.length === 0 ? (
             <div className="rounded-[2px] border border-[#e5e5e5] bg-[#f4f4f4] p-8 text-center font-mono text-xs text-[#525252]">
-              No live tools in this filter yet. Check the roadmap section below.
+              No live tools in this filter yet.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -122,27 +110,15 @@ export function ToolsDirectoryClient() {
                         {TOOL_CATEGORIES.find((c) => c.id === tool.category)
                           ?.shortLabel ?? tool.category}
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase ${
-                          tool.execution === "network-assist"
-                            ? "text-[#d71921]"
-                            : "text-[#000000]"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-1.5 w-1.5 ${
-                            tool.execution === "network-assist"
-                              ? "bg-[#d71921]"
-                              : "bg-[#000000] group-hover:bg-[#d71921]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {tool.execution === "network-assist"
-                            ? "Network Assist"
-                            : "Local / Offline"}
+                      {tool.execution === "network-assist" && (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#d71921]">
+                          <span
+                            className="inline-block h-1.5 w-1.5 bg-[#d71921]"
+                            aria-hidden="true"
+                          />
+                          <span>Network Assist</span>
                         </span>
-                      </span>
+                      )}
                     </div>
                     <h3 className="font-sans text-base font-medium text-[#000000]">
                       {tool.title}
@@ -184,21 +160,15 @@ export function ToolsDirectoryClient() {
                       <span className="border border-[#d4d4d4] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#525252]">
                         Phase {tool.phase}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#525252]">
-                        <span
-                          className={`inline-block h-1.5 w-1.5 ${
-                            tool.execution === "local-offline"
-                              ? "bg-[#000000]"
-                              : "bg-[#d71921]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {tool.execution === "local-offline"
-                            ? "Local / Offline"
-                            : "Network Assist"}
+                      {tool.execution === "network-assist" && (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#d71921]">
+                          <span
+                            className="inline-block h-1.5 w-1.5 bg-[#d71921]"
+                            aria-hidden="true"
+                          />
+                          <span>Network Assist</span>
                         </span>
-                      </span>
+                      )}
                     </div>
                     <h3 className="font-sans text-base font-medium text-[#000000]">
                       {tool.title}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
-import { useCommandPalette } from "@/components/CommandPalette";
 import { DotMatrixHero } from "@/components/DotMatrixHero";
 import { IconUploadGrid } from "@/components/BrandMark";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
@@ -33,7 +32,6 @@ type HomeFilter = "all" | "pdf" | "image" | "media" | "design" | "ascii";
 
 export function MinimalHomeHero() {
   const router = useRouter();
-  const { openPalette } = useCommandPalette();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [omniText, setOmniText] = useState("");
@@ -274,7 +272,7 @@ export function MinimalHomeHero() {
             </div>
 
             {/* Integrated Search / Colour / URL Quick Bar */}
-            <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="mt-3.5">
               <input
                 type="text"
                 value={omniText}
@@ -288,13 +286,6 @@ export function MinimalHomeHero() {
                 aria-label="Universal tool search and smart detector"
                 className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-4 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:bg-[#ffffff] focus:outline-none"
               />
-              <button
-                type="button"
-                onClick={openPalette}
-                className="dittoh-btn hidden shrink-0 border border-[#d4d4d4] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#525252] hover:border-[#000000] hover:text-[#000000] sm:inline-flex"
-              >
-                CMD+K
-              </button>
             </div>
 
             {/* Inline Quick Search Results (so search works immediately above the fold) */}
