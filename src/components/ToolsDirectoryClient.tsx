@@ -43,8 +43,9 @@ export function ToolsDirectoryClient() {
                 Dittoh Tools Directory
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-[#525252] sm:text-base">
-                Every live studio runs 100% locally in your browser with offline
-                PWA support and zero file uploads.
+                Local-first creative studios running right in your browser with
+                offline PWA support. Network-assisted tools are explicitly
+                badged.
               </p>
             </div>
 
@@ -121,12 +122,26 @@ export function ToolsDirectoryClient() {
                         {TOOL_CATEGORIES.find((c) => c.id === tool.category)
                           ?.shortLabel ?? tool.category}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#000000]">
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase ${
+                          tool.execution === "network-assist"
+                            ? "text-[#d71921]"
+                            : "text-[#000000]"
+                        }`}
+                      >
                         <span
-                          className="inline-block h-1.5 w-1.5 bg-[#000000] group-hover:bg-[#d71921]"
+                          className={`inline-block h-1.5 w-1.5 ${
+                            tool.execution === "network-assist"
+                              ? "bg-[#d71921]"
+                              : "bg-[#000000] group-hover:bg-[#d71921]"
+                          }`}
                           aria-hidden="true"
                         />
-                        <span>Local / Offline</span>
+                        <span>
+                          {tool.execution === "network-assist"
+                            ? "Network Assist"
+                            : "Local / Offline"}
+                        </span>
                       </span>
                     </div>
                     <h3 className="font-sans text-base font-medium text-[#000000]">

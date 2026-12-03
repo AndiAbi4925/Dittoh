@@ -1,5 +1,5 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v3";
+const SHELL_CACHE = "dittoh-shell-v4";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
@@ -23,10 +23,16 @@ const SHELL_ROUTES = [
   "/studio/image/background",
   "/studio/image/compress",
   "/studio/image/exif",
+  "/studio/image/halftone",
   "/studio/video/captions",
   "/studio/video/compress",
   "/studio/video/trim",
   "/studio/audio/studio",
+  "/studio/design/colour",
+  "/studio/design/mockup",
+  "/studio/design/assets",
+  "/studio/print/zine",
+  "/studio/media/fetch",
   "/guide",
   "/privacy",
   "/terms",

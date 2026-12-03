@@ -34,6 +34,21 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
     description: "Optimize WebP/JPG/PNG, strip EXIF, or cut out backgrounds",
   },
   {
+    href: "/studio/design/colour",
+    label: "Colour Atlas & Mockup Studio",
+    description: "OKLCH palettes, WCAG contrast, device frames, and carousels",
+  },
+  {
+    href: "/studio/print/zine",
+    label: "Zine, Halftone & QR Assets",
+    description: "8-page mini-zines, booklets, Risograph FX, QR, and favicons",
+  },
+  {
+    href: "/studio/media/fetch",
+    label: "Social Media Fetch (MP4 / MP3)",
+    description: "Fetch YouTube, X, or Instagram clips via stateless worker",
+  },
+  {
     href: "/convert/photo",
     label: "Photo to ASCII",
     description: "Turn a photo into text art step by step",

@@ -29,7 +29,7 @@ const HERO_WORDS = [
 ] as const;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-type HomeFilter = "all" | "pdf" | "image" | "media" | "ascii";
+type HomeFilter = "all" | "pdf" | "image" | "media" | "design" | "ascii";
 
 export function MinimalHomeHero() {
   const router = useRouter();
@@ -275,6 +275,45 @@ export function MinimalHomeHero() {
                 >
                   {copiedHex ? "Copied" : "Copy HEX"}
                 </button>
+                <Link
+                  href="/studio/design/colour"
+                  className="dittoh-btn border border-[#000000] bg-[#ffffff] px-2.5 py-1 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+                >
+                  Colour Atlas -&gt;
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {/* Smart Inline Social URL Detector */}
+          {omniDetection.kind === "url" && omniDetection.urlHost && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4">
+              <div className="space-y-0.5 font-mono text-xs">
+                <div className="flex items-center gap-2 text-[#000000]">
+                  <span
+                    className="inline-block h-2 w-2 bg-[#d71921]"
+                    aria-hidden="true"
+                  />
+                  <span>Detected link: {omniDetection.urlHost}</span>
+                </div>
+                <p className="text-[11px] text-[#525252]">
+                  Route to Social Media Fetch (Network Assist) or generate a QR
+                  code locally.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <Link
+                  href={`/studio/media/fetch?url=${encodeURIComponent(omniText.trim())}`}
+                  className="dittoh-btn border border-[#000000] bg-[#000000] px-3 py-1.5 text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                >
+                  Open in Media Fetch -&gt;
+                </Link>
+                <Link
+                  href="/studio/design/assets"
+                  className="dittoh-btn border border-[#000000] bg-[#ffffff] px-3 py-1.5 text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+                >
+                  Make QR Code -&gt;
+                </Link>
               </div>
             </div>
           )}
@@ -332,21 +371,29 @@ export function MinimalHomeHero() {
             </div>
           )}
 
-          {droppedFiles.length === 0 && omniDetection.kind !== "colour" && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3 font-mono text-[11px] text-[#525252]">
-              <span>
-                Try dropping a .pdf, .png, .jpg, or .mp4, or type &quot;#d71921&quot;
-              </span>
-              <div className="flex items-center gap-3">
-                <Link href="/studio/pdf" className="text-[#000000] underline">
-                  PDF Studio
-                </Link>
-                <Link href="/convert" className="text-[#000000] underline">
-                  ASCII Studio
-                </Link>
+          {droppedFiles.length === 0 &&
+            omniDetection.kind !== "colour" &&
+            omniDetection.kind !== "url" && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3 font-mono text-[11px] text-[#525252]">
+                <span>
+                  Try dropping a .pdf, .png, .jpg, or .mp4, or type &quot;#d71921&quot;
+                </span>
+                <div className="flex items-center gap-3">
+                  <Link href="/studio/pdf" className="text-[#000000] underline">
+                    PDF Studio
+                  </Link>
+                  <Link
+                    href="/studio/design/colour"
+                    className="text-[#000000] underline"
+                  >
+                    Colour Atlas
+                  </Link>
+                  <Link href="/convert" className="text-[#000000] underline">
+                    ASCII Studio
+                  </Link>
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </motion.div>
 
         {/* Live Studio Catalog */}
@@ -376,6 +423,10 @@ export function MinimalHomeHero() {
                   {
                     id: "media",
                     label: `Video & Audio (${liveTools.filter((t) => t.category === "video" || t.category === "audio").length})`,
+                  },
+                  {
+                    id: "design",
+                    label: `Design & Print (${liveTools.filter((t) => t.category === "design").length})`,
                   },
                   {
                     id: "ascii",
@@ -417,14 +468,28 @@ export function MinimalHomeHero() {
                             ? "Video Studio"
                             : tool.category === "audio"
                               ? "Audio Studio"
-                              : "ASCII & FX"}
+                              : tool.category === "design"
+                                ? "Design & Print"
+                                : "ASCII & FX"}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#000000]">
+                    <span
+                      className={`inline-flex items-center gap-1 font-mono text-[10px] uppercase ${
+                        tool.execution === "network-assist"
+                          ? "text-[#d71921]"
+                          : "text-[#000000]"
+                      }`}
+                    >
                       <span
-                        className="inline-block h-1.5 w-1.5 bg-[#000000] group-hover:bg-[#d71921]"
+                        className={`inline-block h-1.5 w-1.5 ${
+                          tool.execution === "network-assist"
+                            ? "bg-[#d71921]"
+                            : "bg-[#000000] group-hover:bg-[#d71921]"
+                        }`}
                         aria-hidden="true"
                       />
-                      <span>Local</span>
+                      <span>
+                        {tool.execution === "network-assist" ? "Network" : "Local"}
+                      </span>
                     </span>
                   </div>
                   <h3 className="font-sans text-base font-medium text-[#000000]">
@@ -454,19 +519,22 @@ export function MinimalHomeHero() {
           <DotMatrixHero />
         </motion.div>
 
-        {/* Compact Roadmap Preview Strip */}
+        {/* Full Suite Catalog Strip */}
         <div className="mt-14 rounded-[2px] border border-[#e5e5e5] bg-[#f4f4f4] p-6">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="space-y-1">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#525252]">
-                Expanding Dittoh Creative Studio
+                Dittoh Creative Studio
               </span>
               <h2 className="font-sans text-base font-medium text-[#000000]">
-                {upcomingTools.length} next-phase studios on the roadmap
+                {upcomingTools.length > 0
+                  ? `${liveTools.length} live studios + ${upcomingTools.length} planned`
+                  : `All ${liveTools.length} creative studios live and offline-ready`}
               </h2>
               <p className="text-xs text-[#525252]">
-                Colour Atlas, WCAG contrast matrix, device mockups, print zine
-                imposer, vector tracer, and isolated media fetch.
+                PDF documents, image compression &amp; halftone FX, video
+                captions &amp; audio mastering, colour atlas, device mockups,
+                print zines, QR bundles, and ASCII art.
               </p>
             </div>
             <Link

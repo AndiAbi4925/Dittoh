@@ -12,6 +12,7 @@ interface StudioShellProps {
   title: string;
   description: string;
   showPdfNav?: boolean;
+  executionMode?: "local-offline" | "network-assist";
   children: React.ReactNode;
 }
 
@@ -22,9 +23,11 @@ export function StudioShell({
   title,
   description,
   showPdfNav = false,
+  executionMode = "local-offline",
   children,
 }: StudioShellProps) {
   const pdfTools = showPdfNav ? getPdfTools() : [];
+  const isNetworkAssist = executionMode === "network-assist";
 
   return (
     <div className="min-h-[calc(100vh-140px)] bg-[#ffffff] text-[#000000]">
@@ -46,12 +49,20 @@ export function StudioShell({
               <span className="text-[#000000]">{title}</span>
             </nav>
 
-            <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#000000]">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider ${
+                isNetworkAssist
+                  ? "border-[#d71921] bg-[#f4f4f4] text-[#d71921]"
+                  : "border-[#d4d4d4] bg-[#f4f4f4] text-[#000000]"
+              }`}
+            >
               <span
-                className="inline-block h-2 w-2 bg-[#000000]"
+                className={`inline-block h-2 w-2 ${
+                  isNetworkAssist ? "bg-[#d71921]" : "bg-[#000000]"
+                }`}
                 aria-hidden="true"
               />
-              <span>Local / Offline</span>
+              <span>{isNetworkAssist ? "Network Assist" : "Local / Offline"}</span>
             </span>
           </div>
 
