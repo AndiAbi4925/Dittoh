@@ -38,7 +38,17 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: buildSecurityHeaders(),
       },
-      ...["/", "/convert", "/convert/:path*", "/video", "/text"].map((source) => ({
+      ...[
+        "/",
+        "/tools",
+        "/tools/:path*",
+        "/convert",
+        "/convert/:path*",
+        "/video",
+        "/text",
+        "/studio",
+        "/studio/:path*",
+      ].map((source) => ({
         source,
         headers: CROSS_ORIGIN_ISOLATION_HEADERS,
       })),

@@ -1,9 +1,10 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v1";
+const SHELL_CACHE = "dittoh-shell-v2";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
   "/",
+  "/tools",
   "/convert",
   "/convert/photo",
   "/convert/background",
@@ -11,6 +12,14 @@ const SHELL_ROUTES = [
   "/convert/export",
   "/text",
   "/video",
+  "/studio/pdf",
+  "/studio/pdf/from-image",
+  "/studio/pdf/to-image",
+  "/studio/pdf/organize",
+  "/studio/pdf/compress",
+  "/studio/pdf/annotate",
+  "/studio/pdf/sign",
+  "/studio/pdf/security",
   "/guide",
   "/privacy",
   "/terms",
@@ -23,6 +32,7 @@ const CORE_ASSETS = [
   "/pwa-icon-192.png",
   "/pwa-icon-512.png",
   "/apple-touch-icon.png",
+  "/wasm/pdf/pdf.worker.min.mjs",
 ];
 
 const WASM_PACK_ASSETS = [
@@ -77,6 +87,18 @@ function extractNextStaticAssets(html) {
   return Array.from(found);
 }
 
+function extractDynamicJsChunks(jsText) {
+  const found = new Set();
+  const regex = /["'](static\/chunks\/[^"'\s\\)]+\.(?:js|css))["']/g;
+  let match;
+  while ((match = regex.exec(jsText)) !== null) {
+    if (match[1]) {
+      found.add(`/_next/${match[1]}`);
+    }
+  }
+  return Array.from(found);
+}
+
 function extractCssStaticAssets(cssText, cssUrl) {
   const found = new Set();
   const regex = /url\((['"]?)([^'")]+)\1\)/g;
@@ -104,13 +126,15 @@ function extractCssStaticAssets(cssText, cssUrl) {
 async function precacheShellAndChunks() {
   const cache = await caches.open(SHELL_CACHE);
 
-  // Cache static core assets
+  // Cache static core assets (put /wasm/ core workers into WASM_CACHE so fetch matches cleanly)
+  const wasmCache = await caches.open(WASM_CACHE);
   await Promise.allSettled(
     CORE_ASSETS.map(async (url) => {
       try {
         const res = await fetch(url, { credentials: "same-origin" });
         if (res.ok) {
-          await cache.put(url, res);
+          const target = url.startsWith("/wasm/") ? wasmCache : cache;
+          await target.put(url, res);
         }
       } catch {
         // Ignore single-asset failure during install.
@@ -143,33 +167,68 @@ async function precacheShellAndChunks() {
 
   // Cache all discovered Next.js static JS/CSS/font bundles referenced by those pages
   const discoveredFontAssets = new Set();
+  const discoveredDynamicChunks = new Set();
   await Promise.allSettled(
     Array.from(discoveredChunks).map(async (chunkUrl) => {
       try {
+        const cleanUrl = chunkUrl.split("?")[0];
+        const isCss = cleanUrl.endsWith(".css");
+        const isJs = cleanUrl.endsWith(".js");
         const existing = await cache.match(chunkUrl, { ignoreSearch: true });
         if (existing) {
-          if (chunkUrl.split("?")[0].endsWith(".css")) {
+          if (isCss) {
             const cssText = await existing.clone().text();
             for (const fontAsset of extractCssStaticAssets(cssText, chunkUrl)) {
               discoveredFontAssets.add(fontAsset);
+            }
+          } else if (isJs) {
+            const jsText = await existing.clone().text();
+            for (const dynChunk of extractDynamicJsChunks(jsText)) {
+              if (!discoveredChunks.has(dynChunk)) {
+                discoveredDynamicChunks.add(dynChunk);
+              }
             }
           }
           return;
         }
         const res = await fetch(chunkUrl, { credentials: "same-origin" });
         if (res.ok) {
-          const isCss = chunkUrl.split("?")[0].endsWith(".css");
-          const clone = isCss ? res.clone() : null;
+          const clone = isCss || isJs ? res.clone() : null;
           await cache.put(chunkUrl, res);
-          if (clone) {
+          if (clone && isCss) {
             const cssText = await clone.text();
             for (const fontAsset of extractCssStaticAssets(cssText, chunkUrl)) {
               discoveredFontAssets.add(fontAsset);
+            }
+          } else if (clone && isJs) {
+            const jsText = await clone.text();
+            for (const dynChunk of extractDynamicJsChunks(jsText)) {
+              if (!discoveredChunks.has(dynChunk)) {
+                discoveredDynamicChunks.add(dynChunk);
+              }
             }
           }
         }
       } catch {
         // Best-effort chunk precache.
+      }
+    })
+  );
+
+  // Cache lazy dynamic import() chunks (such as pdfjs-dist) discovered inside route bundles
+  await Promise.allSettled(
+    Array.from(discoveredDynamicChunks).map(async (dynUrl) => {
+      try {
+        const existing = await cache.match(dynUrl, { ignoreSearch: true });
+        if (existing) {
+          return;
+        }
+        const res = await fetch(dynUrl, { credentials: "same-origin" });
+        if (res.ok) {
+          await cache.put(dynUrl, res);
+        }
+      } catch {
+        // Best-effort lazy chunk precache.
       }
     })
   );

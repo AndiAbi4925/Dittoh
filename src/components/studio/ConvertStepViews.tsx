@@ -17,6 +17,7 @@ import {
   StepStatusBanners,
 } from "@/components/studio/StepProgressHeader";
 import { resolvePresetRamp } from "@/lib/ascii/presets";
+import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 
 const STEP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -44,6 +45,15 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
   } = useConverterSession();
 
   useEffect(() => {
+    const staged = consumeHandoffFiles("ascii-photo");
+    const firstStaged = staged[0];
+    if (firstStaged && !isBusy) {
+      const frame = window.requestAnimationFrame(() => {
+        void handleFileSelected(firstStaged);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
     if (
       (initialSample === "sphere" || initialSample === "monolith") &&
       !decoded &&
@@ -56,7 +66,7 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
       });
       return () => window.cancelAnimationFrame(frame);
     }
-  }, [decoded, handleSampleSelected, initialSample, isBusy]);
+  }, [decoded, handleFileSelected, handleSampleSelected, initialSample, isBusy]);
 
   return (
     <motion.div

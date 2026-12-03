@@ -1,0 +1,429 @@
+export type ToolCategoryId =
+  | "pdf"
+  | "ascii"
+  | "image"
+  | "video"
+  | "audio"
+  | "design";
+
+export type ToolExecutionMode = "local-offline" | "network-assist";
+export type ToolStatus = "live" | "coming-soon";
+
+export interface ToolCategoryMeta {
+  id: ToolCategoryId;
+  label: string;
+  shortLabel: string;
+  description: string;
+}
+
+export interface ToolDefinition {
+  id: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  href: string;
+  category: ToolCategoryId;
+  execution: ToolExecutionMode;
+  status: ToolStatus;
+  phase: 1 | 2 | 3 | 4;
+  acceptedMimes: readonly string[];
+  acceptedExtensions: readonly string[];
+  keywords: readonly string[];
+  featured?: boolean;
+}
+
+export const TOOL_CATEGORIES: readonly ToolCategoryMeta[] = [
+  {
+    id: "pdf",
+    label: "PDF & Documents",
+    shortLabel: "PDF",
+    description:
+      "Convert, merge, split, compress, sign, watermark, and protect PDFs locally.",
+  },
+  {
+    id: "ascii",
+    label: "ASCII & Retro FX",
+    shortLabel: "ASCII",
+    description:
+      "Turn photos, clips, GIFs, and headlines into crisp ASCII, ANSI, and halftone art.",
+  },
+  {
+    id: "image",
+    label: "Image & AI Cutout",
+    shortLabel: "Image",
+    description:
+      "Compress, convert, remove backgrounds, develop RAW, and clean EXIF metadata.",
+  },
+  {
+    id: "video",
+    label: "Video & Captions",
+    shortLabel: "Video",
+    description:
+      "Auto-caption locally with Whisper, burn subtitles, compress, trim, and make GIFs.",
+  },
+  {
+    id: "audio",
+    label: "Audio & Podcast",
+    shortLabel: "Audio",
+    description:
+      "Extract audio, normalize loudness (LUFS), trim, clean noise, and render waveforms.",
+  },
+  {
+    id: "design",
+    label: "Colour, Print & Assets",
+    shortLabel: "Design",
+    description:
+      "Colour atlases, WCAG contrast, mockups, zine imposer, SVG tracer, and QR codes.",
+  },
+] as const;
+
+export const TOOL_REGISTRY: readonly ToolDefinition[] = [
+  // --- LIVE: PDF & DOCUMENTS SUITE (Phase 1) ---
+  {
+    id: "pdf-hub",
+    title: "PDF Studio Hub",
+    shortTitle: "PDF Hub",
+    description: "All 7 local PDF tools in one workspace with instant file routing.",
+    href: "/studio/pdf",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf", "image/png", "image/jpeg", "image/webp"],
+    acceptedExtensions: [".pdf", ".png", ".jpg", ".jpeg", ".webp"],
+    keywords: ["pdf", "document", "ilovepdf", "suite", "hub", "all pdf"],
+    featured: true,
+  },
+  {
+    id: "pdf-from-image",
+    title: "Images to PDF",
+    shortTitle: "Images -> PDF",
+    description: "Combine PNG, JPG, WebP, or AVIF photos into A4, Letter, or fit-to-image PDFs.",
+    href: "/studio/pdf/from-image",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["image/png", "image/jpeg", "image/webp", "image/avif"],
+    acceptedExtensions: [".png", ".jpg", ".jpeg", ".webp", ".avif"],
+    keywords: ["png to pdf", "jpg to pdf", "image to pdf", "photos to pdf", "bleed", "a4"],
+    featured: true,
+  },
+  {
+    id: "pdf-to-image",
+    title: "PDF to Images",
+    shortTitle: "PDF -> Images",
+    description: "Render PDF pages into crisp PNG, JPG, or WebP files at 72 to 300 DPI or ZIP.",
+    href: "/studio/pdf/to-image",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["pdf to png", "pdf to jpg", "pdf to webp", "render pdf", "export pages", "dpi"],
+    featured: true,
+  },
+  {
+    id: "pdf-organize",
+    title: "PDF Organiser (Merge, Split & Rotate)",
+    shortTitle: "Merge & Split",
+    description: "Merge multiple PDFs, drag-reorder pages, rotate 90 deg, delete, or split ranges.",
+    href: "/studio/pdf/organize",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["merge pdf", "combine pdf", "split pdf", "rotate pdf", "reorder pages", "delete pages"],
+    featured: true,
+  },
+  {
+    id: "pdf-compress",
+    title: "PDF Compressor",
+    shortTitle: "Compress PDF",
+    description: "Shrink PDF file sizes locally with DPI presets, quality control, and live savings.",
+    href: "/studio/pdf/compress",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["compress pdf", "shrink pdf", "reduce pdf size", "optimize pdf", "smaller pdf"],
+    featured: true,
+  },
+  {
+    id: "pdf-annotate",
+    title: "PDF Page Numbers & Watermark",
+    shortTitle: "Numbers & Stamp",
+    description: "Stamp formatted page numbers (1/N, Roman, Alpha) and diagonal text watermarks.",
+    href: "/studio/pdf/annotate",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["page numbers", "watermark pdf", "stamp pdf", "draft", "confidential", "footer"],
+  },
+  {
+    id: "pdf-sign",
+    title: "PDF Sign Studio",
+    shortTitle: "Sign PDF",
+    description: "Draw, type, or upload a signature and place it accurately on any PDF page.",
+    href: "/studio/pdf/sign",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["sign pdf", "signature", "esign", "autograph", "fill and sign"],
+    featured: true,
+  },
+  {
+    id: "pdf-security",
+    title: "PDF Protect & Unlock",
+    shortTitle: "Lock & Unlock",
+    description: "Encrypt PDFs with passwords and permission locks, or unlock with your password.",
+    href: "/studio/pdf/security",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["application/pdf"],
+    acceptedExtensions: [".pdf"],
+    keywords: ["protect pdf", "encrypt pdf", "password pdf", "lock pdf", "unlock pdf", "decrypt"],
+  },
+
+  // --- LIVE: ASCII & RETRO FX STUDIO (Existing Signature Tools) ---
+  {
+    id: "ascii-photo",
+    title: "Photo to ASCII Studio",
+    shortTitle: "Photo -> ASCII",
+    description: "4-step photo converter with AI background cutout, camera RAW, dithering, and SVG/PNG/TXT.",
+    href: "/convert/photo",
+    category: "ascii",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/heic",
+      "image/avif",
+    ],
+    acceptedExtensions: [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".webp",
+      ".heic",
+      ".dng",
+      ".cr2",
+      ".nef",
+      ".arw",
+    ],
+    keywords: ["ascii", "photo to ascii", "text art", "dither", "braille", "cutout", "raw"],
+    featured: true,
+  },
+  {
+    id: "ascii-video",
+    title: "Video & GIF to ASCII",
+    shortTitle: "Video -> ASCII",
+    description: "Convert MP4, MOV, WebM, or GIF clips into moving ASCII art with FFmpeg.wasm.",
+    href: "/video",
+    category: "ascii",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["video/mp4", "video/quicktime", "video/webm", "image/gif"],
+    acceptedExtensions: [".mp4", ".mov", ".webm", ".gif"],
+    keywords: ["video to ascii", "gif to ascii", "animated ascii", "mp4 ascii", "terminal video"],
+    featured: true,
+  },
+  {
+    id: "ascii-text",
+    title: "ASCII Text Banner Studio",
+    shortTitle: "Text Banner",
+    description: "Generate bold ASCII headlines, ANSI headers, and animated text loops with 8 fonts.",
+    href: "/text",
+    category: "ascii",
+    execution: "local-offline",
+    status: "live",
+    phase: 1,
+    acceptedMimes: ["text/plain"],
+    acceptedExtensions: [".txt", ".md"],
+    keywords: ["text banner", "figlet", "ascii text", "readme header", "ansi", "banner"],
+    featured: true,
+  },
+
+  // --- COMING NEXT (Phase 2-4 Roadmap Preview) ---
+  {
+    id: "video-captions",
+    title: "Video Auto-Caption & Burn-In",
+    shortTitle: "Video Captions",
+    description: "Local Whisper transcription + kinetic Reels/Shorts subtitle burn-in via FFmpeg.wasm.",
+    href: "/tools#roadmap",
+    category: "video",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 2,
+    acceptedMimes: ["video/mp4", "video/quicktime", "video/webm"],
+    acceptedExtensions: [".mp4", ".mov", ".webm"],
+    keywords: ["captions", "subtitles", "whisper", "srt", "vtt", "burn subtitles", "reels"],
+  },
+  {
+    id: "image-bg-remove",
+    title: "AI Background Remover",
+    shortTitle: "BG Remover",
+    description: "Standalone transparent PNG cutout powered by local u2netp.onnx and refine brush.",
+    href: "/tools#roadmap",
+    category: "image",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 2,
+    acceptedMimes: ["image/png", "image/jpeg", "image/webp"],
+    acceptedExtensions: [".png", ".jpg", ".jpeg", ".webp"],
+    keywords: ["remove background", "cutout", "transparent png", "u2net", "ai mask"],
+  },
+  {
+    id: "image-compress",
+    title: "Image Compressor & Format Swap",
+    shortTitle: "Compress Image",
+    description: "Squoosh-class MozJPEG, WebP, AVIF, and OxiPNG optimizer with live split-diff slider.",
+    href: "/tools#roadmap",
+    category: "image",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 2,
+    acceptedMimes: ["image/png", "image/jpeg", "image/webp", "image/avif"],
+    acceptedExtensions: [".png", ".jpg", ".jpeg", ".webp", ".avif"],
+    keywords: ["compress image", "webp", "avif", "squoosh", "shrink png", "convert image"],
+  },
+  {
+    id: "video-compress",
+    title: "Video Compressor & Trimmer",
+    shortTitle: "Compress Video",
+    description: "Shrink clips to Discord 10 MB, WhatsApp, or Email targets and trim/reframe locally.",
+    href: "/tools#roadmap",
+    category: "video",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 2,
+    acceptedMimes: ["video/mp4", "video/quicktime", "video/webm"],
+    acceptedExtensions: [".mp4", ".mov", ".webm"],
+    keywords: ["compress video", "discord 10mb", "trim video", "gif", "reframe 9:16"],
+  },
+  {
+    id: "audio-studio",
+    title: "Audio Extractor & LUFS Normalizer",
+    shortTitle: "Audio Studio",
+    description: "Rip MP3/WAV/FLAC from videos, trim with fades, and normalize to -14 LUFS.",
+    href: "/tools#roadmap",
+    category: "audio",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 2,
+    acceptedMimes: ["audio/mpeg", "audio/wav", "audio/flac", "video/mp4"],
+    acceptedExtensions: [".mp3", ".wav", ".flac", ".m4a", ".mp4"],
+    keywords: ["audio", "mp3", "wav", "extract audio", "lufs", "podcast", "normalize"],
+  },
+  {
+    id: "design-colour-atlas",
+    title: "Colour Atlas, WCAG & Mockups",
+    shortTitle: "Colour & Design",
+    description: "OKLCH colour inspector, WCAG contrast matrix, device mockups, zine imposer, and QR.",
+    href: "/tools#roadmap",
+    category: "design",
+    execution: "local-offline",
+    status: "coming-soon",
+    phase: 3,
+    acceptedMimes: ["image/png", "image/jpeg", "image/svg+xml"],
+    acceptedExtensions: [".png", ".jpg", ".svg"],
+    keywords: ["colour", "color", "hex", "oklch", "wcag", "contrast", "mockup", "qr", "zine"],
+  },
+  {
+    id: "social-downloader",
+    title: "Social Video & Audio Downloader",
+    shortTitle: "Media Fetch",
+    description: "Save YouTube, X, and Instagram clips to MP4 or MP3 via an isolated ephemeral worker.",
+    href: "/tools#roadmap",
+    category: "video",
+    execution: "network-assist",
+    status: "coming-soon",
+    phase: 3,
+    acceptedMimes: [],
+    acceptedExtensions: [],
+    keywords: ["youtube", "mp4", "mp3", "x video", "twitter", "instagram", "download"],
+  },
+] as const;
+
+export function getLiveTools(): ToolDefinition[] {
+  return TOOL_REGISTRY.filter((tool) => tool.status === "live");
+}
+
+export function getUpcomingTools(): ToolDefinition[] {
+  return TOOL_REGISTRY.filter((tool) => tool.status === "coming-soon");
+}
+
+export function getToolById(id: string): ToolDefinition | undefined {
+  return TOOL_REGISTRY.find((tool) => tool.id === id);
+}
+
+export function getPdfTools(): ToolDefinition[] {
+  return TOOL_REGISTRY.filter(
+    (tool) => tool.category === "pdf" && tool.id !== "pdf-hub" && tool.status === "live"
+  );
+}
+
+export function searchTools(
+  query: string,
+  options: { includeUpcoming?: boolean; category?: ToolCategoryId | "all" } = {}
+): ToolDefinition[] {
+  const { includeUpcoming = true, category = "all" } = options;
+  const normalized = query.trim().toLowerCase();
+
+  return TOOL_REGISTRY.filter((tool) => {
+    if (!includeUpcoming && tool.status !== "live") {
+      return false;
+    }
+    if (category !== "all" && tool.category !== category) {
+      return false;
+    }
+    if (!normalized) {
+      return true;
+    }
+    const haystack = [
+      tool.title,
+      tool.shortTitle,
+      tool.description,
+      tool.category,
+      ...tool.keywords,
+      ...tool.acceptedExtensions,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return normalized
+      .split(/\s+/)
+      .every((token) => haystack.includes(token));
+  });
+}
+
+export function matchToolsForFile(file: { name: string; type?: string }): ToolDefinition[] {
+  const mime = (file.type || "").toLowerCase();
+  const extMatch = file.name.toLowerCase().match(/\.[a-z0-9]+$/);
+  const ext = extMatch ? extMatch[0] : "";
+
+  return getLiveTools().filter((tool) => {
+    if (tool.id === "pdf-hub") {
+      return false;
+    }
+    const mimeMatched = mime !== "" && tool.acceptedMimes.includes(mime);
+    const extMatched = ext !== "" && tool.acceptedExtensions.includes(ext);
+    return mimeMatched || extMatched;
+  });
+}

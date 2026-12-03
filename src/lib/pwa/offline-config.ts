@@ -1,8 +1,9 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v1";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v2";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/",
+  "/tools",
   "/convert",
   "/convert/photo",
   "/convert/background",
@@ -10,6 +11,14 @@ export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/convert/export",
   "/text",
   "/video",
+  "/studio/pdf",
+  "/studio/pdf/from-image",
+  "/studio/pdf/to-image",
+  "/studio/pdf/organize",
+  "/studio/pdf/compress",
+  "/studio/pdf/annotate",
+  "/studio/pdf/sign",
+  "/studio/pdf/security",
   "/guide",
   "/privacy",
   "/terms",
@@ -22,6 +31,7 @@ export const OFFLINE_CORE_ASSETS: readonly string[] = [
   "/pwa-icon-192.png",
   "/pwa-icon-512.png",
   "/apple-touch-icon.png",
+  "/wasm/pdf/pdf.worker.min.mjs",
 ] as const;
 
 /**

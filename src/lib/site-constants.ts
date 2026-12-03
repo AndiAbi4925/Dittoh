@@ -8,11 +8,21 @@ export interface NavItem {
 
 export const SITE_NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Home" },
-  { href: "/convert", label: "Convert" },
+  { href: "/tools", label: "Tools" },
   { href: "/guide", label: "Guide" },
 ] as const;
 
 export const SITE_MENU_ITEMS: readonly NavItem[] = [
+  {
+    href: "/tools",
+    label: "All Creative Tools",
+    description: "Browse PDF, ASCII, and local offline studios",
+  },
+  {
+    href: "/studio/pdf",
+    label: "PDF & Document Studio",
+    description: "Convert, merge, split, compress, sign, and lock PDFs",
+  },
   {
     href: "/convert/photo",
     label: "Photo to ASCII",
@@ -20,7 +30,7 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
   },
   {
     href: "/video",
-    label: "Video & GIF",
+    label: "Video & GIF to ASCII",
     description: "Turn an MP4, MOV, or GIF into moving ASCII",
   },
   {
@@ -31,11 +41,6 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
     href: "/guide",
     label: "Visual Guide",
-    description: "Step-by-step GIF demos and file types",
-  },
-  {
-    href: "/convert/photo?sample=sphere",
-    label: "Try a Sample Photo",
-    description: "Preview the converter without uploading",
+    description: "Step-by-step demos and supported file types",
   },
 ] as const;

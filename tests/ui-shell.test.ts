@@ -43,11 +43,13 @@ describe("UI shell configuration and negative design constraints", () => {
   it("exposes unique primary navigation routes and excludes privacy/terms clutter from the navbar", () => {
     const hrefs = SITE_NAV_ITEMS.map((item) => item.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs).toEqual(["/", "/convert", "/guide"]);
+    expect(hrefs).toEqual(["/", "/tools", "/guide"]);
     expect(hrefs).not.toContain("/privacy");
     expect(hrefs).not.toContain("/terms");
 
     const menuHrefs = SITE_MENU_ITEMS.map((item) => item.href);
+    expect(menuHrefs).toContain("/tools");
+    expect(menuHrefs).toContain("/studio/pdf");
     expect(menuHrefs).toContain("/video");
     expect(menuHrefs).toContain("/convert/photo");
   });

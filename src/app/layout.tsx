@@ -7,6 +7,7 @@ import "@fontsource/dotgothic16/400.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
+import { CommandPaletteProvider } from "@/components/CommandPalette";
 import { MotionProvider } from "@/components/MotionProvider";
 import { OfflineProvider } from "@/components/OfflineProvider";
 import { PageScrollChrome } from "@/components/PageScrollChrome";
@@ -23,11 +24,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(getPublicEnv().NEXT_PUBLIC_APP_URL),
   title: {
-    default: "Dittoh | Photo to ASCII Art",
+    default: "Dittoh | Local-First Creative Studio",
     template: "%s | Dittoh",
   },
   description:
-    "Turn photos and short clips into ASCII art right in your browser, step by step.",
+    "All-in-one local-first creative studio for PDFs, images, ASCII art, video, and text banners. Zero uploads. Works offline.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -56,16 +57,17 @@ export default function RootLayout({
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         <MotionProvider>
           <OfflineProvider>
-            <PageScrollChrome />
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter contactEmail={contactEmail} />
+            <CommandPaletteProvider>
+              <PageScrollChrome />
+              <SiteHeader />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <SiteFooter contactEmail={contactEmail} />
+            </CommandPaletteProvider>
           </OfflineProvider>
         </MotionProvider>
       </body>
     </html>
   );
 }
-

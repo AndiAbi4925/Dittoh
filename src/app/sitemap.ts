@@ -9,6 +9,15 @@ const PUBLIC_PATHS: ReadonlyArray<{
   priority: number;
 }> = [
   { path: "", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/tools", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/studio/pdf", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/studio/pdf/from-image", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/to-image", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/organize", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/compress", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/annotate", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/sign", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/pdf/security", changeFrequency: "weekly", priority: 0.85 },
   { path: "/convert", changeFrequency: "weekly", priority: 0.9 },
   { path: "/convert/photo", changeFrequency: "weekly", priority: 0.85 },
   { path: "/video", changeFrequency: "weekly", priority: 0.85 },

@@ -15,8 +15,8 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
               </span>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-[#b1b3b3]">
-              Turn photos and clips into text art on your own device. Nothing is
-              uploaded.
+              Local-first creative studio for PDFs, images, ASCII art, and
+              clips. Everything runs on your device. Nothing is uploaded.
             </p>
           </div>
 
@@ -24,8 +24,14 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
             aria-label="Footer links"
             className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[#b1b3b3]"
           >
+            <Link href="/tools" className="hover:text-[#ffffff]">
+              Tools
+            </Link>
+            <Link href="/studio/pdf" className="hover:text-[#ffffff]">
+              PDF Studio
+            </Link>
             <Link href="/convert" className="hover:text-[#ffffff]">
-              Convert
+              ASCII
             </Link>
             <Link href="/video" className="hover:text-[#ffffff]">
               Video
@@ -51,4 +57,3 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
     </footer>
   );
 }
-

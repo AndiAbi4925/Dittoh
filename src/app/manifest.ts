@@ -2,17 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Dittoh - Photo, Video & Text to ASCII Studio",
+    name: "Dittoh - Local-First Creative Studio",
     short_name: "Dittoh",
     description:
-      "Privacy-first photo, video, GIF, and text banner to ASCII art studio that runs locally and offline in your browser.",
+      "Privacy-first creative studio for PDFs, images, ASCII art, video, and banners that runs locally and offline in your browser.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "any",
     background_color: "#ffffff",
     theme_color: "#000000",
-    categories: ["graphics", "photo", "utilities", "developer"],
+    categories: ["graphics", "photo", "productivity", "utilities"],
     icons: [
       {
         src: "/pwa-icon-192.png",
