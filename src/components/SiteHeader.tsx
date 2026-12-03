@@ -7,15 +7,19 @@ import { useEffect, useRef, useState } from "react";
 import {
   DittohMark,
   IconCloseCross,
+  IconDownloadBox,
   IconMenuGrid,
 } from "@/components/BrandMark";
+import { useOfflineStatus } from "@/components/OfflineProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { OFFLINE_PACK_APPROX_MB } from "@/lib/pwa/offline-config";
 import { SITE_MENU_ITEMS, SITE_NAV_ITEMS } from "@/lib/site-constants";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [openAtPath, setOpenAtPath] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const offline = useOfflineStatus();
 
   const menuOpen = openAtPath === pathname;
 
@@ -56,7 +60,9 @@ export function SiteHeader() {
         pathname === "/convert" ||
         pathname.startsWith("/convert/") ||
         pathname === "/video" ||
-        pathname.startsWith("/video/")
+        pathname.startsWith("/video/") ||
+        pathname === "/text" ||
+        pathname.startsWith("/text/")
       );
     }
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -189,6 +195,101 @@ export function SiteHeader() {
                   );
                 })}
               </div>
+
+              {offline.swSupported && (
+                <div className="mt-2 border-t border-[#e5e5e5] px-3 pt-3 pb-2 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#525252]">
+                      Offline &amp; App
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#000000]">
+                      <span
+                        className={`inline-block h-2 w-2 shrink-0 ${
+                          !offline.isOnline
+                            ? "bg-[#d71921]"
+                            : offline.fullOfflineReady || offline.shellReady
+                              ? "bg-[#000000]"
+                              : "bg-[#a3a3a3]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {!offline.isOnline
+                          ? "Offline active"
+                          : offline.fullOfflineReady
+                            ? "Full offline ready"
+                            : offline.shellReady
+                              ? "Core offline ready"
+                              : "Caching shell..."}
+                      </span>
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-[#525252]">
+                    {offline.fullOfflineReady
+                      ? "All pages, AI cutout, RAW decoder, and FFmpeg video engines are stored on this device."
+                      : "Photo and text tools work offline automatically. Save the AI cutout, RAW, and video engines below for 100% offline use."}
+                  </p>
+
+                  {offline.isDownloadingPack && (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-[#525252]">
+                        <span>Downloading local engines...</span>
+                        <span>
+                          {offline.packCompleted}/{offline.packTotal}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#e5e5e5]">
+                        <div
+                          className="h-full bg-[#d71921] transition-[width] duration-200"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.round(
+                                (offline.packCompleted /
+                                  Math.max(1, offline.packTotal)) *
+                                  100
+                              )
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    {!offline.fullOfflineReady && (
+                      <button
+                        type="button"
+                        disabled={
+                          offline.isDownloadingPack ||
+                          !offline.isOnline ||
+                          !offline.swReady
+                        }
+                        onClick={() => void offline.downloadOfflinePack()}
+                        className="dittoh-btn flex-1 border border-[#000000] bg-[#000000] px-2.5 py-2 font-mono text-[11px] text-[#ffffff] hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <IconDownloadBox className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          {offline.isDownloadingPack
+                            ? "Caching..."
+                            : `Save AI & Video (~${OFFLINE_PACK_APPROX_MB} MB)`}
+                        </span>
+                      </button>
+                    )}
+
+                    {offline.canInstall && !offline.isInstalled && (
+                      <button
+                        type="button"
+                        onClick={() => void offline.promptInstall()}
+                        className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-2 font-mono text-[11px] text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+                      >
+                        Install App
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </motion.nav>
           )}
         </AnimatePresence>

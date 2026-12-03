@@ -14,6 +14,17 @@ const CROSS_ORIGIN_ISOLATION_HEADERS = [
   },
 ];
 
+const SAME_ORIGIN_RESOURCE_HEADERS = [
+  {
+    key: "Cross-Origin-Resource-Policy",
+    value: "same-origin",
+  },
+  {
+    key: "Cross-Origin-Embedder-Policy",
+    value: "require-corp",
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
@@ -27,10 +38,34 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: buildSecurityHeaders(),
       },
-      ...["/", "/convert", "/convert/:path*", "/video"].map((source) => ({
+      ...["/", "/convert", "/convert/:path*", "/video", "/text"].map((source) => ({
         source,
         headers: CROSS_ORIGIN_ISOLATION_HEADERS,
       })),
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+          {
+            key: "Service-Worker-Allowed",
+            value: "/",
+          },
+          ...SAME_ORIGIN_RESOURCE_HEADERS,
+        ],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600",
+          },
+          ...SAME_ORIGIN_RESOURCE_HEADERS,
+        ],
+      },
       {
         source: "/wasm/:path*",
         headers: [
@@ -38,28 +73,12 @@ const nextConfig: NextConfig = {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
-          {
-            key: "Cross-Origin-Resource-Policy",
-            value: "same-origin",
-          },
-          {
-            key: "Cross-Origin-Embedder-Policy",
-            value: "require-corp",
-          },
+          ...SAME_ORIGIN_RESOURCE_HEADERS,
         ],
       },
       {
         source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cross-Origin-Resource-Policy",
-            value: "same-origin",
-          },
-          {
-            key: "Cross-Origin-Embedder-Policy",
-            value: "require-corp",
-          },
-        ],
+        headers: SAME_ORIGIN_RESOURCE_HEADERS,
       },
     ];
   },
