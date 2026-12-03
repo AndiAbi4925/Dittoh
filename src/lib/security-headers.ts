@@ -36,7 +36,7 @@ export function buildContentSecurityPolicy(
     "font-src 'self' data:",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com",
     "media-src 'self' blob:",
-    "connect-src 'self' blob: data:",
+    "connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co",
     "worker-src 'self' blob:",
     ...(isProduction ? ["upgrade-insecure-requests"] : []),
   ];

@@ -31,6 +31,12 @@ Dittoh Client-Side Media Runtime Third-Party License Notices
    Source: https://github.com/ffmpegwasm/ffmpeg.wasm
    Files: public/wasm/ffmpeg/ffmpeg-core.js, public/wasm/ffmpeg/ffmpeg-core.wasm (unmodified upstream build)
 
+6. @huggingface/transformers (v3.8.1 browser ESM + JSEP ONNX Runtime Web WASM)
+   License: Apache License 2.0 (Transformers.js) & MIT (onnxruntime-web)
+   Source: https://github.com/huggingface/transformers.js
+   Files: public/wasm/whisper/transformers.min.js, public/wasm/whisper/ort-wasm-simd-threaded.jsep.mjs, public/wasm/whisper/ort-wasm-simd-threaded.jsep.wasm
+   Model Weights (downloaded on demand into browser Cache API): onnx-community/whisper-tiny & whisper-tiny.en (MIT / OpenAI Whisper)
+
 Note on @imgly/background-removal:
    @imgly/background-removal uses GNU Affero General Public License v3 (AGPL-3.0)
    and fetches remote CDN assets by default. It was intentionally excluded after

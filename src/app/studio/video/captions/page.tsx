@@ -4,7 +4,7 @@ import { VideoCaptionsStudio } from "@/components/video/VideoCaptionsStudio";
 export const metadata: Metadata = {
   title: "Video Captions & Kinetic Burn-In Studio",
   description:
-    "Create, auto-time, style, and hardcode kinetic captions into MP4 videos or export SRT, VTT, and ASS files locally in your browser.",
+    "Auto-transcribe video speech into synced captions locally with Whisper AI, style kinetic typography, and burn into MP4 or export SRT, VTT, and ASS.",
 };
 
 export default function VideoCaptionsPage() {

@@ -310,7 +310,7 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     id: "video-captions",
     title: "Video Captions & Kinetic Burn-In",
     shortTitle: "Video Captions",
-    description: "Auto-time scripts, import SRT/VTT, style kinetic captions, and burn directly into MP4 locally.",
+    description: "Auto-transcribe speech on upload with local Whisper AI, style kinetic captions, and burn into MP4.",
     href: "/studio/video/captions",
     category: "video",
     execution: "local-offline",

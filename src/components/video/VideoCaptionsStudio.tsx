@@ -24,6 +24,15 @@ import {
   type CaptionStyleConfig,
   type CaptionStylePreset,
 } from "@/lib/video/subtitle-engine";
+import {
+  WhisperWorkerClient,
+  extract16kMonoAudioFromVideo,
+} from "@/lib/video/whisper-client";
+import {
+  WHISPER_LANGUAGE_OPTIONS,
+  convertWhisperChunksToCues,
+  type WhisperModelId,
+} from "@/lib/video/whisper-cues";
 
 const STYLE_PRESETS: Array<{ id: CaptionStylePreset; label: string }> = [
   { id: "kinetic-pop", label: "Kinetic Pop" },
@@ -38,6 +47,8 @@ export function VideoCaptionsStudio() {
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const ffmpegRef = useRef<FfmpegWorkerClient | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const whisperRef = useRef<WhisperWorkerClient | null>(null);
+  const transcribeAbortRef = useRef<AbortController | null>(null);
 
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -48,6 +59,14 @@ export function VideoCaptionsStudio() {
   });
   const [currentTime, setCurrentTime] = useState(0);
 
+  const [autoTranscribeOnUpload, setAutoTranscribeOnUpload] = useState(true);
+  const [language, setLanguage] = useState<string>("auto");
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcribeProgress, setTranscribeProgress] = useState<number | null>(
+    null
+  );
+  const [transcribeStage, setTranscribeStage] = useState<string | null>(null);
+
   const [scriptDraft, setScriptDraft] = useState("");
   const [wordsPerCue, setWordsPerCue] = useState(5);
   const [cues, setCues] = useState<CaptionCue[]>([
@@ -55,13 +74,13 @@ export function VideoCaptionsStudio() {
       id: "starter-1",
       startSec: 0,
       endSec: 2.5,
-      text: "Local captions burned right in your browser.",
+      text: "Upload any video to auto-generate captions.",
     },
     {
       id: "starter-2",
       startSec: 2.5,
       endSec: 5.5,
-      text: "Zero uploads. Crisp kinetic typography.",
+      text: "Powered by local Whisper AI in your browser.",
     },
   ]);
 
@@ -79,23 +98,139 @@ export function VideoCaptionsStudio() {
   const [error, setError] = useState<string | null>(null);
   const [outputFile, setOutputFile] = useState<File | null>(null);
 
+  // Revoke object URL when replaced or unmounted
   useEffect(() => {
     return () => {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
-      abortRef.current?.abort();
-      ffmpegRef.current?.terminate();
     };
   }, [videoUrl]);
+
+  // Terminate background workers only on component unmount
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      transcribeAbortRef.current?.abort();
+      ffmpegRef.current?.terminate();
+      whisperRef.current?.terminate();
+    };
+  }, []);
+
+  const runWhisperTranscription = async (
+    targetFile: File,
+    opts: { lang?: string; maxWords?: number } = {}
+  ) => {
+    transcribeAbortRef.current?.abort();
+    const controller = new AbortController();
+    transcribeAbortRef.current = controller;
+
+    const chosenLang = opts.lang ?? language;
+    const chosenWords = opts.maxWords ?? wordsPerCue;
+    const modelId: WhisperModelId =
+      chosenLang === "english"
+        ? "onnx-community/whisper-tiny.en"
+        : "onnx-community/whisper-tiny";
+
+    setIsTranscribing(true);
+    setTranscribeProgress(8);
+    setTranscribeStage("Extracting audio track locally...");
+    setError(null);
+    setStatusText("Auto-generating captions locally with Whisper AI...");
+
+    const startedAt = performance.now();
+
+    try {
+      const ffmpegClient = ffmpegRef.current ?? new FfmpegWorkerClient();
+      ffmpegRef.current = ffmpegClient;
+
+      const { samples, durationSec: audioDur } =
+        await extract16kMonoAudioFromVideo(targetFile, {
+          signal: controller.signal,
+          ffmpegClient,
+          onProgress: (upd) => {
+            setTranscribeStage(upd.message);
+            if (upd.progress !== null) setTranscribeProgress(upd.progress);
+          },
+        });
+
+      if (audioDur > 0 && durationSec === 0) {
+        setDurationSec(audioDur);
+      }
+
+      if (samples.length < 1600) {
+        setStatusText(
+          "Video audio track is silent or too short. Paste a script or add cues manually."
+        );
+        return;
+      }
+
+      const client = whisperRef.current ?? new WhisperWorkerClient();
+      whisperRef.current = client;
+
+      const result = await client.transcribePcm(samples, {
+        modelId,
+        language: chosenLang,
+        durationSec: audioDur,
+        signal: controller.signal,
+        onProgress: (upd) => {
+          setTranscribeStage(upd.message);
+          if (upd.progress !== null) setTranscribeProgress(upd.progress);
+        },
+      });
+
+      const generated = convertWhisperChunksToCues(result.chunks, {
+        wordsPerCue: chosenWords,
+        totalDurationSec: audioDur,
+        fallbackText: result.text,
+      });
+
+      const elapsedSec = ((performance.now() - startedAt) / 1000).toFixed(1);
+
+      if (generated.length === 0) {
+        setStatusText(
+          "No speech detected in this clip. Paste a script or add caption cues manually."
+        );
+        return;
+      }
+
+      setCues(generated);
+      if (result.text.trim()) {
+        setScriptDraft(result.text.trim());
+      }
+      setStatusText(
+        `Auto-generated ${generated.length} synced captions from speech in ${elapsedSec}s.`
+      );
+    } catch (err) {
+      if (controller.signal.aborted) {
+        setStatusText("Auto-transcription cancelled.");
+        return;
+      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Local Whisper transcription failed. Check your connection for first-time model download or paste a script below."
+      );
+    } finally {
+      if (transcribeAbortRef.current === controller) {
+        transcribeAbortRef.current = null;
+        setIsTranscribing(false);
+        setTranscribeProgress(null);
+        setTranscribeStage(null);
+      }
+    }
+  };
 
   const loadVideo = (files: File[]) => {
     const first = files[0];
     if (!first) return;
-    if (videoUrl) URL.revokeObjectURL(videoUrl);
     setError(null);
     setOutputFile(null);
     setStatusText(null);
     setVideoFile(first);
     setVideoUrl(URL.createObjectURL(first));
+
+    if (autoTranscribeOnUpload) {
+      void runWhisperTranscription(first);
+    }
   };
 
   useEffect(() => {
@@ -396,7 +531,7 @@ export function VideoCaptionsStudio() {
       sectionLabel="Video Studio"
       sectionHref="/tools"
       title="Video Captions & Kinetic Burn-In Studio"
-      description="Create, auto-time, style, and hardcode kinetic captions directly into MP4 videos or export SRT, VTT, and ASS files 100% locally."
+      description="Upload a video to auto-transcribe speech locally with Whisper AI, style kinetic captions, and burn into MP4 or export SRT, VTT, and ASS."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Video Preview + Live Kinetic Caption Canvas + Export */}
@@ -406,12 +541,97 @@ export function VideoCaptionsStudio() {
             label={
               videoFile
                 ? `Loaded: ${videoFile.name} (${durationSec.toFixed(1)}s · ${videoDims.w}x${videoDims.h})`
-                : "Drop an MP4, MOV, or WebM video to caption"
+                : "Drop an MP4, MOV, or WebM video to auto-generate captions"
             }
-            hint="Zero uploads - preview & MP4 burn-in run locally on your device"
+            hint="Captions auto-generate locally with Whisper AI as soon as you drop a video"
             buttonLabel={videoFile ? "Replace Video" : "Choose Video"}
             onFiles={loadVideo}
           />
+
+          {/* Automatic Local Whisper AI Transcription Bar */}
+          <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-block h-2 w-2 ${
+                    isTranscribing ? "bg-[#d71921]" : "bg-[#000000]"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-medium uppercase tracking-wider text-[#000000]">
+                  Auto Speech-to-Text (Local Whisper AI)
+                </span>
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-[#000000]">
+                <input
+                  type="checkbox"
+                  checked={autoTranscribeOnUpload}
+                  onChange={(e) => setAutoTranscribeOnUpload(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#000000]"
+                />
+                <span>Auto-generate on upload</span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Speech transcription language"
+                value={language}
+                disabled={isTranscribing}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="flex-1 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-2 font-mono text-xs text-[#000000] focus:border-[#000000] focus:outline-none disabled:opacity-50"
+              >
+                {WHISPER_LANGUAGE_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+
+              {isTranscribing ? (
+                <button
+                  type="button"
+                  onClick={() => transcribeAbortRef.current?.abort()}
+                  className="dittoh-btn border border-[#d71921] bg-[#d71921] px-3.5 py-2 font-mono text-xs text-[#ffffff]"
+                >
+                  Cancel AI
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!videoFile || isWorking}
+                  onClick={() => {
+                    if (videoFile) void runWhisperTranscription(videoFile);
+                  }}
+                  className="dittoh-btn border border-[#000000] bg-[#000000] px-3.5 py-2 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
+                >
+                  {videoFile ? "Re-Transcribe Speech" : "Auto-Transcribe"}
+                </button>
+              )}
+            </div>
+
+            {isTranscribing && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#000000]">
+                  <span className="truncate">
+                    {transcribeStage ?? "Transcribing speech locally..."}
+                  </span>
+                  {transcribeProgress !== null && (
+                    <span className="shrink-0">{transcribeProgress}%</span>
+                  )}
+                </div>
+                <div className="h-1.5 w-full bg-[#d4d4d4]">
+                  <div
+                    className="h-full bg-[#d71921] transition-[width] duration-200"
+                    style={{
+                      width: `${Math.max(8, Math.min(100, transcribeProgress ?? 25))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {videoUrl && (
             <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#000000] p-2">
