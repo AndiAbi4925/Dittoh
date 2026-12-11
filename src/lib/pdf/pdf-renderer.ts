@@ -264,3 +264,116 @@ export async function compressPdfByRasterizing(
 
   return outDoc.save({ useObjectStreams: true });
 }
+
+export interface PdfExtractedTextLine {
+  text: string;
+  fontSize: number;
+  y: number;
+}
+
+export interface PdfExtractedPage {
+  pageNumber: number;
+  lines: PdfExtractedTextLine[];
+}
+
+/**
+ * Extracts layout-ordered text lines with font heights from every page of a PDF
+ * using the self-hosted pdfjs-dist worker (100% local & offline).
+ */
+export async function extractPdfTextPages(
+  bytes: Uint8Array,
+  onProgress?: (done: number, total: number) => void
+): Promise<PdfExtractedPage[]> {
+  const pdfjs = await loadPdfJs();
+  const copy = new Uint8Array(bytes);
+  const loadingTask = pdfjs.getDocument({
+    data: copy,
+    useWorkerFetch: false,
+  });
+
+  const pages: PdfExtractedPage[] = [];
+
+  try {
+    const doc = await loadingTask.promise;
+    for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+
+      interface RawToken {
+        str: string;
+        x: number;
+        y: number;
+        h: number;
+      }
+
+      const tokens: RawToken[] = [];
+      for (const rawItem of content.items) {
+        if (!("str" in rawItem)) continue;
+        const str = String(rawItem.str ?? "");
+        if (!str.trim()) continue;
+        const tf = Array.isArray(rawItem.transform) ? rawItem.transform : [12, 0, 0, 12, 0, 0];
+        const x = Number(tf[4] ?? 0);
+        const y = Number(tf[5] ?? 0);
+        const h = Math.max(
+          6,
+          Math.abs(Number(rawItem.height ?? 0)) ||
+            Math.hypot(Number(tf[0] ?? 12), Number(tf[1] ?? 0))
+        );
+        tokens.push({ str, x, y, h });
+      }
+
+      // Sort top-to-bottom (higher Y first in PDF coordinates), then left-to-right
+      tokens.sort((a, b) => {
+        if (Math.abs(b.y - a.y) > 3) return b.y - a.y;
+        return a.x - b.x;
+      });
+
+      const lines: PdfExtractedTextLine[] = [];
+      let currentLineTokens: RawToken[] = [];
+      let currentY = 0;
+
+      const flushLine = () => {
+        if (currentLineTokens.length === 0) return;
+        currentLineTokens.sort((a, b) => a.x - b.x);
+        const text = currentLineTokens
+          .map((t) => t.str.trim())
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+        const avgSize =
+          currentLineTokens.reduce((sum, t) => sum + t.h, 0) /
+          currentLineTokens.length;
+        if (text) {
+          lines.push({
+            text,
+            fontSize: Math.round(avgSize * 10) / 10,
+            y: Math.round(currentY * 10) / 10,
+          });
+        }
+        currentLineTokens = [];
+      };
+
+      for (const token of tokens) {
+        if (currentLineTokens.length === 0) {
+          currentLineTokens.push(token);
+          currentY = token.y;
+        } else if (Math.abs(token.y - currentY) <= Math.max(4, token.h * 0.45)) {
+          currentLineTokens.push(token);
+        } else {
+          flushLine();
+          currentLineTokens.push(token);
+          currentY = token.y;
+        }
+      }
+      flushLine();
+
+      pages.push({ pageNumber, lines });
+      onProgress?.(pageNumber, doc.numPages);
+    }
+  } finally {
+    await loadingTask.destroy();
+  }
+
+  return pages;
+}

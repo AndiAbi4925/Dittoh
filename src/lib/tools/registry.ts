@@ -197,6 +197,78 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     acceptedExtensions: [".pdf"],
     keywords: ["protect pdf", "encrypt pdf", "password pdf", "lock pdf", "unlock pdf", "decrypt"],
   },
+  {
+    id: "docs-to-markdown",
+    title: "File to Markdown Studio (.md)",
+    shortTitle: "File -> MD",
+    description: "Convert PDF, DOCX, PPTX, XLSX, EPUB, HTML, CSV, JSON, SRT, RTF, or EML into clean Markdown locally.",
+    href: "/studio/docs/to-markdown",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 4,
+    acceptedMimes: [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/epub+zip",
+      "text/html",
+      "application/xhtml+xml",
+      "text/csv",
+      "text/tab-separated-values",
+      "application/json",
+      "text/vtt",
+      "application/rtf",
+      "text/rtf",
+      "message/rfc822",
+      "application/xml",
+      "text/xml",
+      "text/plain",
+    ],
+    acceptedExtensions: [
+      ".pdf",
+      ".docx",
+      ".pptx",
+      ".xlsx",
+      ".epub",
+      ".html",
+      ".htm",
+      ".xhtml",
+      ".csv",
+      ".tsv",
+      ".json",
+      ".srt",
+      ".vtt",
+      ".rtf",
+      ".eml",
+      ".xml",
+      ".txt",
+      ".log",
+      ".yaml",
+      ".yml",
+    ],
+    keywords: [
+      "markdown",
+      "md",
+      "to md",
+      "markitdown",
+      "pdf to markdown",
+      "docx to markdown",
+      "word to md",
+      "excel to md",
+      "xlsx to markdown",
+      "pptx to markdown",
+      "html to markdown",
+      "csv to markdown",
+      "json to markdown",
+      "epub to markdown",
+      "obsidian",
+      "notion",
+      "llm",
+    ],
+    featured: true,
+  },
 
   // --- LIVE: ASCII & RETRO FX STUDIO (Existing Signature Tools) ---
   {
@@ -470,7 +542,10 @@ export function getToolById(id: string): ToolDefinition | undefined {
 
 export function getPdfTools(): ToolDefinition[] {
   return TOOL_REGISTRY.filter(
-    (tool) => tool.category === "pdf" && tool.id !== "pdf-hub" && tool.status === "live"
+    (tool) =>
+      tool.category === "pdf" &&
+      tool.href.startsWith("/studio/pdf/") &&
+      tool.status === "live"
   );
 }
 

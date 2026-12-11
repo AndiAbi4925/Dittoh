@@ -24,6 +24,11 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
     description: "Convert, merge, split, compress, sign, and lock PDFs",
   },
   {
+    href: "/studio/docs/to-markdown",
+    label: "File to Markdown (.md)",
+    description: "Convert PDF, DOCX, PPTX, XLSX, HTML, CSV, JSON, and EPUB to .md",
+  },
+  {
     href: "/studio/video/captions",
     label: "Video Captions & Burn-In",
     description: "Auto-time scripts, style kinetic captions, and burn MP4s",

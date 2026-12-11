@@ -158,6 +158,12 @@ export function detectToolsForDroppedFiles(files: readonly File[]): ToolDefiniti
       f.type.startsWith("video/") || /\.(mp4|mov|webm|gif)$/i.test(f.name)
   );
 
+  const hasDocToMd = files.some((f) =>
+    /\.(docx|pptx|xlsx|epub|html?|xhtml|csv|tsv|json|srt|vtt|rtf|eml|xml)$/i.test(
+      f.name
+    )
+  );
+
   const unique = new Map<string, ToolDefinition>();
   for (const file of files) {
     for (const tool of matchToolsForFile(file)) {
@@ -169,6 +175,7 @@ export function detectToolsForDroppedFiles(files: readonly File[]): ToolDefiniti
   const list = Array.from(unique.values());
   return list.sort((a, b) => {
     const score = (tool: ToolDefinition): number => {
+      if (hasDocToMd && tool.id === "docs-to-markdown") return 105;
       if (hasPdf && files.length > 1 && tool.id === "pdf-organize") return 100;
       if (hasPdf && tool.category === "pdf") return 80;
       if (hasImage && files.length > 1 && tool.id === "pdf-from-image") return 95;

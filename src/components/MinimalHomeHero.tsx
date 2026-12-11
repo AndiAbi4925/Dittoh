@@ -460,11 +460,17 @@ export function MinimalHomeHero() {
               omniDetection.kind !== "url" && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3 font-mono text-[11px] text-[#525252]">
                   <span>
-                    Supports .pdf, .png, .jpg, .mp4, .mp3, or hex like &quot;#d71921&quot;
+                    Supports .pdf, .docx, .xlsx, .csv, .png, .mp4, or hex like &quot;#d71921&quot;
                   </span>
                   <div className="flex flex-wrap items-center gap-3">
                     <Link href="/studio/pdf" className="text-[#000000] underline">
                       PDF Studio
+                    </Link>
+                    <Link
+                      href="/studio/docs/to-markdown"
+                      className="text-[#000000] underline"
+                    >
+                      File -&gt; MD
                     </Link>
                     <Link
                       href="/studio/design/colour"
