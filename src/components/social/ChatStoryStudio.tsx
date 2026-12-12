@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChatPlatformControls } from "@/components/social/ChatPlatformControls";
 import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
@@ -35,6 +36,8 @@ export function ChatStoryStudio() {
   const [config, setConfig] = useState<ChatStoryConfig>(() =>
     applyChatPreset(DEFAULT_CHAT_STORY_CONFIG, initialPreset)
   );
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [scrubMs, setScrubMs] = useState<number | null>(null);
   const railPresets = useMemo(() => toChatVisualRailItems(), []);
 
   const handleSelectPreset = useCallback((presetId: string) => {
@@ -57,11 +60,32 @@ export function ChatStoryStudio() {
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
+    if (!canvas || isPlaying) return;
+    const targetMs =
+      scrubMs === null
+        ? timeline.totalDurationMs
+        : Math.min(timeline.totalDurationMs, Math.max(0, scrubMs));
+    renderChatStoryToCanvas(canvas, config, { elapsedMs: targetMs });
+  }, [config, isPlaying, scrubMs, timeline.totalDurationMs]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    renderChatStoryToCanvas(canvas, config, {
-      elapsedMs: timeline.totalDurationMs,
-    });
-  }, [config, timeline.totalDurationMs]);
+    let rafId = 0;
+    const start = performance.now();
+    const total = timeline.totalDurationMs;
+
+    const tick = (now: number) => {
+      const elapsed = (now - start) % total;
+      renderChatStoryToCanvas(canvas, config, { elapsedMs: elapsed });
+      setScrubMs(Math.round(elapsed));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [config, isPlaying, timeline.totalDurationMs]);
 
   return (
     <StudioShell
@@ -156,6 +180,39 @@ export function ChatStoryStudio() {
                 ref={previewCanvasRef}
                 className="h-auto max-h-[600px] w-full object-contain"
               />
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+                <AnimateReplayPill
+                  playing={isPlaying}
+                  onToggle={() => setIsPlaying((prev) => !prev)}
+                  idleLabel="Play Story"
+                  playingLabel="Playing"
+                />
+              </div>
+            </div>
+
+            <div className="mx-auto mt-3 flex max-w-[400px] items-center gap-2.5">
+              <span className="font-mono text-[10px] text-[var(--muted-ink)]">
+                {((scrubMs ?? timeline.totalDurationMs) / 1000).toFixed(1)}s
+              </span>
+              <input
+                type="range"
+                aria-label="Scrub chat timeline"
+                min={0}
+                max={timeline.totalDurationMs}
+                step={50}
+                value={Math.min(
+                  timeline.totalDurationMs,
+                  scrubMs ?? timeline.totalDurationMs
+                )}
+                onChange={(e) => {
+                  setIsPlaying(false);
+                  setScrubMs(Number(e.target.value));
+                }}
+                className="w-full accent-[var(--highlight)]"
+              />
+              <span className="font-mono text-[10px] text-[var(--quiet-ink)]">
+                {(timeline.totalDurationMs / 1000).toFixed(1)}s
+              </span>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
