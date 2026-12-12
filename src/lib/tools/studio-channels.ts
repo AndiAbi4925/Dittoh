@@ -15,6 +15,7 @@ const GLYPH_OVERRIDES: Record<string, string> = {
   "audio-studio": "A",
   "social-downloader": "MF",
   "image-bg-remove": "BG",
+  "image-sticker": "ST",
   "image-compress": "IC",
   "image-halftone": "H",
   "image-exif": "EX",

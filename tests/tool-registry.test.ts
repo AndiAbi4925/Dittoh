@@ -36,6 +36,7 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     expect(liveIds).toContain("ascii-photo");
     expect(liveIds).toContain("ascii-video");
     expect(liveIds).toContain("ascii-text");
+    expect(liveIds).toContain("image-sticker");
   });
 
   it("matches dropped PDFs and images to the right studios", () => {
@@ -54,6 +55,7 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     }).map((t) => t.id);
     expect(imgMatches).toContain("pdf-from-image");
     expect(imgMatches).toContain("ascii-photo");
+    expect(imgMatches).toContain("image-sticker");
 
     const multiPdf = detectToolsForDroppedFiles([
       new File([new Uint8Array([1])], "a.pdf", { type: "application/pdf" }),
@@ -76,6 +78,9 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
 
     const queryResult = searchTools("merge pdf");
     expect(queryResult.some((t) => t.id === "pdf-organize")).toBe(true);
+    expect(searchTools("postage stamp").some((t) => t.id === "image-sticker")).toBe(
+      true
+    );
   });
 
   it("stages and consumes handoff files cleanly by target tool", () => {
