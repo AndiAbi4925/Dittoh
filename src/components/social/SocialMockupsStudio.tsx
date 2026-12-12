@@ -31,6 +31,60 @@ import {
 import { renderSocialMockupToCanvas } from "@/lib/social/social-renderer";
 import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
+const DEMO_COPY_PACKS: ReadonlyArray<Partial<SocialMockupConfig>> = [
+  {
+    displayName: "Nadia Hartono",
+    handle: "@nadia.builds",
+    widgetAppLabel: "DITTOH STUDIO",
+    widgetMetric: "14,820",
+    widgetDelta: "+24.8%",
+    widgetCaption: "Local exports shipped this week",
+    postBody:
+      "Switched our entire video caption and sticker workflow to local browser tools. Zero cloud wait times, 4K PNGs straight to clipboard.",
+    bubbleText:
+      "Just dropped the final 4K overlay pack. Everything rendered locally in 3 seconds.",
+    locationTitle: "Shibuya Crossing",
+    locationMeta: "Tokyo, JP · 35.6595 N",
+    toastApp: "Dittoh",
+    toastTitle: "Export Complete",
+    toastBody: "launch-overlay-4k.png saved to Downloads",
+  },
+  {
+    displayName: "Mateo Silva",
+    handle: "@mateofilms",
+    widgetAppLabel: "REEL ANALYTICS",
+    widgetMetric: "92.4K",
+    widgetDelta: "+61.2%",
+    widgetCaption: "Average watch completion on 9:16 cuts",
+    postBody:
+      "Tip for short-form editors: drop a clean 4x2 iOS KPI widget over your opening hook instead of noisy stock graphics.",
+    bubbleText:
+      "Can you send the transparent PNG follow pill before tonight's upload?",
+    locationTitle: "Kyoto Station",
+    locationMeta: "Kyoto, JP · 34.9858 N",
+    toastApp: "Studio",
+    toastTitle: "Render Finished",
+    toastBody: "episode-14-final.mp4 ready for upload",
+  },
+  {
+    displayName: "Sora Takahashi",
+    handle: "@sora.design",
+    widgetAppLabel: "RELEASE TRACKER",
+    widgetMetric: "v4.0",
+    widgetDelta: "100% LOCAL",
+    widgetCaption: "Zero cloud queues across 30+ tools",
+    postBody:
+      "Built the whole launch deck with transparent rating cards, perforated postage stickers, and local Whisper subtitles in one tab.",
+    bubbleText:
+      "Checked the print proof and the warm paper halftone looks sharp.",
+    locationTitle: "Soho Studio",
+    locationMeta: "London, UK · 51.5136 N",
+    toastApp: "Figma Sync",
+    toastTitle: "Tokens Updated",
+    toastBody: "OP-1 warm paper system published",
+  },
+];
+
 export function SocialMockupsStudio() {
   const searchParams = useSearchParams();
   const initialPreset = useMemo(
@@ -62,7 +116,18 @@ export function SocialMockupsStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
+  const [demoPackIndex, setDemoPackIndex] = useState<number>(0);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
+
+  const handleCycleDemoPack = useCallback(() => {
+    const nextIdx = (demoPackIndex + 1) % DEMO_COPY_PACKS.length;
+    setDemoPackIndex(nextIdx);
+    const pack = DEMO_COPY_PACKS[nextIdx];
+    if (pack) {
+      setConfig((prev) => sanitizeSocialMockupConfig({ ...prev, ...pack }));
+      setStatusMessage(`Loaded sample creator copy pack #${nextIdx + 1}.`);
+    }
+  }, [demoPackIndex]);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
   );
@@ -316,9 +381,18 @@ export function SocialMockupsStudio() {
         <div className="space-y-4 lg:col-span-7">
           <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                Live Overlay Stage · 3:2 Canvas
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                  Live Overlay Stage
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCycleDemoPack}
+                  className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Swap Sample Copy
+                </button>
+              </div>
               <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
                 {config.kind.toUpperCase()} · {config.theme.toUpperCase()}
               </span>
