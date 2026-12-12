@@ -1,23 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HandoffBar, StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   renderPrintFxRgba,
   type PrintFxMode,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
+import {
+  PRINT_FX_VISUAL_PRESETS,
+  getPrintFxPresetById,
+  toPrintFxVisualRailItems,
+} from "@/lib/media/halftone-presets";
+import { createEditorialStillLifePixels } from "@/lib/media/sample-canvas";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { sanitizePdfStem } from "@/lib/pdf/pdf-operations";
+import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 import { getToolById } from "@/lib/tools/registry";
 
-const RISO_PRESETS = [
-  { label: "Swiss Red", ink1: "#111111", ink2: "#d71921", paper: "#f6f4ef" },
-  { label: "Teal / Coral", ink1: "#0f766e", ink2: "#f97316", paper: "#faf8f2" },
-  { label: "Cobalt / Gold", ink1: "#1d4ed8", ink2: "#eab308", paper: "#f8f7f3" },
-  { label: "Noir 1-Bit", ink1: "#000000", ink2: "#000000", paper: "#ffffff" },
-] as const;
+const INITIAL_PRESET = PRINT_FX_VISUAL_PRESETS[0]!;
 
 export function HalftonePrintStudio() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -27,17 +30,22 @@ export function HalftonePrintStudio() {
     width: number;
     height: number;
   } | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    INITIAL_PRESET.id
+  );
   const [options, setOptions] = useState<PrintFxOptions>({
-    mode: "risograph",
-    cellSize: 6,
-    contrast: 12,
-    inkPrimaryHex: "#111111",
-    inkSecondaryHex: "#d71921",
-    paperHex: "#f6f4ef",
-    misalignPx: 4,
-    grainAmount: 14,
+    ...INITIAL_PRESET.options,
   });
   const [exportedFile, setExportedFile] = useState<File | null>(null);
+
+  const railItems = useMemo(() => toPrintFxVisualRailItems(), []);
+
+  const applyVisualPreset = (id: string) => {
+    const found = getPrintFxPresetById(id);
+    if (!found) return;
+    setSelectedPresetId(found.id);
+    setOptions({ ...found.options });
+  };
 
   const loadPhoto = async (files: File[]) => {
     const first = files[0];
@@ -46,7 +54,7 @@ export function HalftonePrintStudio() {
     setExportedFile(null);
 
     const bm = await createImageBitmap(first);
-    const maxEdge = 1000;
+    const maxEdge = 1080;
     const scale = Math.min(1, maxEdge / Math.max(bm.width, bm.height));
     const w = Math.max(1, Math.round(bm.width * scale));
     const h = Math.max(1, Math.round(bm.height * scale));
@@ -69,6 +77,30 @@ export function HalftonePrintStudio() {
       height: h,
     });
   };
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => {
+      const presetParam = new URLSearchParams(window.location.search).get(
+        "preset"
+      );
+      if (presetParam) {
+        const match = getPrintFxPresetById(presetParam);
+        if (match) {
+          setSelectedPresetId(match.id);
+          setOptions({ ...match.options });
+        }
+      }
+
+      const staged = consumeHandoffFiles("image-halftone");
+      if (staged.length > 0) {
+        void loadPhoto(staged);
+        return;
+      }
+
+      setSourcePixels((prev) => prev ?? createEditorialStillLifePixels(720, 540));
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -97,12 +129,13 @@ export function HalftonePrintStudio() {
 
   const handleDownload = async () => {
     const canvas = canvasRef.current;
-    if (!canvas || !sourceFile) return;
+    if (!canvas || !sourcePixels) return;
     const blob = await new Promise<Blob | null>((res) =>
       canvas.toBlob(res, "image/png")
     );
     if (!blob) return;
-    const name = `${sanitizePdfStem(sourceFile.name, "dittoh")}-${options.mode}.png`;
+    const stem = sanitizePdfStem(sourceFile?.name ?? "dittoh-print-fx", "dittoh");
+    const name = `${stem}-${options.mode}.png`;
     triggerBlobDownload(blob, name);
     setExportedFile(new File([blob], name, { type: "image/png" }));
   };
@@ -114,32 +147,37 @@ export function HalftonePrintStudio() {
   return (
     <StudioShell
       toolId="image-halftone"
-      sectionLabel="ASCII & Print FX"
+      sectionLabel="Image & Print FX"
       sectionHref="/tools"
       title="Halftone, Dither & Risograph Print FX"
-      description="Transform photos into tactile Dot Halftone screens, 2-Ink Risograph prints with soy-ink misregistration, Bayer ordered dithers, or classic 1-bit Atkinson art."
+      description="Transform photos into angled Dot Halftone screens, 2-Ink Risograph plates, Bayer dithers, 1-bit Atkinson art, or ink stipple prints locally."
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-4 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-5 lg:col-span-4">
-          <div className="space-y-1.5">
-            <span className="block font-mono text-xs">Print FX mode</span>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Controls chassis */}
+        <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-3">
+          <div className="space-y-2">
+            <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--muted-ink)]">
+              Print FX Engine
+            </span>
             <div className="grid grid-cols-2 gap-1.5">
               {(
                 [
-                  { id: "risograph", label: "Risograph 2-Ink" },
-                  { id: "halftone", label: "Dot Halftone" },
+                  { id: "risograph", label: "Risograph" },
+                  { id: "halftone", label: "Halftone" },
                   { id: "bayer-dither", label: "Bayer 4x4" },
-                  { id: "atkinson", label: "Atkinson 1-Bit" },
+                  { id: "atkinson", label: "Atkinson" },
+                  { id: "stipple", label: "Stipple Ink" },
                 ] as Array<{ id: PrintFxMode; label: string }>
               ).map((m) => (
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={options.mode === m.id}
                   onClick={() => setOptions((prev) => ({ ...prev, mode: m.id }))}
-                  className={`border py-2 font-mono text-[11px] ${
+                  className={`rounded-[6px] border py-2 font-mono text-[11px] transition-colors ${
                     options.mode === m.id
-                      ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                      : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                      : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
                   }`}
                 >
                   {m.label}
@@ -148,30 +186,7 @@ export function HalftonePrintStudio() {
             </div>
           </div>
 
-          <div className="space-y-1.5 border-t border-[#e5e5e5] pt-3">
-            <span className="block font-mono text-xs">Ink &amp; paper presets</span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {RISO_PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() =>
-                    setOptions((prev) => ({
-                      ...prev,
-                      inkPrimaryHex: p.ink1,
-                      inkSecondaryHex: p.ink2,
-                      paperHex: p.paper,
-                    }))
-                  }
-                  className="border border-[#d4d4d4] bg-[#f4f4f4] px-2 py-1.5 font-mono text-[11px] hover:border-[#000000]"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 font-mono text-[10px]">
+          <div className="grid grid-cols-3 gap-2 border-t border-[var(--rule)] pt-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted-ink)]">
             <label className="flex flex-col gap-1">
               <span>Ink 1</span>
               <input
@@ -183,7 +198,7 @@ export function HalftonePrintStudio() {
                     inkPrimaryHex: e.target.value,
                   }))
                 }
-                className="h-7 w-full border border-[#d4d4d4]"
+                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -197,7 +212,7 @@ export function HalftonePrintStudio() {
                     inkSecondaryHex: e.target.value,
                   }))
                 }
-                className="h-7 w-full border border-[#d4d4d4]"
+                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -208,60 +223,14 @@ export function HalftonePrintStudio() {
                 onChange={(e) =>
                   setOptions((prev) => ({ ...prev, paperHex: e.target.value }))
                 }
-                className="h-7 w-full border border-[#d4d4d4]"
+                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
           </div>
 
-          <div className="space-y-2.5 border-t border-[#e5e5e5] pt-3 font-mono text-xs">
-            {(options.mode === "halftone" || options.mode === "bayer-dither") && (
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <label htmlFor="fx-cell">Dot / Cell size</label>
-                  <span>{options.cellSize} px</span>
-                </div>
-                <input
-                  id="fx-cell"
-                  type="range"
-                  min={2}
-                  max={18}
-                  value={options.cellSize}
-                  onChange={(e) =>
-                    setOptions((prev) => ({
-                      ...prev,
-                      cellSize: Number(e.target.value),
-                    }))
-                  }
-                  className="w-full accent-[#d71921]"
-                />
-              </div>
-            )}
-
-            {options.mode === "risograph" && (
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <label htmlFor="fx-shift">Ink misregistration</label>
-                  <span>{options.misalignPx} px</span>
-                </div>
-                <input
-                  id="fx-shift"
-                  type="range"
-                  min={-12}
-                  max={12}
-                  value={options.misalignPx}
-                  onChange={(e) =>
-                    setOptions((prev) => ({
-                      ...prev,
-                      misalignPx: Number(e.target.value),
-                    }))
-                  }
-                  className="w-full accent-[#d71921]"
-                />
-              </div>
-            )}
-
+          <div className="space-y-2.5 border-t border-[var(--rule)] pt-3 font-mono text-xs">
             <div className="space-y-1">
-              <div className="flex justify-between">
+              <div className="flex justify-between text-[11px]">
                 <label htmlFor="fx-contrast">Contrast</label>
                 <span>{options.contrast}</span>
               </div>
@@ -277,64 +246,54 @@ export function HalftonePrintStudio() {
                     contrast: Number(e.target.value),
                   }))
                 }
-                className="w-full accent-[#d71921]"
+                className="w-full accent-[var(--highlight)]"
               />
             </div>
 
-            <div className="space-y-1">
-              <div className="flex justify-between">
-                <label htmlFor="fx-grain">Paper grain</label>
-                <span>{options.grainAmount}%</span>
-              </div>
-              <input
-                id="fx-grain"
-                type="range"
-                min={0}
-                max={40}
-                value={options.grainAmount}
-                onChange={(e) =>
-                  setOptions((prev) => ({
-                    ...prev,
-                    grainAmount: Number(e.target.value),
-                  }))
-                }
-                className="w-full accent-[#d71921]"
+            <button
+              type="button"
+              disabled={!sourcePixels}
+              onClick={() => void handleDownload()}
+              className="dittoh-btn w-full rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight)] py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+            >
+              Download Print FX PNG
+            </button>
+          </div>
+        </div>
+
+        {/* Center: Live Artboard + Upload */}
+        <div className="space-y-4 lg:col-span-6">
+          <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+            <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
+              <span>
+                {sourceFile ? sourceFile.name : "Editorial Starter Canvas"}
+              </span>
+              <span>
+                {sourcePixels
+                  ? `${sourcePixels.width}x${sourcePixels.height} · ${options.mode}`
+                  : "Preparing..."}
+              </span>
+            </div>
+            <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2">
+              <canvas
+                ref={canvasRef}
+                data-theme-preserve="true"
+                className="mx-auto max-h-[480px] max-w-full rounded-[4px]"
               />
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={!sourcePixels}
-            onClick={() => void handleDownload()}
-            className="dittoh-btn w-full border border-[#000000] bg-[#000000] py-3 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
-          >
-            Download Print FX PNG
-          </button>
-        </div>
-
-        <div className="space-y-5 lg:col-span-8">
           <PdfDropzone
             accept="image/png,image/jpeg,image/webp"
             label={
               sourceFile
-                ? `Loaded: ${sourceFile.name} (${sourcePixels?.width ?? 0}x${sourcePixels?.height ?? 0})`
-                : "Drop a photo to apply Halftone, Risograph, or 1-bit Dither FX"
+                ? `Loaded: ${sourceFile.name}`
+                : "Drop your own photo to replace the starter study"
             }
-            hint="Real-time local pixel rendering - zero uploads"
+            hint="Real-time local pixel rendering with 18 print presets"
             buttonLabel={sourceFile ? "Replace Photo" : "Choose Photo"}
             onFiles={(files) => void loadPhoto(files)}
           />
-
-          {sourcePixels && (
-            <div className="rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-3">
-              <canvas
-                ref={canvasRef}
-                data-theme-preserve="true"
-                className="mx-auto max-h-[520px] max-w-full border border-[#d4d4d4]"
-              />
-            </div>
-          )}
 
           {exportedFile && (
             <HandoffBar
@@ -343,6 +302,17 @@ export function HalftonePrintStudio() {
               targets={handoffTargets}
             />
           )}
+        </div>
+
+        {/* Right: 18-Preset Visual Rail */}
+        <div className="lg:col-span-3">
+          <VisualPresetRail
+            title="Print Presets"
+            presets={railItems}
+            selectedId={selectedPresetId}
+            onSelect={applyVisualPreset}
+            scrollable
+          />
         </div>
       </div>
     </StudioShell>
