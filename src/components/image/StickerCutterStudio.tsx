@@ -4,12 +4,15 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { StickerControls } from "@/components/image/StickerControls";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   DEFAULT_ENABLED_RAW_FORMATS,
   DEFAULT_MAX_IMAGE_SIZE_MB,
 } from "@/lib/constants";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   applyStickerPreset,
   getStickerPresetById,
@@ -22,9 +25,18 @@ import {
   sanitizeStickerConfig,
   type StickerConfig,
 } from "@/lib/image/sticker-types";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+  qualityTierToMaxEdge,
+  recordAnimatedCanvasVideo,
+} from "@/lib/media/canvas-export";
 import { LocalWorkerProcessor } from "@/lib/media/local-processor";
 import { createDemoStickerCanvas } from "@/lib/media/sample-canvas";
+import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
+import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 function drawBitmapToCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
   const maxDim = 1200;
@@ -72,9 +84,108 @@ export function StickerCutterStudio() {
   const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
   const [sourceEpoch, setSourceEpoch] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+  const [copiedPng, setCopiedPng] = useState<boolean>(false);
+  const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Loaded OP-1 starter sticker. Drop any photo or PNG to cut your own."
   );
+
+  const handoffTargets = useMemo<ToolDefinition[]>(() => {
+    return ["design-mockup", "image-halftone", "pdf-from-image", "ascii-photo"]
+      .map((id) => getToolById(id))
+      .filter((t): t is ToolDefinition => Boolean(t));
+  }, []);
+
+  const buildTransparentExportCanvas = useCallback(
+    (tier: ExportQualityTier): HTMLCanvasElement | null => {
+      const source = sourceCanvasRef.current;
+      if (!source) return null;
+      const out = document.createElement("canvas");
+      const baseSize = Math.min(1440, qualityTierToMaxEdge(tier));
+      renderStickerToCanvas(out, source, config, {
+        includeBackdrop: false,
+        outputSizePx: baseSize,
+      });
+      return out;
+    },
+    [config]
+  );
+
+  const handleDownloadPng = useCallback(async () => {
+    setIsExporting(true);
+    try {
+      const canvas = buildTransparentExportCanvas(exportQuality);
+      if (!canvas) return;
+      const blob = await canvasToPngBlob(canvas, exportQuality);
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) return;
+      const stem = sanitizePdfStem(sourceName);
+      const outName = `${stem}-${config.mode}-${exportQuality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, outName);
+      setHandoffFiles([new File([blob], outName, { type: "image/png" })]);
+      setStatusMessage(
+        `Saved transparent ${exportQuality} PNG (${formatBytes(blob.size)}).`
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [buildTransparentExportCanvas, config.mode, exportQuality, sourceName]);
+
+  const handleCopyPng = useCallback(async () => {
+    const canvas = buildTransparentExportCanvas("HD");
+    if (!canvas) return;
+    const ok = await copyCanvasToClipboard(canvas);
+    canvas.width = 0;
+    canvas.height = 0;
+    if (ok) {
+      setCopiedPng(true);
+      setStatusMessage("Copied transparent sticker PNG to clipboard.");
+      window.setTimeout(() => setCopiedPng(false), 1800);
+    } else {
+      setStatusMessage("Clipboard image write unavailable in this browser.");
+    }
+  }, [buildTransparentExportCanvas]);
+
+  const handleRecordDropVideo = useCallback(async () => {
+    const source = sourceCanvasRef.current;
+    if (!source || isRecording) return;
+    setIsRecording(true);
+    setStatusMessage("Recording 2.2s animated sticker drop clip (WebM)...");
+    const recCanvas = document.createElement("canvas");
+    try {
+      const { blob } = await recordAnimatedCanvasVideo({
+        canvas: recCanvas,
+        durationMs: 2200,
+        fps: 30,
+        renderFrame: (progress01) => {
+          renderStickerToCanvas(recCanvas, source, config, {
+            includeBackdrop: true,
+            outputSizePx: 720,
+            animationPhase01: progress01,
+          });
+        },
+      });
+      const stem = sanitizePdfStem(sourceName);
+      const outName = `${stem}-sticker-drop.webm`;
+      triggerBlobDownload(blob, outName);
+      setStatusMessage(
+        `Saved animated WebM sticker clip (${formatBytes(blob.size)}).`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Could not record WebM clip."
+      );
+    } finally {
+      recCanvas.width = 0;
+      recCanvas.height = 0;
+      setIsRecording(false);
+    }
+  }, [config, isRecording, sourceName]);
 
   useEffect(() => {
     return () => {
@@ -211,11 +322,33 @@ export function StickerCutterStudio() {
     if (!canvas || !source) {
       return;
     }
-    renderStickerToCanvas(canvas, source, config, {
-      includeBackdrop: true,
-      outputSizePx: 880,
-    });
-  }, [config, sourceEpoch]);
+
+    if (!isAnimating) {
+      renderStickerToCanvas(canvas, source, config, {
+        includeBackdrop: true,
+        outputSizePx: 880,
+      });
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 1800;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const phase01 = (elapsed % duration) / duration;
+      renderStickerToCanvas(canvas, source, config, {
+        includeBackdrop: true,
+        outputSizePx: 880,
+        animationPhase01: phase01,
+      });
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [config, isAnimating, sourceEpoch]);
 
   return (
     <StudioShell
@@ -361,6 +494,38 @@ export function StickerCutterStudio() {
                 ref={previewCanvasRef}
                 className="h-full w-full object-contain"
               />
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+                <AnimateReplayPill
+                  playing={isAnimating}
+                  onToggle={() => setIsAnimating((prev) => !prev)}
+                  idleLabel="Animate Drop"
+                  playingLabel="Wobbling"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <BottomExportDock
+                primaryLabel={`Download ${exportQuality} PNG`}
+                onDownload={handleDownloadPng}
+                downloading={isExporting}
+                onCopy={handleCopyPng}
+                copyLabel="Copy PNG"
+                copied={copiedPng}
+                quality={exportQuality}
+                onQualityChange={setExportQuality}
+                handoffFiles={handoffFiles}
+                sourceToolId="image-sticker"
+                handoffTargets={handoffTargets}
+              />
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => void handleRecordDropVideo()}
+                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+              >
+                {isRecording ? "Recording..." : "Export WebM"}
+              </button>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
