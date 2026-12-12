@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { SocialMockupControls } from "@/components/social/SocialMockupControls";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   DEFAULT_SOCIAL_MOCKUP_CONFIG,
@@ -122,6 +123,55 @@ export function SocialMockupsStudio() {
             onSelect={handleSelectPreset}
             columns={3}
             scrollable
+          />
+          <Op1EncoderStrip
+            heading="Card Encoders"
+            dials={[
+              {
+                label: "RADIUS",
+                channel: "orange",
+                value: config.cornerRadius,
+                min: 8,
+                max: 44,
+                step: 2,
+                defaultValue: DEFAULT_SOCIAL_MOCKUP_CONFIG.cornerRadius,
+                unit: "px",
+                onChange: (next) => patchConfig({ cornerRadius: next }),
+              },
+              {
+                label: "SHADOW",
+                channel: "blue",
+                value: config.shadowDepth,
+                min: 0,
+                max: 60,
+                step: 2,
+                defaultValue: DEFAULT_SOCIAL_MOCKUP_CONFIG.shadowDepth,
+                unit: "px",
+                onChange: (next) => patchConfig({ shadowDepth: next }),
+              },
+              {
+                label: "SCALE",
+                channel: "green",
+                value: config.scalePct,
+                min: 75,
+                max: 118,
+                step: 1,
+                defaultValue: DEFAULT_SOCIAL_MOCKUP_CONFIG.scalePct,
+                unit: "%",
+                onChange: (next) => patchConfig({ scalePct: next }),
+              },
+              {
+                label: "TILT",
+                channel: "ochre",
+                value: config.tiltDeg,
+                min: -14,
+                max: 14,
+                step: 1,
+                defaultValue: DEFAULT_SOCIAL_MOCKUP_CONFIG.tiltDeg,
+                unit: "d",
+                onChange: (next) => patchConfig({ tiltDeg: next }),
+              },
+            ]}
           />
           <SocialMockupControls
             config={config}
