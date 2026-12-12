@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_CHAT_STORY_CONFIG } from "@/lib/social/chat-scripts";
 import { CHAT_PLATFORM_LIST } from "@/lib/social/chat-themes";
 import {
+  buildChatTimeline,
+  evaluateChatTimelineAt,
+} from "@/lib/social/chat-timeline";
+import {
   computeChatCanvasSize,
   sanitizeChatStoryConfig,
 } from "@/lib/social/chat-types";
@@ -30,5 +34,29 @@ describe("Animated Chat Story Studio engine", () => {
     expect(clean.fontScalePct).toBe(130);
     expect(clean.bubbleRadiusPx).toBe(10);
     expect(clean.contactName.length).toBe(28);
+  });
+
+  it("schedules deterministic typing indicator windows and sequential message arrivals", () => {
+    const timeline = buildChatTimeline(DEFAULT_CHAT_STORY_CONFIG);
+    expect(timeline.items.length).toBe(DEFAULT_CHAT_STORY_CONFIG.turns.length);
+    expect(timeline.totalDurationMs).toBeGreaterThan(2500);
+
+    // First message is incoming ('them'), so typing bubble appears before appearMs
+    const first = timeline.items[0]!;
+    expect(first.typingEndMs).toBeGreaterThan(first.typingStartMs);
+
+    const duringTyping = evaluateChatTimelineAt(
+      timeline,
+      first.typingStartMs + 100
+    );
+    expect(duringTyping.showTypingBubble).toBe(true);
+    expect(duringTyping.visibleTurns.length).toBe(0);
+
+    const atEnd = evaluateChatTimelineAt(timeline, timeline.totalDurationMs);
+    expect(atEnd.showTypingBubble).toBe(false);
+    expect(atEnd.visibleTurns.length).toBe(
+      DEFAULT_CHAT_STORY_CONFIG.turns.length
+    );
+    expect(atEnd.visibleTurns[1]?.showReaction).toBe(true);
   });
 });
