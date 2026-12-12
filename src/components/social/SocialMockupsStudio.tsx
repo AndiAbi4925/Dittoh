@@ -5,8 +5,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { SocialMockupControls } from "@/components/social/SocialMockupControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+  qualityTierToMaxEdge,
+} from "@/lib/media/canvas-export";
+import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
+import { formatBytes } from "@/lib/pdf/pdf-operations";
 import {
   DEFAULT_SOCIAL_MOCKUP_CONFIG,
   sanitizeSocialMockupConfig,
@@ -19,6 +28,7 @@ import {
   toSocialVisualRailItems,
 } from "@/lib/social/social-presets";
 import { renderSocialMockupToCanvas } from "@/lib/social/social-renderer";
+import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 export function SocialMockupsStudio() {
   const searchParams = useSearchParams();
@@ -47,9 +57,68 @@ export function SocialMockupsStudio() {
   const [avatarEpoch, setAvatarEpoch] = useState<number>(0);
   const [hasAvatar, setHasAvatar] = useState<boolean>(false);
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [copiedPng, setCopiedPng] = useState<boolean>(false);
+  const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
   );
+
+  const handoffTargets = useMemo<ToolDefinition[]>(() => {
+    return ["design-mockup", "image-sticker", "image-halftone", "pdf-from-image"]
+      .map((id) => getToolById(id))
+      .filter((t): t is ToolDefinition => Boolean(t));
+  }, []);
+
+  const buildTransparentExportCanvas = useCallback(
+    (tier: ExportQualityTier): HTMLCanvasElement => {
+      const out = document.createElement("canvas");
+      const maxW = Math.min(1800, qualityTierToMaxEdge(tier));
+      const maxH = Math.round((maxW * 2) / 3);
+      renderSocialMockupToCanvas(out, config, {
+        includeBackdrop: false,
+        outputWidthPx: maxW,
+        outputHeightPx: maxH,
+        avatarCanvas: avatarCanvasRef.current,
+      });
+      return out;
+    },
+    [config]
+  );
+
+  const handleDownloadPng = useCallback(async () => {
+    setIsExporting(true);
+    try {
+      const canvas = buildTransparentExportCanvas(exportQuality);
+      const blob = await canvasToPngBlob(canvas, exportQuality);
+      canvas.width = 0;
+      canvas.height = 0;
+      if (!blob) return;
+      const outName = `dittoh-${config.kind}-${exportQuality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, outName);
+      setHandoffFiles([new File([blob], outName, { type: "image/png" })]);
+      setStatusMessage(
+        `Saved transparent ${exportQuality} PNG (${formatBytes(blob.size)}).`
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [buildTransparentExportCanvas, config.kind, exportQuality]);
+
+  const handleCopyPng = useCallback(async () => {
+    const canvas = buildTransparentExportCanvas("HD");
+    const ok = await copyCanvasToClipboard(canvas);
+    canvas.width = 0;
+    canvas.height = 0;
+    if (ok) {
+      setCopiedPng(true);
+      setStatusMessage("Copied transparent overlay PNG to clipboard.");
+      window.setTimeout(() => setCopiedPng(false), 1800);
+    } else {
+      setStatusMessage("Clipboard image write unavailable in this browser.");
+    }
+  }, [buildTransparentExportCanvas]);
 
   const patchConfig = useCallback((partial: Partial<SocialMockupConfig>) => {
     setConfig((prev) => sanitizeSocialMockupConfig({ ...prev, ...partial }));
@@ -230,6 +299,22 @@ export function SocialMockupsStudio() {
                   playingLabel="Looping"
                 />
               </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <BottomExportDock
+                primaryLabel={`Download ${exportQuality} PNG`}
+                onDownload={handleDownloadPng}
+                downloading={isExporting}
+                onCopy={handleCopyPng}
+                copyLabel="Copy PNG"
+                copied={copiedPng}
+                quality={exportQuality}
+                onQualityChange={setExportQuality}
+                handoffFiles={handoffFiles}
+                sourceToolId="social-mockups"
+                handoffTargets={handoffTargets}
+              />
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
