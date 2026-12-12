@@ -10,14 +10,33 @@ import {
   type StickerConfig,
 } from "@/lib/image/sticker-types";
 import { createDemoStickerCanvas } from "@/lib/media/sample-canvas";
+import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+
+function drawBitmapToCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
+  const maxDim = 1200;
+  const scale = Math.min(1, maxDim / Math.max(1, bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.drawImage(bitmap, 0, 0, w, h);
+  }
+  return canvas;
+}
 
 export function StickerCutterStudio() {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [config, setConfig] = useState<StickerConfig>(DEFAULT_STICKER_CONFIG);
   const [sourceName, setSourceName] = useState<string>("dittoh-op1-sticker.png");
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [sourceEpoch, setSourceEpoch] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Loaded OP-1 starter sticker. Drop any photo or PNG to cut your own."
   );
@@ -29,18 +48,66 @@ export function StickerCutterStudio() {
   const resetToStarter = useCallback(() => {
     sourceCanvasRef.current = createDemoStickerCanvas(680);
     setSourceName("dittoh-op1-sticker.png");
+    setUploadedFile(null);
     setSourceEpoch((prev) => prev + 1);
     setStatusMessage(
       "Loaded OP-1 starter sticker. Drop any photo or PNG to cut your own."
     );
   }, []);
 
-  // Zero-blank-canvas starter render on first mount
+  const loadImageFile = useCallback(async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setStatusMessage("Choose a PNG, JPG, WebP, or AVIF image file.");
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      sourceCanvasRef.current = drawBitmapToCanvas(bitmap);
+      bitmap.close();
+      setSourceName(file.name);
+      setUploadedFile(file);
+      setSourceEpoch((prev) => prev + 1);
+      setStatusMessage(
+        `Loaded ${file.name}. Adjust die-cut border or run 1-click AI cutout.`
+      );
+    } catch {
+      setStatusMessage("Could not decode that image file in this browser.");
+    }
+  }, []);
+
+  // Zero-blank-canvas starter or incoming handoff file on mount
   useEffect(() => {
+    const staged = consumeHandoffFiles("image-sticker");
+    if (staged.length > 0 && staged[0]) {
+      void loadImageFile(staged[0]);
+      return;
+    }
     if (!sourceCanvasRef.current) {
       resetToStarter();
     }
-  }, [resetToStarter]);
+  }, [loadImageFile, resetToStarter]);
+
+  // Global clipboard paste support
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) {
+            event.preventDefault();
+            void loadImageFile(
+              new File([blob], "pasted-sticker.png", { type: blob.type })
+            );
+            return;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [loadImageFile]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -68,13 +135,61 @@ export function StickerCutterStudio() {
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const file = e.dataTransfer.files[0];
+              if (file) {
+                void loadImageFile(file);
+              }
+            }}
+            className={`rounded-[12px] border p-4 transition-colors ${
+              isDragging
+                ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
+                : "border-[var(--rule)] bg-[var(--panel)]"
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  void loadImageFile(file);
+                }
+                e.currentTarget.value = "";
+              }}
+            />
+
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                {sourceName}
-              </span>
-              <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
-                {config.mode.toUpperCase()} · {config.finish.toUpperCase()}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                >
+                  Upload Image
+                </button>
+                {uploadedFile && (
+                  <button
+                    type="button"
+                    onClick={resetToStarter}
+                    className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                  >
+                    Use Starter
+                  </button>
+                )}
+              </div>
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--quiet-ink)]">
+                {sourceName} · {config.mode}
               </span>
             </div>
 
