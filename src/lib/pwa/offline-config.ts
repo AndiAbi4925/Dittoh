@@ -1,4 +1,4 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v8";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v9";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
@@ -31,6 +31,7 @@ export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/studio/audio/studio",
   "/studio/design/colour",
   "/studio/design/mockup",
+  "/studio/social/mockups",
   "/studio/design/assets",
   "/studio/print/zine",
   "/studio/media/fetch",
