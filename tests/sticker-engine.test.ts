@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDieCutStickerRgba,
+  computeAlphaDistanceField,
+} from "@/lib/image/diecut-outline";
+import {
   STICKER_SHAPES,
   computePolygonVertices,
   computeShapeBounds,
@@ -57,5 +61,41 @@ describe("Sticker & Stamp Cutter Lab core engine", () => {
     const pill = computeShapeBounds("pill", 400, 400);
     expect(pill.width).toBe(400);
     expect(pill.height).toBeLessThan(pill.width);
+  });
+
+  it("dilates an exact Euclidean vinyl border around an opaque alpha silhouette", () => {
+    const w = 31;
+    const h = 31;
+    const src = new Uint8ClampedArray(w * h * 4);
+    // Single opaque red pixel at center (15, 15)
+    const centerIdx = (15 * w + 15) * 4;
+    src[centerIdx] = 214;
+    src[centerIdx + 1] = 85;
+    src[centerIdx + 2] = 48;
+    src[centerIdx + 3] = 255;
+
+    const field = computeAlphaDistanceField(src, w, h, 32);
+    expect(field[15 * w + 15]).toBe(0);
+    expect(field[15 * w + 20]).toBeCloseTo(5, 4);
+    expect(field[18 * w + 19]).toBeCloseTo(5, 4);
+
+    const dilated = buildDieCutStickerRgba(src, w, h, {
+      borderWidthPx: 6,
+      borderHex: "#fbf8f3",
+    });
+
+    // Center preserves original subject pixel
+    expect(dilated[centerIdx]).toBe(214);
+    expect(dilated[centerIdx + 3]).toBe(255);
+
+    // Pixel 4px away becomes solid warm-paper vinyl border
+    const nearIdx = (15 * w + 19) * 4;
+    expect(dilated[nearIdx]).toBe(251);
+    expect(dilated[nearIdx + 1]).toBe(248);
+    expect(dilated[nearIdx + 2]).toBe(243);
+    expect(dilated[nearIdx + 3]).toBe(255);
+
+    // Corner pixel far away stays fully transparent
+    expect(dilated[3]).toBe(0);
   });
 });
