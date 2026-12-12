@@ -30,6 +30,11 @@ import {
   getPrintFxPresetById,
   toPrintFxVisualRailItems,
 } from "@/lib/media/halftone-presets";
+import {
+  CAPTION_VISUAL_PRESETS,
+  getCaptionVisualPresetById,
+  toCaptionVisualRailItems,
+} from "@/lib/video/caption-visual-presets";
 
 describe("Phase B export tiers and halftone visual presets", () => {
   it("computes deterministic HD, 2K, and 4K scaled dimensions", () => {
@@ -156,5 +161,13 @@ describe("Phase B export tiers and halftone visual presets", () => {
 
     const dim11 = computeMockupOutputDimensions(800, 600, "1:1", 60, 0);
     expect(dim11.width).toBe(dim11.height);
+  });
+
+  it("exposes 8 visual caption style presets for Whisper Video Captions", () => {
+    expect(CAPTION_VISUAL_PRESETS.length).toBe(8);
+    expect(toCaptionVisualRailItems().length).toBe(8);
+    const boldOchre = getCaptionVisualPresetById("bold-ochre");
+    expect(boldOchre?.style.preset).toBe("kinetic-pop");
+    expect(boldOchre?.style.uppercase).toBe(true);
   });
 });
