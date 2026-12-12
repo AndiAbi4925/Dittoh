@@ -3,12 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { StickerControls } from "@/components/image/StickerControls";
+import {
+  DEFAULT_ENABLED_RAW_FORMATS,
+  DEFAULT_MAX_IMAGE_SIZE_MB,
+} from "@/lib/constants";
 import { renderStickerToCanvas } from "@/lib/image/sticker-renderer";
 import {
   DEFAULT_STICKER_CONFIG,
   sanitizeStickerConfig,
   type StickerConfig,
 } from "@/lib/image/sticker-types";
+import { LocalWorkerProcessor } from "@/lib/media/local-processor";
 import { createDemoStickerCanvas } from "@/lib/media/sample-canvas";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 
@@ -31,15 +36,78 @@ export function StickerCutterStudio() {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const processorRef = useRef<LocalWorkerProcessor | null>(null);
 
   const [config, setConfig] = useState<StickerConfig>(DEFAULT_STICKER_CONFIG);
   const [sourceName, setSourceName] = useState<string>("dittoh-op1-sticker.png");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
   const [sourceEpoch, setSourceEpoch] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Loaded OP-1 starter sticker. Drop any photo or PNG to cut your own."
   );
+
+  useEffect(() => {
+    return () => {
+      processorRef.current?.dispose();
+      processorRef.current = null;
+    };
+  }, []);
+
+  const handleRemoveBackground = useCallback(async () => {
+    if (!uploadedFile || isRemovingBg) {
+      return;
+    }
+    setIsRemovingBg(true);
+    setStatusMessage("Running local U-2-Net AI cutout on your device...");
+    try {
+      if (!processorRef.current) {
+        processorRef.current = new LocalWorkerProcessor();
+      }
+      const decoded = await processorRef.current.decodeFile(
+        uploadedFile,
+        {
+          maxImageSizeMb: DEFAULT_MAX_IMAGE_SIZE_MB,
+          enabledRawFormats: DEFAULT_ENABLED_RAW_FORMATS,
+        },
+        {
+          onProgress: (p) => setStatusMessage(p.message),
+        }
+      );
+      const cutout = await processorRef.current.removeBackground(decoded, {
+        onProgress: (p) => setStatusMessage(p.message),
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = cutout.width;
+      canvas.height = cutout.height;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.putImageData(
+          new ImageData(
+            new Uint8ClampedArray(cutout.foregroundRgba),
+            cutout.width,
+            cutout.height
+          ),
+          0,
+          0
+        );
+      }
+      sourceCanvasRef.current = canvas;
+      setSourceEpoch((prev) => prev + 1);
+      setStatusMessage(
+        `AI cutout ready in ${Math.round(cutout.inferenceMs)}ms. Vinyl border wrapped automatically.`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error
+          ? err.message
+          : "Local AI cutout failed on this image."
+      );
+    } finally {
+      setIsRemovingBg(false);
+    }
+  }, [isRemovingBg, uploadedFile]);
 
   const patchConfig = useCallback((partial: Partial<StickerConfig>) => {
     setConfig((prev) => sanitizeStickerConfig({ ...prev, ...partial }));
@@ -179,13 +247,23 @@ export function StickerCutterStudio() {
                   Upload Image
                 </button>
                 {uploadedFile && (
-                  <button
-                    type="button"
-                    onClick={resetToStarter}
-                    className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                  >
-                    Use Starter
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={isRemovingBg}
+                      onClick={() => void handleRemoveBackground()}
+                      className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-3 py-1 font-sans text-xs font-semibold text-[var(--highlight)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    >
+                      {isRemovingBg ? "Cutting out..." : "AI Remove BG"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetToStarter}
+                      className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    >
+                      Use Starter
+                    </button>
+                  </>
                 )}
               </div>
               <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--quiet-ink)]">
