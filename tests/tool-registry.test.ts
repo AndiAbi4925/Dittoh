@@ -37,6 +37,7 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     expect(liveIds).toContain("ascii-video");
     expect(liveIds).toContain("ascii-text");
     expect(liveIds).toContain("image-sticker");
+    expect(liveIds).toContain("social-mockups");
   });
 
   it("matches dropped PDFs and images to the right studios", () => {
@@ -79,6 +80,9 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     const queryResult = searchTools("merge pdf");
     expect(queryResult.some((t) => t.id === "pdf-organize")).toBe(true);
     expect(searchTools("postage stamp").some((t) => t.id === "image-sticker")).toBe(
+      true
+    );
+    expect(searchTools("ios widget").some((t) => t.id === "social-mockups")).toBe(
       true
     );
   });
