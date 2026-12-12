@@ -1,0 +1,128 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { StudioShell } from "@/components/StudioShell";
+import { SocialMockupControls } from "@/components/social/SocialMockupControls";
+import {
+  DEFAULT_SOCIAL_MOCKUP_CONFIG,
+  sanitizeSocialMockupConfig,
+  type SocialMockupConfig,
+} from "@/lib/social/mockup-types";
+import { renderSocialMockupToCanvas } from "@/lib/social/social-renderer";
+
+export function SocialMockupsStudio() {
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const avatarCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const [config, setConfig] = useState<SocialMockupConfig>(
+    DEFAULT_SOCIAL_MOCKUP_CONFIG
+  );
+  const [avatarEpoch, setAvatarEpoch] = useState<number>(0);
+  const [hasAvatar, setHasAvatar] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string>(
+    "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
+  );
+
+  const patchConfig = useCallback((partial: Partial<SocialMockupConfig>) => {
+    setConfig((prev) => sanitizeSocialMockupConfig({ ...prev, ...partial }));
+  }, []);
+
+  const handleUploadAvatar = useCallback(async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setStatusMessage("Choose a PNG, JPG, or WebP avatar image.");
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      if (ctx) {
+        const s = Math.min(bitmap.width, bitmap.height);
+        ctx.drawImage(
+          bitmap,
+          (bitmap.width - s) / 2,
+          (bitmap.height - s) / 2,
+          s,
+          s,
+          0,
+          0,
+          256,
+          256
+        );
+      }
+      bitmap.close();
+      avatarCanvasRef.current = c;
+      setHasAvatar(true);
+      setAvatarEpoch((prev) => prev + 1);
+      setStatusMessage(`Loaded avatar photo from ${file.name}.`);
+    } catch {
+      setStatusMessage("Could not decode avatar photo.");
+    }
+  }, []);
+
+  const handleClearAvatar = useCallback(() => {
+    avatarCanvasRef.current = null;
+    setHasAvatar(false);
+    setAvatarEpoch((prev) => prev + 1);
+    setStatusMessage("Switched back to monogram avatar.");
+  }, []);
+
+  useEffect(() => {
+    const canvas = previewCanvasRef.current;
+    if (!canvas) return;
+    renderSocialMockupToCanvas(canvas, config, {
+      includeBackdrop: true,
+      outputWidthPx: 1080,
+      outputHeightPx: 720,
+      avatarCanvas: avatarCanvasRef.current,
+    });
+  }, [avatarEpoch, config]);
+
+  return (
+    <StudioShell
+      toolId="social-mockups"
+      sectionLabel="Design & Social"
+      sectionHref="/tools#design"
+      title="Social Mockups, iOS Widgets & Post Cards"
+      description="Create crisp 4K transparent overlays for Reels, YouTube, and product launches: iOS widgets, thread posts, message bubbles, follow pills, ratings, and macOS toasts."
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-5">
+          <SocialMockupControls
+            config={config}
+            onPatch={patchConfig}
+            onUploadAvatar={(file) => void handleUploadAvatar(file)}
+            hasAvatar={hasAvatar}
+            onClearAvatar={handleClearAvatar}
+          />
+        </div>
+
+        <div className="space-y-4 lg:col-span-7">
+          <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                Live Overlay Stage · 3:2 Canvas
+              </span>
+              <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
+                {config.kind.toUpperCase()} · {config.theme.toUpperCase()}
+              </span>
+            </div>
+
+            <div className="relative overflow-hidden rounded-[10px] border border-[var(--rule)]">
+              <canvas
+                ref={previewCanvasRef}
+                className="aspect-[3/2] h-auto w-full object-contain"
+              />
+            </div>
+
+            <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
+              {statusMessage}
+            </p>
+          </div>
+        </div>
+      </div>
+    </StudioShell>
+  );
+}
