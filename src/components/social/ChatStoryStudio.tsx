@@ -24,7 +24,10 @@ import {
   toChatVisualRailItems,
 } from "@/lib/social/chat-presets";
 import { renderChatStoryToCanvas } from "@/lib/social/chat-renderer";
-import { DEFAULT_CHAT_STORY_CONFIG } from "@/lib/social/chat-scripts";
+import {
+  DEFAULT_CHAT_STORY_CONFIG,
+  STARTER_CHAT_SCRIPTS,
+} from "@/lib/social/chat-scripts";
 import { buildChatTimeline } from "@/lib/social/chat-timeline";
 import {
   sanitizeChatStoryConfig,
@@ -193,6 +196,30 @@ export function ChatStoryStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] px-3 py-2.5">
+            <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--quiet-ink)]">
+              Starter Stories
+            </span>
+            {STARTER_CHAT_SCRIPTS.map((script) => (
+              <button
+                key={script.id}
+                type="button"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setScrubMs(null);
+                  patchConfig({
+                    contactName: script.contactName,
+                    contactSubtitle: script.contactSubtitle,
+                    turns: script.turns.map((t) => ({ ...t })),
+                  });
+                  setStatusMessage(`Loaded "${script.label}" starter script.`);
+                }}
+                className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              >
+                {script.label}
+              </button>
+            ))}
+          </div>
           <VisualPresetRail
             title="Chat Story Presets"
             presets={railPresets}
