@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChatPlatformControls } from "@/components/social/ChatPlatformControls";
 import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   applyChatPreset,
@@ -79,6 +80,55 @@ export function ChatStoryStudio() {
             onSelect={handleSelectPreset}
             columns={3}
             scrollable
+          />
+          <Op1EncoderStrip
+            heading="Timeline & Bubble Encoders"
+            dials={[
+              {
+                label: "SPEED",
+                channel: "orange",
+                value: config.pacingPct,
+                min: 60,
+                max: 180,
+                step: 5,
+                defaultValue: DEFAULT_CHAT_STORY_CONFIG.pacingPct,
+                unit: "%",
+                onChange: (next) => patchConfig({ pacingPct: next }),
+              },
+              {
+                label: "TYPING",
+                channel: "blue",
+                value: config.typingDurationMs,
+                min: 250,
+                max: 1800,
+                step: 50,
+                defaultValue: DEFAULT_CHAT_STORY_CONFIG.typingDurationMs,
+                unit: "ms",
+                onChange: (next) => patchConfig({ typingDurationMs: next }),
+              },
+              {
+                label: "FONT",
+                channel: "green",
+                value: config.fontScalePct,
+                min: 85,
+                max: 130,
+                step: 2,
+                defaultValue: DEFAULT_CHAT_STORY_CONFIG.fontScalePct,
+                unit: "%",
+                onChange: (next) => patchConfig({ fontScalePct: next }),
+              },
+              {
+                label: "RADIUS",
+                channel: "ochre",
+                value: config.bubbleRadiusPx,
+                min: 10,
+                max: 32,
+                step: 2,
+                defaultValue: DEFAULT_CHAT_STORY_CONFIG.bubbleRadiusPx,
+                unit: "px",
+                onChange: (next) => patchConfig({ bubbleRadiusPx: next }),
+              },
+            ]}
           />
           <ChatPlatformControls config={config} onPatch={patchConfig} />
           <ChatScriptEditor
