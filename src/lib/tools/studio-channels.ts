@@ -33,6 +33,7 @@ const GLYPH_OVERRIDES: Record<string, string> = {
   "pdf-security": "LK",
   "design-colour-atlas": "CA",
   "design-mockup": "MK",
+  "social-mockups": "SM",
   "print-zine": "ZN",
   "design-assets": "QR",
 };
