@@ -289,3 +289,15 @@ export function toStickerVisualRailItems(): VisualPresetItem[] {
     monoGlyph: true,
   }));
 }
+
+export function resolveInitialStickerPreset(
+  queryPreset: string | null | undefined
+): StickerVisualPreset {
+  if (queryPreset) {
+    const matched = getStickerPresetById(queryPreset.trim().toLowerCase());
+    if (matched) {
+      return matched;
+    }
+  }
+  return STICKER_VISUAL_PRESETS[0]!;
+}
