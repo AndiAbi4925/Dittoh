@@ -1,5 +1,5 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v6";
+const SHELL_CACHE = "dittoh-shell-v7";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
