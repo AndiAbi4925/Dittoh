@@ -1,6 +1,11 @@
 "use client";
 
-import type { ChatTurn } from "@/lib/social/chat-types";
+import { useState } from "react";
+import { parseBulkChatScript } from "@/lib/social/chat-scripts";
+import {
+  CHAT_REACTION_OPTIONS,
+  type ChatTurn,
+} from "@/lib/social/chat-types";
 
 export interface ChatScriptEditorProps {
   turns: ChatTurn[];
@@ -11,6 +16,24 @@ export function ChatScriptEditor({
   turns,
   onChangeTurns,
 }: ChatScriptEditorProps) {
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+
+  const handleOpenBulk = () => {
+    const serialized = turns
+      .map((t) => `${t.sender === "me" ? "ME" : "THEM"}: ${t.text}`)
+      .join("\n");
+    setBulkText(serialized);
+    setBulkOpen((prev) => !prev);
+  };
+
+  const handleApplyBulk = () => {
+    const parsed = parseBulkChatScript(bulkText);
+    if (parsed.length > 0) {
+      onChangeTurns(parsed);
+      setBulkOpen(false);
+    }
+  };
   const updateTurn = (id: string, patch: Partial<ChatTurn>) => {
     onChangeTurns(
       turns.map((t) => (t.id === id ? { ...t, ...patch } : t))
@@ -53,6 +76,13 @@ export function ChatScriptEditor({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            onClick={handleOpenBulk}
+            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+          >
+            {bulkOpen ? "Close Paste" : "Bulk Paste"}
+          </button>
+          <button
+            type="button"
             disabled={turns.length >= 16}
             onClick={() => addTurn("them")}
             className="rounded-full border border-[var(--rule-strong)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
@@ -69,6 +99,37 @@ export function ChatScriptEditor({
           </button>
         </div>
       </div>
+
+      {bulkOpen && (
+        <div className="space-y-2 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+          <p className="font-mono text-[10px] text-[var(--muted-ink)]">
+            One turn per line prefixed with THEM: or ME:
+          </p>
+          <textarea
+            rows={5}
+            value={bulkText}
+            onChange={(e) => setBulkText(e.target.value)}
+            placeholder={"THEM: Did it ship?\nME: Live in production."}
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setBulkOpen(false)}
+              className="rounded-full border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyBulk}
+              className="rounded-full bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[#fbf8f3]"
+            >
+              Apply Script
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="max-h-[400px] space-y-2.5 overflow-y-auto pr-1">
         {turns.map((turn, idx) => {
@@ -156,6 +217,30 @@ export function ChatScriptEditor({
                 onChange={(e) => updateTurn(turn.id, { text: e.target.value })}
                 className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
               />
+
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="mr-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[var(--quiet-ink)]">
+                  Tag
+                </span>
+                {CHAT_REACTION_OPTIONS.map((rx) => {
+                  const active = turn.reaction === rx.id;
+                  return (
+                    <button
+                      key={rx.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => updateTurn(turn.id, { reaction: rx.id })}
+                      className={`rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold transition-colors ${
+                        active
+                          ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
+                          : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {rx.badgeText || "None"}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           );
         })}
