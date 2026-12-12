@@ -6,8 +6,16 @@ import { StudioShell } from "@/components/StudioShell";
 import { ChatPlatformControls } from "@/components/social/ChatPlatformControls";
 import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+} from "@/lib/media/canvas-export";
+import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
+import { formatBytes } from "@/lib/pdf/pdf-operations";
 import {
   applyChatPreset,
   getChatPresetById,
@@ -21,6 +29,7 @@ import {
   sanitizeChatStoryConfig,
   type ChatStoryConfig,
 } from "@/lib/social/chat-types";
+import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 export function ChatStoryStudio() {
   const searchParams = useSearchParams();
@@ -38,7 +47,17 @@ export function ChatStoryStudio() {
   );
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [scrubMs, setScrubMs] = useState<number | null>(null);
+  const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [copiedPng, setCopiedPng] = useState<boolean>(false);
+  const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const railPresets = useMemo(() => toChatVisualRailItems(), []);
+
+  const handoffTargets = useMemo<ToolDefinition[]>(() => {
+    return ["design-mockup", "video-trim", "video-compress", "pdf-from-image"]
+      .map((id) => getToolById(id))
+      .filter((t): t is ToolDefinition => Boolean(t));
+  }, []);
 
   const handleSelectPreset = useCallback((presetId: string) => {
     const preset = getChatPresetById(presetId);
@@ -57,6 +76,47 @@ export function ChatStoryStudio() {
       sanitizeChatStoryConfig({ ...prev, ...partial }, DEFAULT_CHAT_STORY_CONFIG)
     );
   }, []);
+
+  const handleDownloadPng = useCallback(async () => {
+    setIsExporting(true);
+    const out = document.createElement("canvas");
+    try {
+      const targetMs = scrubMs ?? timeline.totalDurationMs;
+      renderChatStoryToCanvas(out, config, { elapsedMs: targetMs });
+      const blob = await canvasToPngBlob(out, exportQuality);
+      if (!blob) return;
+      const outName = `dittoh-chat-${config.platform}-${exportQuality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, outName);
+      setHandoffFiles([new File([blob], outName, { type: "image/png" })]);
+      setStatusMessage(
+        `Saved ${exportQuality} chat frame PNG (${formatBytes(blob.size)}).`
+      );
+    } finally {
+      out.width = 0;
+      out.height = 0;
+      setIsExporting(false);
+    }
+  }, [config, exportQuality, scrubMs, timeline.totalDurationMs]);
+
+  const handleCopyPng = useCallback(async () => {
+    const out = document.createElement("canvas");
+    try {
+      renderChatStoryToCanvas(out, config, {
+        elapsedMs: scrubMs ?? timeline.totalDurationMs,
+      });
+      const ok = await copyCanvasToClipboard(out);
+      if (ok) {
+        setCopiedPng(true);
+        setStatusMessage("Copied chat frame PNG to clipboard.");
+        window.setTimeout(() => setCopiedPng(false), 1800);
+      } else {
+        setStatusMessage("Clipboard image write unavailable in this browser.");
+      }
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config, scrubMs, timeline.totalDurationMs]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -213,6 +273,22 @@ export function ChatStoryStudio() {
               <span className="font-mono text-[10px] text-[var(--quiet-ink)]">
                 {(timeline.totalDurationMs / 1000).toFixed(1)}s
               </span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <BottomExportDock
+                primaryLabel={`Download ${exportQuality} PNG`}
+                onDownload={handleDownloadPng}
+                downloading={isExporting}
+                onCopy={handleCopyPng}
+                copyLabel="Copy Frame"
+                copied={copiedPng}
+                quality={exportQuality}
+                onQualityChange={setExportQuality}
+                handoffFiles={handoffFiles}
+                sourceToolId="social-chat"
+                handoffTargets={handoffTargets}
+              />
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
