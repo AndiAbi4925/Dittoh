@@ -186,6 +186,25 @@ export function ChatStoryStudio() {
     return () => window.cancelAnimationFrame(rafId);
   }, [config, isPlaying, timeline.totalDurationMs]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== "Space") return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setIsPlaying((prev) => !prev);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <StudioShell
       toolId="social-chat"
@@ -293,9 +312,21 @@ export function ChatStoryStudio() {
               <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
                 Live Chat Stage · {config.aspect}
               </span>
-              <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
-                {(timeline.totalDurationMs / 1000).toFixed(1)}s total
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScrubMs(0);
+                    setIsPlaying(true);
+                  }}
+                  className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Replay 0.0s
+                </button>
+                <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
+                  {(timeline.totalDurationMs / 1000).toFixed(1)}s
+                </span>
+              </div>
             </div>
 
             <div className="relative mx-auto flex max-w-[400px] items-center justify-center overflow-hidden rounded-[16px] border border-[var(--rule-strong)] bg-[var(--subtle)] shadow-[0_12px_32px_rgba(31,26,20,0.14)]">
