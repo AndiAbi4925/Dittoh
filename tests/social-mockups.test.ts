@@ -9,6 +9,13 @@ import {
   sanitizeSocialMockupConfig,
 } from "@/lib/social/mockup-types";
 import { computeSocialMotionTransform } from "@/lib/social/social-renderer";
+import {
+  SOCIAL_VISUAL_PRESETS,
+  applySocialPreset,
+  getSocialPresetById,
+  resolveInitialSocialPreset,
+  toSocialVisualRailItems,
+} from "@/lib/social/social-presets";
 
 describe("Social Mockups & iOS Widgets Lab engine", () => {
   it("sanitizes numeric bounds, star scores, and text lengths cleanly", () => {
@@ -57,5 +64,24 @@ describe("Social Mockups & iOS Widgets Lab engine", () => {
 
     const floatMid = computeSocialMotionTransform(0.25, "float-tilt");
     expect(floatMid.rotateDeg).toBeGreaterThan(0);
+  });
+
+  it("exposes 12 unique presets spanning all 7 overlay card kinds and resolves deep links", () => {
+    expect(SOCIAL_VISUAL_PRESETS.length).toBe(12);
+    expect(new Set(SOCIAL_VISUAL_PRESETS.map((p) => p.id)).size).toBe(12);
+    expect(toSocialVisualRailItems().length).toBe(12);
+
+    const kinds = new Set(SOCIAL_VISUAL_PRESETS.map((p) => p.patch.kind));
+    expect(kinds.size).toBe(7);
+
+    const toast = getSocialPresetById("macos-toast");
+    expect(toast).toBeDefined();
+    const applied = applySocialPreset(DEFAULT_SOCIAL_MOCKUP_CONFIG, toast!);
+    expect(applied.kind).toBe("macos-toast");
+
+    expect(resolveInitialSocialPreset("location-pin").id).toBe("location-pin");
+    expect(resolveInitialSocialPreset("unknown").id).toBe(
+      SOCIAL_VISUAL_PRESETS[0]!.id
+    );
   });
 });
