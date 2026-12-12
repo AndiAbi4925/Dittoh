@@ -1,11 +1,13 @@
 "use client";
 
-import type {
-  SocialBackdropMode,
-  SocialCardKind,
-  SocialMockupConfig,
-  SocialMotionStyle,
-  SocialSurfaceTheme,
+import { useRef } from "react";
+import {
+  SOCIAL_ACCENT_SWATCHES,
+  type SocialBackdropMode,
+  type SocialCardKind,
+  type SocialMockupConfig,
+  type SocialMotionStyle,
+  type SocialSurfaceTheme,
 } from "@/lib/social/mockup-types";
 
 export interface SocialMockupControlsProps {
@@ -53,7 +55,15 @@ const INPUT_CLASS =
 export function SocialMockupControls({
   config,
   onPatch,
+  onUploadAvatar,
+  hasAvatar = false,
+  onClearAvatar,
 }: SocialMockupControlsProps) {
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const supportsAvatar =
+    config.kind === "thread-post" ||
+    config.kind === "follow-pill" ||
+    config.kind === "rating-card";
   return (
     <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="space-y-2">
@@ -463,6 +473,93 @@ export function SocialMockupControls({
               placeholder="launch-overlay-4k.png saved to Downloads"
               className={INPUT_CLASS}
             />
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3 border-t border-[var(--rule)] pt-3">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
+            Accent & Identity
+          </span>
+          <span className="font-mono text-[10px] text-[var(--muted-ink)]">
+            {config.accentHex.toUpperCase()}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {SOCIAL_ACCENT_SWATCHES.map((hex) => {
+            const active = config.accentHex.toLowerCase() === hex.toLowerCase();
+            return (
+              <button
+                key={hex}
+                type="button"
+                aria-label={`Set accent color ${hex}`}
+                aria-pressed={active}
+                onClick={() => onPatch({ accentHex: hex })}
+                data-theme-preserve="true"
+                className={`h-7 w-7 rounded-full border transition-transform hover:scale-105 ${
+                  active
+                    ? "border-[var(--ink)] ring-2 ring-[var(--highlight)] ring-offset-1"
+                    : "border-[var(--rule-strong)]"
+                }`}
+                style={{ backgroundColor: hex }}
+              />
+            );
+          })}
+          <label className="inline-flex h-7 cursor-pointer items-center rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2 font-mono text-[10px] text-[var(--ink)]">
+            <input
+              type="color"
+              aria-label="Custom accent color"
+              value={config.accentHex}
+              onChange={(e) => onPatch({ accentHex: e.target.value })}
+              className="mr-1 h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
+            />
+            Hex
+          </label>
+        </div>
+
+        {supportsAvatar && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink)]">
+              <input
+                type="checkbox"
+                checked={config.verified}
+                onChange={(e) => onPatch({ verified: e.target.checked })}
+                className="h-4 w-4 accent-[var(--highlight)]"
+              />
+              <span>Verified badge</span>
+            </label>
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && onUploadAvatar) {
+                    onUploadAvatar(file);
+                  }
+                  e.currentTarget.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+              >
+                {hasAvatar ? "Replace Avatar" : "Avatar Photo"}
+              </button>
+              {hasAvatar && onClearAvatar && (
+                <button
+                  type="button"
+                  onClick={onClearAvatar}
+                  className="rounded-full border border-[var(--rule)] px-2 py-1 font-mono text-[10px] text-[var(--muted-ink)] hover:text-[var(--ink)]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
