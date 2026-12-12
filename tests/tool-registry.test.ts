@@ -38,6 +38,7 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     expect(liveIds).toContain("ascii-text");
     expect(liveIds).toContain("image-sticker");
     expect(liveIds).toContain("social-mockups");
+    expect(liveIds).toContain("social-chat");
   });
 
   it("matches dropped PDFs and images to the right studios", () => {
@@ -83,6 +84,9 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
       true
     );
     expect(searchTools("ios widget").some((t) => t.id === "social-mockups")).toBe(
+      true
+    );
+    expect(searchTools("chat story").some((t) => t.id === "social-chat")).toBe(
       true
     );
   });

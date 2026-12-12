@@ -34,6 +34,7 @@ const GLYPH_OVERRIDES: Record<string, string> = {
   "design-colour-atlas": "CA",
   "design-mockup": "MK",
   "social-mockups": "SM",
+  "social-chat": "CH",
   "print-zine": "ZN",
   "design-assets": "QR",
 };
