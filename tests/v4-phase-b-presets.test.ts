@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
+import {
+  ASCII_VISUAL_PRESETS,
+  applyAsciiVisualPreset,
+  getAsciiVisualPresetById,
+  toAsciiVisualRailItems,
+} from "@/lib/ascii/visual-presets";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
 import {
   QR_VISUAL_PRESETS,
@@ -104,5 +111,25 @@ describe("Phase B export tiers and halftone visual presets", () => {
     expect(svg).toContain("<svg");
     expect(svg).toContain(op1!.config.fgHex);
     expect(svg).toContain(op1!.config.eyeAccentHex);
+  });
+
+  it("exposes 19 unique ASCII visual presets that apply cleanly while preserving transparency", () => {
+    expect(ASCII_VISUAL_PRESETS.length).toBe(19);
+    expect(new Set(ASCII_VISUAL_PRESETS.map((p) => p.id)).size).toBe(19);
+    expect(toAsciiVisualRailItems().length).toBe(19);
+
+    const base = {
+      ...DEFAULT_ASCII_SETTINGS,
+      transparentBackground: true,
+      fontSizePx: 15,
+    };
+
+    const matrix = getAsciiVisualPresetById("matrix-crt");
+    expect(matrix).toBeDefined();
+    const applied = applyAsciiVisualPreset(base, matrix!);
+    expect(applied.presetId).toBe("katakana");
+    expect(applied.paletteId).toBe("terminal-green");
+    expect(applied.transparentBackground).toBe(true);
+    expect(applied.fontSizePx).toBe(15);
   });
 });
