@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { StickerControls } from "@/components/image/StickerControls";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   DEFAULT_ENABLED_RAW_FORMATS,
@@ -233,6 +234,55 @@ export function StickerCutterStudio() {
             onSelect={handleSelectPreset}
             columns={3}
             scrollable
+          />
+          <Op1EncoderStrip
+            heading="Cutter Encoders"
+            dials={[
+              {
+                label: "BORDER",
+                channel: "orange",
+                value: config.borderWidthPx,
+                min: 0,
+                max: 64,
+                step: 2,
+                defaultValue: DEFAULT_STICKER_CONFIG.borderWidthPx,
+                unit: "px",
+                onChange: (next) => patchConfig({ borderWidthPx: next }),
+              },
+              {
+                label: "ROTATE",
+                channel: "blue",
+                value: config.rotationDeg,
+                min: -25,
+                max: 25,
+                step: 1,
+                defaultValue: DEFAULT_STICKER_CONFIG.rotationDeg,
+                unit: "d",
+                onChange: (next) => patchConfig({ rotationDeg: next }),
+              },
+              {
+                label: "SHADOW",
+                channel: "green",
+                value: config.shadowBlur,
+                min: 0,
+                max: 60,
+                step: 2,
+                defaultValue: DEFAULT_STICKER_CONFIG.shadowBlur,
+                unit: "px",
+                onChange: (next) => patchConfig({ shadowBlur: next }),
+              },
+              {
+                label: "PEEL",
+                channel: "ochre",
+                value: config.peelAmount,
+                min: 0,
+                max: 100,
+                step: 2,
+                defaultValue: DEFAULT_STICKER_CONFIG.peelAmount,
+                unit: "%",
+                onChange: (next) => patchConfig({ peelAmount: next }),
+              },
+            ]}
           />
           <StickerControls config={config} onPatch={patchConfig} />
         </div>
