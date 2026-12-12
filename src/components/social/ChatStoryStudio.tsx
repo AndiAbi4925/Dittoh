@@ -1,9 +1,17 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChatPlatformControls } from "@/components/social/ChatPlatformControls";
 import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  applyChatPreset,
+  getChatPresetById,
+  resolveInitialChatPreset,
+  toChatVisualRailItems,
+} from "@/lib/social/chat-presets";
 import { renderChatStoryToCanvas } from "@/lib/social/chat-renderer";
 import { DEFAULT_CHAT_STORY_CONFIG } from "@/lib/social/chat-scripts";
 import { buildChatTimeline } from "@/lib/social/chat-timeline";
@@ -13,10 +21,27 @@ import {
 } from "@/lib/social/chat-types";
 
 export function ChatStoryStudio() {
-  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [config, setConfig] = useState<ChatStoryConfig>(
-    DEFAULT_CHAT_STORY_CONFIG
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(
+    () => resolveInitialChatPreset(searchParams.get("preset")),
+    [searchParams]
   );
+
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    initialPreset.id
+  );
+  const [config, setConfig] = useState<ChatStoryConfig>(() =>
+    applyChatPreset(DEFAULT_CHAT_STORY_CONFIG, initialPreset)
+  );
+  const railPresets = useMemo(() => toChatVisualRailItems(), []);
+
+  const handleSelectPreset = useCallback((presetId: string) => {
+    const preset = getChatPresetById(presetId);
+    if (!preset) return;
+    setSelectedPresetId(preset.id);
+    setConfig((prev) => applyChatPreset(prev, preset));
+  }, []);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Loaded 4-turn launch story. Edit messages or export an animated WebM reel."
   );
@@ -47,6 +72,14 @@ export function ChatStoryStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
+          <VisualPresetRail
+            title="Chat Story Presets"
+            presets={railPresets}
+            selectedId={selectedPresetId}
+            onSelect={handleSelectPreset}
+            columns={3}
+            scrollable
+          />
           <ChatPlatformControls config={config} onPatch={patchConfig} />
           <ChatScriptEditor
             turns={config.turns}
