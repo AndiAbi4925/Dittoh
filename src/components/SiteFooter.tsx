@@ -1,57 +1,83 @@
 import Link from "next/link";
-import { DittohMark } from "@/components/BrandMark";
 import { APP_NAME } from "@/lib/constants";
 
 export function SiteFooter({ contactEmail }: { contactEmail: string }) {
-  return (
-    <footer className="border-t border-[#262626] bg-[#000000] text-[#ffffff]">
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <DittohMark className="h-5 w-5 border border-[#262626]" />
-              <span className="font-display text-base tracking-wider text-[#ffffff]">
-                {APP_NAME.toUpperCase()}
-              </span>
-            </div>
-            <p className="max-w-sm text-xs leading-relaxed text-[#b1b3b3]">
-              Local-first creative studio for PDFs, images, ASCII art, and
-              clips. Everything runs on your device. Nothing is uploaded.
-            </p>
-          </div>
+  const year = new Date().getFullYear();
 
+  return (
+    <footer className="border-t border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)]">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-12 md:flex-row md:items-end">
+        <div className="flex-1 space-y-2.5">
+          <div className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)]">
+            {APP_NAME.toLowerCase()}
+            <span className="italic text-[var(--highlight)]">.local</span>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-[var(--muted-ink)]">
+            Built for creators tired of uploading private files and paying monthly just to export clean 4K work.
+          </p>
+          <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--op-green)]">
+            0 KB uploaded · runs offline on your device
+          </p>
+        </div>
+
+        <div className="flex flex-col items-start gap-4 md:items-end">
           <nav
             aria-label="Footer links"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[#b1b3b3]"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--muted-ink)]"
           >
-            <Link href="/tools" className="hover:text-[#ffffff]">
-              Tools
+            <Link
+              href="/tools"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
+              Studios
             </Link>
-            <Link href="/studio/pdf" className="hover:text-[#ffffff]">
+            <Link
+              href="/studio/pdf"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
               PDF Studio
             </Link>
-            <Link href="/convert" className="hover:text-[#ffffff]">
+            <Link
+              href="/studio/docs/to-markdown"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
+              File to MD
+            </Link>
+            <Link
+              href="/convert"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
               ASCII
             </Link>
-            <Link href="/video" className="hover:text-[#ffffff]">
-              Video
-            </Link>
-            <Link href="/guide" className="hover:text-[#ffffff]">
+            <Link
+              href="/guide"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
               Guide
             </Link>
-            <Link href="/privacy" className="hover:text-[#ffffff]">
+            <Link
+              href="/privacy"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-[#ffffff]">
+            <Link
+              href="/terms"
+              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
               Terms
             </Link>
             <a
               href={`mailto:${contactEmail}`}
-              className="hover:text-[#ffffff]"
+              className="underline decoration-[var(--highlight)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--ink)]"
             >
               {contactEmail}
             </a>
           </nav>
+
+          <div className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted-ink)]">
+            &copy; {year} {APP_NAME}
+          </div>
         </div>
       </div>
     </footer>
