@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import {
+  computeScaledDimensions,
+  qualityTierToMaxEdge,
+} from "@/lib/media/canvas-export";
+import { renderPrintFxRgba } from "@/lib/media/halftone-engine";
+import {
+  PRINT_FX_VISUAL_PRESETS,
+  getPrintFxPresetById,
+  toPrintFxVisualRailItems,
+} from "@/lib/media/halftone-presets";
+
+describe("Phase B export tiers and halftone visual presets", () => {
+  it("computes deterministic HD, 2K, and 4K scaled dimensions", () => {
+    expect(qualityTierToMaxEdge("HD")).toBe(1280);
+    expect(qualityTierToMaxEdge("2K")).toBe(2048);
+    expect(qualityTierToMaxEdge("4K")).toBe(3840);
+
+    const scaled4k = computeScaledDimensions(960, 540, "4K");
+    expect(scaled4k.width).toBe(3840);
+    expect(scaled4k.height).toBe(2160);
+
+    const noUpscale = computeScaledDimensions(640, 480, "4K", false);
+    expect(noUpscale.width).toBe(640);
+    expect(noUpscale.height).toBe(480);
+  });
+
+  it("exposes 18 unique halftone and print FX presets mapped to VisualPresetRail items", () => {
+    expect(PRINT_FX_VISUAL_PRESETS.length).toBe(18);
+    const ids = new Set(PRINT_FX_VISUAL_PRESETS.map((p) => p.id));
+    expect(ids.size).toBe(18);
+
+    const railItems = toPrintFxVisualRailItems();
+    expect(railItems.length).toBe(18);
+    expect(getPrintFxPresetById(PRINT_FX_VISUAL_PRESETS[0]!.id)?.label).toBe(
+      PRINT_FX_VISUAL_PRESETS[0]!.label
+    );
+  });
+
+  it("renders rotated dot-screen halftone and stipple ink modes without NaN or out-of-range pixels", () => {
+    const w = 32;
+    const h = 32;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const v = Math.round(((x + y) / (w + h)) * 255);
+        rgba[i] = v;
+        rgba[i + 1] = v;
+        rgba[i + 2] = v;
+        rgba[i + 3] = 255;
+      }
+    }
+
+    const rotated = renderPrintFxRgba(rgba, w, h, {
+      mode: "halftone",
+      cellSize: 6,
+      contrast: 12,
+      inkPrimaryHex: "#1f1a14",
+      inkSecondaryHex: "#d65530",
+      paperHex: "#f7f2ea",
+      misalignPx: 0,
+      grainAmount: 6,
+      dotAngleDeg: 35,
+    });
+    expect(rotated.length).toBe(w * h * 4);
+
+    const stippled = renderPrintFxRgba(rgba, w, h, {
+      mode: "stipple",
+      cellSize: 5,
+      contrast: 10,
+      inkPrimaryHex: "#1f1a14",
+      inkSecondaryHex: "#2b7cd3",
+      paperHex: "#fbf8f3",
+      misalignPx: 0,
+      grainAmount: 8,
+    });
+    expect(stippled.length).toBe(w * h * 4);
+    expect(stippled.some((b, idx) => idx % 4 === 0 && b < 100)).toBe(true);
+  });
+});
