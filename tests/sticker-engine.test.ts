@@ -4,6 +4,10 @@ import {
   computeAlphaDistanceField,
 } from "@/lib/image/diecut-outline";
 import {
+  computeStampGeometry,
+  computeStampPerforationCenters,
+} from "@/lib/image/stamp-mask";
+import {
   STICKER_SHAPES,
   computePolygonVertices,
   computeShapeBounds,
@@ -97,5 +101,17 @@ describe("Sticker & Stamp Cutter Lab core engine", () => {
 
     // Corner pixel far away stays fully transparent
     expect(dilated[3]).toBe(0);
+  });
+
+  it("computes evenly distributed postage stamp teeth and inner artwork window", () => {
+    const geo = computeStampGeometry(40, 20, 420, 500, 14, 24);
+    expect(geo.horizontalTeeth).toBeGreaterThanOrEqual(8);
+    expect(geo.verticalTeeth).toBeGreaterThanOrEqual(10);
+    expect(geo.innerX).toBeGreaterThan(geo.outerX + geo.toothRadius);
+    expect(geo.innerW).toBeLessThan(geo.outerW);
+    expect(geo.innerH).toBeLessThan(geo.outerH);
+
+    const holes = computeStampPerforationCenters(geo);
+    expect(holes.length).toBe((geo.horizontalTeeth + geo.verticalTeeth) * 2);
   });
 });
