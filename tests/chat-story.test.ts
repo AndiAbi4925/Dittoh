@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CHAT_STORY_CONFIG } from "@/lib/social/chat-scripts";
+import {
+  CHAT_VISUAL_PRESETS,
+  applyChatPreset,
+  getChatPresetById,
+  resolveInitialChatPreset,
+  toChatVisualRailItems,
+} from "@/lib/social/chat-presets";
+import {
+  DEFAULT_CHAT_STORY_CONFIG,
+  parseBulkChatScript,
+} from "@/lib/social/chat-scripts";
 import { CHAT_PLATFORM_LIST } from "@/lib/social/chat-themes";
 import {
   buildChatTimeline,
@@ -58,5 +68,30 @@ describe("Animated Chat Story Studio engine", () => {
       DEFAULT_CHAT_STORY_CONFIG.turns.length
     );
     expect(atEnd.visibleTurns[1]?.showReaction).toBe(true);
+  });
+
+  it("parses bulk THEM/ME dialogue scripts and exposes 10 unique visual presets", () => {
+    const parsed = parseBulkChatScript(
+      "THEM: Ready to ship?\nME: Already pushed to main.\nPlain line alternates"
+    );
+    expect(parsed.length).toBe(3);
+    expect(parsed[0]?.sender).toBe("them");
+    expect(parsed[1]?.sender).toBe("me");
+    expect(parsed[2]?.sender).toBe("them");
+
+    expect(CHAT_VISUAL_PRESETS.length).toBe(10);
+    expect(new Set(CHAT_VISUAL_PRESETS.map((p) => p.id)).size).toBe(10);
+    expect(toChatVisualRailItems().length).toBe(10);
+
+    const discord = getChatPresetById("discord-dev-log");
+    expect(discord).toBeDefined();
+    const applied = applyChatPreset(DEFAULT_CHAT_STORY_CONFIG, discord!);
+    expect(applied.platform).toBe("discord-dark");
+    expect(applied.aspect).toBe("4:5");
+
+    expect(resolveInitialChatPreset("whatsapp-story").id).toBe("whatsapp-story");
+    expect(resolveInitialChatPreset("missing").id).toBe(
+      CHAT_VISUAL_PRESETS[0]!.id
+    );
   });
 });
