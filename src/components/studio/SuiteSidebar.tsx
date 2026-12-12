@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   DittohOpMark,
   IconCloseCross,
@@ -21,26 +21,39 @@ interface SuiteSidebarProps {
   activeTitle: string;
 }
 
+const RAIL_CHANGE_EVENT = "dittoh-rail-collapsed-change";
+
+function subscribeRailCollapsed(onChange: () => void): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  window.addEventListener(RAIL_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(RAIL_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
 export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
   const groups = useMemo(() => getStudioChannelGroups(), []);
   const offline = useOfflineStatus();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSyncExternalStore(
+    subscribeRailCollapsed,
+    readRailCollapsedPreference,
+    () => false
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    setCollapsed(readRailCollapsedPreference());
-  }, []);
 
   useEffect(() => {
     recordRecentStudio(activeToolId);
   }, [activeToolId]);
 
   const toggleCollapsed = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      writeRailCollapsedPreference(next);
-      return next;
-    });
+    writeRailCollapsedPreference(!collapsed);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(RAIL_CHANGE_EVENT));
+    }
   };
 
   return (
