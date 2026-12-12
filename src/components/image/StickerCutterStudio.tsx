@@ -1,12 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { StickerControls } from "@/components/image/StickerControls";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   DEFAULT_ENABLED_RAW_FORMATS,
   DEFAULT_MAX_IMAGE_SIZE_MB,
 } from "@/lib/constants";
+import {
+  applyStickerPreset,
+  getStickerPresetById,
+  resolveInitialStickerPreset,
+  toStickerVisualRailItems,
+} from "@/lib/image/sticker-presets";
 import { renderStickerToCanvas } from "@/lib/image/sticker-renderer";
 import {
   DEFAULT_STICKER_CONFIG,
@@ -33,12 +41,31 @@ function drawBitmapToCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
 }
 
 export function StickerCutterStudio() {
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(
+    () => resolveInitialStickerPreset(searchParams.get("preset")),
+    [searchParams]
+  );
+
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const processorRef = useRef<LocalWorkerProcessor | null>(null);
 
-  const [config, setConfig] = useState<StickerConfig>(DEFAULT_STICKER_CONFIG);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    initialPreset.id
+  );
+  const [config, setConfig] = useState<StickerConfig>(() =>
+    applyStickerPreset(DEFAULT_STICKER_CONFIG, initialPreset)
+  );
+  const railPresets = useMemo(() => toStickerVisualRailItems(), []);
+
+  const handleSelectPreset = useCallback((presetId: string) => {
+    const preset = getStickerPresetById(presetId);
+    if (!preset) return;
+    setSelectedPresetId(preset.id);
+    setConfig((prev) => applyStickerPreset(prev, preset));
+  }, []);
   const [sourceName, setSourceName] = useState<string>("dittoh-op1-sticker.png");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
@@ -199,6 +226,14 @@ export function StickerCutterStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
+          <VisualPresetRail
+            title="Sticker & Stamp Presets"
+            presets={railPresets}
+            selectedId={selectedPresetId}
+            onSelect={handleSelectPreset}
+            columns={3}
+            scrollable
+          />
           <StickerControls config={config} onPatch={patchConfig} />
         </div>
 
