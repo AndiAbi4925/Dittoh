@@ -13,6 +13,7 @@ import {
   canvasToPngBlob,
   copyCanvasToClipboard,
   qualityTierToMaxEdge,
+  recordAnimatedCanvasVideo,
 } from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes } from "@/lib/pdf/pdf-operations";
@@ -59,6 +60,7 @@ export function SocialMockupsStudio() {
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>(
@@ -119,6 +121,42 @@ export function SocialMockupsStudio() {
       setStatusMessage("Clipboard image write unavailable in this browser.");
     }
   }, [buildTransparentExportCanvas]);
+
+  const handleRecordOverlayVideo = useCallback(async () => {
+    if (isRecording) return;
+    setIsRecording(true);
+    setStatusMessage("Recording 2.4s animated WebM overlay clip...");
+    const recCanvas = document.createElement("canvas");
+    try {
+      const { blob } = await recordAnimatedCanvasVideo({
+        canvas: recCanvas,
+        durationMs: 2400,
+        fps: 30,
+        renderFrame: (progress01) => {
+          renderSocialMockupToCanvas(recCanvas, config, {
+            includeBackdrop: config.backdrop !== "checker",
+            outputWidthPx: 1080,
+            outputHeightPx: 720,
+            animationPhase01: progress01,
+            avatarCanvas: avatarCanvasRef.current,
+          });
+        },
+      });
+      const outName = `dittoh-${config.kind}-motion.webm`;
+      triggerBlobDownload(blob, outName);
+      setStatusMessage(
+        `Saved animated WebM clip (${formatBytes(blob.size)}).`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Could not record WebM clip."
+      );
+    } finally {
+      recCanvas.width = 0;
+      recCanvas.height = 0;
+      setIsRecording(false);
+    }
+  }, [config, isRecording]);
 
   const patchConfig = useCallback((partial: Partial<SocialMockupConfig>) => {
     setConfig((prev) => sanitizeSocialMockupConfig({ ...prev, ...partial }));
@@ -315,6 +353,14 @@ export function SocialMockupsStudio() {
                 sourceToolId="social-mockups"
                 handoffTargets={handoffTargets}
               />
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => void handleRecordOverlayVideo()}
+                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+              >
+                {isRecording ? "Recording..." : "Export WebM"}
+              </button>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
