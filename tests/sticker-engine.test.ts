@@ -8,6 +8,13 @@ import {
   computeStampPerforationCenters,
 } from "@/lib/image/stamp-mask";
 import {
+  STICKER_VISUAL_PRESETS,
+  applyStickerPreset,
+  getStickerPresetById,
+  resolveInitialStickerPreset,
+  toStickerVisualRailItems,
+} from "@/lib/image/sticker-presets";
+import {
   STICKER_SHAPES,
   computePolygonVertices,
   computeShapeBounds,
@@ -113,5 +120,24 @@ describe("Sticker & Stamp Cutter Lab core engine", () => {
 
     const holes = computeStampPerforationCenters(geo);
     expect(holes.length).toBe((geo.horizontalTeeth + geo.verticalTeeth) * 2);
+  });
+
+  it("exposes 12 unique sticker visual presets and resolves query deep links safely", () => {
+    expect(STICKER_VISUAL_PRESETS.length).toBe(12);
+    expect(new Set(STICKER_VISUAL_PRESETS.map((p) => p.id)).size).toBe(12);
+    expect(toStickerVisualRailItems().length).toBe(12);
+
+    const stamp = getStickerPresetById("vintage-postage");
+    expect(stamp).toBeDefined();
+    const applied = applyStickerPreset(DEFAULT_STICKER_CONFIG, stamp!);
+    expect(applied.mode).toBe("stamp");
+    expect(applied.stampPostmark).toBe(true);
+
+    expect(resolveInitialStickerPreset("holo-starburst").id).toBe(
+      "holo-starburst"
+    );
+    expect(resolveInitialStickerPreset("non-existent-id").id).toBe(
+      STICKER_VISUAL_PRESETS[0]!.id
+    );
   });
 });
