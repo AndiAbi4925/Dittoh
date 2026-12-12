@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { AsciiExportPanel } from "@/components/studio/AsciiExportPanel";
 import { AsciiMotionPanel } from "@/components/studio/AsciiMotionPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   exportAsciiAsAnsi,
   exportAsciiAsHtml,
@@ -36,6 +38,11 @@ import {
   DEFAULT_BANNER_SETTINGS,
   renderTextBannerToAsciiGrid,
 } from "@/lib/text/banner-engine";
+import {
+  applyBannerVisualPreset,
+  getBannerVisualPresetById,
+  toBannerVisualRailItems,
+} from "@/lib/text/banner-visual-presets";
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -59,21 +66,63 @@ function triggerBlobDownload(blob: Blob, name: string): void {
 }
 
 export function TextBannerWorkspace() {
-  const [banner, setBanner] = useState<BannerRenderSettings>(
-    DEFAULT_BANNER_SETTINGS
-  );
+  const [banner, setBanner] = useState<BannerRenderSettings>(() => {
+    const initial = getBannerVisualPresetById("op1-shadow");
+    return initial
+      ? applyBannerVisualPreset(DEFAULT_BANNER_SETTINGS, initial)
+      : DEFAULT_BANNER_SETTINGS;
+  });
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("op1-shadow");
   const [effects, setEffects] = useState<AsciiEffectsConfig>({
     ...DEFAULT_ASCII_EFFECTS,
   });
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [animStep, setAnimStep] = useState<number>(0);
   const [exportWidthPx, setExportWidthPx] = useState(1400);
   const [isExporting, setIsExporting] = useState<AsciiExportFormat | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+
+  const railPresets = useMemo(() => toBannerVisualRailItems(), []);
+
+  useEffect(() => {
+    if (!isAnimating) {
+      setAnimStep(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setAnimStep((prev) => prev + 1);
+    }, 140);
+    return () => window.clearInterval(timer);
+  }, [isAnimating]);
 
   const patchBanner = (partial: Partial<BannerRenderSettings>) => {
     setBanner((prev) => ({ ...prev, ...partial }));
   };
 
-  const grid = useMemo(() => renderTextBannerToAsciiGrid(banner), [banner]);
+  const handleSelectVisualPreset = (presetId: string) => {
+    const preset = getBannerVisualPresetById(presetId);
+    if (!preset) {
+      return;
+    }
+    setSelectedPresetId(preset.id);
+    setBanner((prev) => applyBannerVisualPreset(prev, preset));
+    setEffects((prev) => ({
+      ...prev,
+      ...preset.effects,
+    }));
+  };
+
+  const grid = useMemo(() => {
+    if (!isAnimating) {
+      return renderTextBannerToAsciiGrid(banner);
+    }
+    const cleanText = banner.text.trim() || "DITTOH";
+    const totalLen = Math.max(1, cleanText.length);
+    const phase = animStep % (totalLen + 4);
+    const visibleCount = Math.min(totalLen, Math.max(1, phase + 1));
+    const animatedText = cleanText.slice(0, visibleCount);
+    return renderTextBannerToAsciiGrid({ ...banner, text: animatedText });
+  }, [animStep, banner, isAnimating]);
 
   const previewSettings = useMemo<AsciiConversionSettings>(
     () => ({
@@ -178,28 +227,28 @@ export function TextBannerWorkspace() {
       transition={{ duration: 0.24, ease: EASE }}
       className="mx-auto max-w-6xl space-y-6"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#e5e5e5] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rule)] pb-5">
         <div className="space-y-1.5">
-          <p className="font-mono text-xs text-[#d71921]">
-            SELF-HOSTED TEXT BANNER STUDIO
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--highlight)]">
+            Text Banner Studio
           </p>
-          <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
+          <h1 className="font-editorial text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
             Text to ASCII Banner
           </h1>
-          <p className="text-sm text-[#525252]">
-            Generate crisp README headers, terminal logos, and looping ASCII titles with 8 locally bundled fonts.
+          <p className="text-sm text-[var(--muted-ink)]">
+            Build crisp README headers, terminal wordmarks, and animated ASCII titles with 8 local bitmap fonts.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/convert/photo"
-            className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2 text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
             Photo Studio
           </Link>
           <Link
             href="/video"
-            className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2 text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
             Video Studio
           </Link>
@@ -207,8 +256,15 @@ export function TextBannerWorkspace() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-5">
-          <div className="space-y-5 border border-[#d4d4d4] bg-[#ffffff] p-5">
+        <div className="space-y-4 lg:col-span-5">
+          <VisualPresetRail
+            title="Banner Styles"
+            presets={railPresets}
+            selectedId={selectedPresetId}
+            onSelect={handleSelectVisualPreset}
+            columns={2}
+          />
+          <div className="space-y-5 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label
@@ -446,14 +502,27 @@ export function TextBannerWorkspace() {
         </div>
 
         <div className="space-y-6 lg:col-span-7">
-          <AsciiPreviewCanvas
-            grid={grid}
-            settings={previewSettings}
-            isRendering={false}
-            fileName={`${slugName}.txt`}
-            exportWidthPx={exportWidthPx}
-            enableContextFrames
-          />
+          <div className="relative">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                Live Preview · {grid.columns} x {grid.rows} cells
+              </span>
+              <AnimateReplayPill
+                playing={isAnimating}
+                onToggle={() => setIsAnimating((prev) => !prev)}
+                idleLabel="Animate Typewriter"
+                playingLabel="Looping"
+              />
+            </div>
+            <AsciiPreviewCanvas
+              grid={grid}
+              settings={previewSettings}
+              isRendering={false}
+              fileName={`${slugName}.txt`}
+              exportWidthPx={exportWidthPx}
+              enableContextFrames
+            />
+          </div>
 
           <AsciiExportPanel
             grid={grid}

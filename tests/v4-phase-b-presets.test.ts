@@ -35,6 +35,13 @@ import {
   getCaptionVisualPresetById,
   toCaptionVisualRailItems,
 } from "@/lib/video/caption-visual-presets";
+import { DEFAULT_BANNER_SETTINGS } from "@/lib/text/banner-engine";
+import {
+  BANNER_VISUAL_PRESETS,
+  applyBannerVisualPreset,
+  getBannerVisualPresetById,
+  toBannerVisualRailItems,
+} from "@/lib/text/banner-visual-presets";
 
 describe("Phase B export tiers and halftone visual presets", () => {
   it("computes deterministic HD, 2K, and 4K scaled dimensions", () => {
@@ -169,5 +176,22 @@ describe("Phase B export tiers and halftone visual presets", () => {
     const boldOchre = getCaptionVisualPresetById("bold-ochre");
     expect(boldOchre?.style.preset).toBe("kinetic-pop");
     expect(boldOchre?.style.uppercase).toBe(true);
+  });
+
+  it("exposes 10 visual text banner presets that preserve user text and alignment", () => {
+    expect(BANNER_VISUAL_PRESETS.length).toBe(10);
+    expect(new Set(BANNER_VISUAL_PRESETS.map((p) => p.id)).size).toBe(10);
+    expect(toBannerVisualRailItems().length).toBe(10);
+
+    const terminal = getBannerVisualPresetById("terminal-crt");
+    expect(terminal).toBeDefined();
+    const applied = applyBannerVisualPreset(
+      { ...DEFAULT_BANNER_SETTINGS, text: "SHIP LOCAL", align: "left" },
+      terminal!
+    );
+    expect(applied.text).toBe("SHIP LOCAL");
+    expect(applied.align).toBe("left");
+    expect(applied.fontId).toBe("block");
+    expect(applied.paletteId).toBe("terminal-green");
   });
 });
