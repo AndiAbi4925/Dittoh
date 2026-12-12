@@ -1,12 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { HandoffBar, StudioShell } from "@/components/StudioShell";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { copyTextToClipboard } from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 import { getToolById } from "@/lib/tools/registry";
+import {
+  CAPTION_VISUAL_PRESETS,
+  getCaptionVisualPresetById,
+  toCaptionVisualRailItems,
+} from "@/lib/video/caption-visual-presets";
 import { FfmpegWorkerClient } from "@/lib/video/ffmpeg-client";
 import { buildCaptionBurnMuxArgs } from "@/lib/video/ffmpeg-studio-recipes";
 import {
@@ -97,6 +107,40 @@ export function VideoCaptionsStudio() {
   const [statusText, setStatusText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [outputFile, setOutputFile] = useState<File | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedVisualId, setSelectedVisualId] = useState<string>(
+    CAPTION_VISUAL_PRESETS[0]!.id
+  );
+  const [copiedSrt, setCopiedSrt] = useState(false);
+
+  const captionRailItems = useMemo(() => toCaptionVisualRailItems(), []);
+
+  const applyVisualCaptionPreset = (id: string) => {
+    const found = getCaptionVisualPresetById(id);
+    if (!found) return;
+    setSelectedVisualId(found.id);
+    setStyle({ ...found.style });
+  };
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused || video.ended) {
+      if (video.ended) video.currentTime = 0;
+      void video.play();
+    } else {
+      video.pause();
+    }
+  };
+
+  const handleCopySrt = async () => {
+    if (cues.length === 0) return;
+    const ok = await copyTextToClipboard(exportCuesAsSrt(cues));
+    if (ok) {
+      setCopiedSrt(true);
+      window.setTimeout(() => setCopiedSrt(false), 1600);
+    }
+  };
 
   // Revoke object URL when replaced or unmounted
   useEffect(() => {
@@ -634,13 +678,30 @@ export function VideoCaptionsStudio() {
           </div>
 
           {videoUrl && (
-            <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#000000] p-2">
-              <div className="relative overflow-hidden bg-[#000000]">
+            <div className="space-y-3 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                  Live Kinetic Preview · {currentTime.toFixed(1)}s
+                </span>
+                <AnimateReplayPill
+                  playing={isPlaying}
+                  onToggle={togglePlayback}
+                  idleLabel="Animate · Play"
+                  playingLabel="Pause"
+                />
+              </div>
+              <div
+                data-theme-preserve="true"
+                className="relative overflow-hidden rounded-[8px] bg-[#000000]"
+              >
                 <video
                   ref={videoRef}
                   src={videoUrl}
                   controls
                   playsInline
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget;
                     setDurationSec(v.duration || 0);
@@ -660,10 +721,19 @@ export function VideoCaptionsStudio() {
             </div>
           )}
 
+          {/* 8 Visual Caption Presets */}
+          <VisualPresetRail
+            title="Caption Visual Presets"
+            presets={captionRailItems}
+            selectedId={selectedVisualId}
+            onSelect={applyVisualCaptionPreset}
+            columns={3}
+          />
+
           {/* Style Controls */}
-          <div className="space-y-4 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-5">
-            <span className="block font-mono text-xs font-medium uppercase text-[#000000]">
-              Caption Style &amp; Burn-In Export
+          <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-5">
+            <span className="block font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink)]">
+              Caption Tuning &amp; Burn-In Export
             </span>
 
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
@@ -674,10 +744,10 @@ export function VideoCaptionsStudio() {
                   onClick={() =>
                     setStyle((prev) => ({ ...prev, preset: preset.id }))
                   }
-                  className={`dittoh-btn border px-2 py-2 font-mono text-[10px] ${
+                  className={`rounded-[6px] border px-2 py-2 font-mono text-[10px] transition-colors ${
                     style.preset === preset.id
-                      ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                      : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                      : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
                   }`}
                 >
                   {preset.label}
@@ -685,9 +755,9 @@ export function VideoCaptionsStudio() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-3">
               <div className="space-y-1">
-                <span className="block font-mono text-[11px] text-[#525252]">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
                   Position
                 </span>
                 <div className="grid grid-cols-3 gap-1">
@@ -699,10 +769,10 @@ export function VideoCaptionsStudio() {
                         onClick={() =>
                           setStyle((prev) => ({ ...prev, position: pos }))
                         }
-                        className={`border py-1.5 font-mono text-[10px] capitalize ${
+                        className={`rounded-[6px] border py-1.5 font-mono text-[10px] capitalize ${
                           style.position === pos
-                            ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                            : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                            ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                            : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
                         }`}
                       >
                         {pos}
@@ -712,27 +782,36 @@ export function VideoCaptionsStudio() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between font-mono text-[11px]">
-                  <label htmlFor="cap-size">Size</label>
-                  <span>{Math.round(style.fontSizeScale * 100)}%</span>
-                </div>
-                <input
-                  id="cap-size"
-                  type="range"
-                  min={0.7}
-                  max={1.5}
-                  step={0.05}
-                  value={style.fontSizeScale}
-                  onChange={(e) =>
-                    setStyle((prev) => ({
-                      ...prev,
-                      fontSizeScale: Number(e.target.value),
-                    }))
-                  }
-                  className="w-full accent-[#d71921]"
-                />
-              </div>
+              <Op1EncoderStrip
+                compact
+                dials={[
+                  {
+                    label: "SIZE",
+                    value: Math.round(style.fontSizeScale * 100),
+                    min: 70,
+                    max: 150,
+                    step: 5,
+                    defaultValue: 100,
+                    unit: "%",
+                    channel: "orange",
+                    onChange: (pct) =>
+                      setStyle((prev) => ({
+                        ...prev,
+                        fontSizeScale: pct / 100,
+                      })),
+                  },
+                  {
+                    label: "WORDS",
+                    value: wordsPerCue,
+                    min: 2,
+                    max: 10,
+                    step: 1,
+                    defaultValue: 5,
+                    channel: "blue",
+                    onChange: setWordsPerCue,
+                  },
+                ]}
+              />
 
               <div className="flex items-end justify-between gap-2 font-mono text-[11px]">
                 <label className="flex items-center gap-1.5">
@@ -746,7 +825,7 @@ export function VideoCaptionsStudio() {
                         accentHex: e.target.value,
                       }))
                     }
-                    className="h-7 w-9 border border-[#d4d4d4]"
+                    className="h-7 w-9 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
                   />
                 </label>
                 <label className="flex cursor-pointer items-center gap-1.5">
@@ -759,80 +838,75 @@ export function VideoCaptionsStudio() {
                         uppercase: e.target.checked,
                       }))
                     }
-                    className="h-3.5 w-3.5 accent-[#d71921]"
+                    className="h-3.5 w-3.5 accent-[var(--highlight)]"
                   />
                   <span>CAPS</span>
                 </label>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-4">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(["srt", "vtt", "ass", "txt"] as const).map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    disabled={cues.length === 0}
-                    onClick={() => exportTextSubtitles(fmt)}
-                    className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-mono text-[11px] uppercase text-[#000000] hover:border-[#000000] disabled:opacity-40"
-                  >
-                    .{fmt}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-col items-center gap-3 border-t border-[var(--rule)] pt-4">
+              {isWorking ? (
+                <button
+                  type="button"
+                  onClick={() => abortRef.current?.abort()}
+                  className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-mono text-xs text-[#fbf8f3]"
+                >
+                  Cancel MP4 Burn
+                </button>
+              ) : (
+                <BottomExportDock
+                  primaryLabel="Burn MP4"
+                  onDownload={handleBurnMp4}
+                  downloading={isWorking}
+                  downloadDisabled={!videoFile || cues.length === 0}
+                  onCopy={handleCopySrt}
+                  copyLabel="Copy SRT"
+                  copied={copiedSrt}
+                  showQualitySwitch={false}
+                  handoffFiles={outputFile ? [outputFile] : []}
+                  sourceToolId="video-captions"
+                  handoffTargets={handoffTargets}
+                />
+              )}
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <select
                   aria-label="Burn frame rate"
                   value={burnFps}
                   onChange={(e) =>
                     setBurnFps(Number(e.target.value) === 24 ? 24 : 15)
                   }
-                  className="border border-[#d4d4d4] bg-[#ffffff] px-2 py-2 font-mono text-xs"
+                  className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[11px] text-[var(--ink)]"
                 >
                   <option value={15}>15 FPS (Fast)</option>
                   <option value={24}>24 FPS (Smooth)</option>
                 </select>
-                {isWorking ? (
+                {(["srt", "vtt", "ass", "txt"] as const).map((fmt) => (
                   <button
+                    key={fmt}
                     type="button"
-                    onClick={() => abortRef.current?.abort()}
-                    className="dittoh-btn border border-[#d71921] bg-[#d71921] px-4 py-2 font-mono text-xs text-[#ffffff]"
+                    disabled={cues.length === 0}
+                    onClick={() => exportTextSubtitles(fmt)}
+                    className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[10.5px] uppercase text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
                   >
-                    Cancel
+                    .{fmt}
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!videoFile || cues.length === 0}
-                    onClick={() => void handleBurnMp4()}
-                    className="dittoh-btn border border-[#000000] bg-[#000000] px-4 py-2 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
-                  >
-                    Burn Captions to MP4
-                  </button>
-                )}
+                ))}
               </div>
             </div>
 
             {statusText && (
-              <p className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] p-2.5 font-mono text-xs text-[#000000]">
+              <p className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]">
                 {statusText}
               </p>
             )}
             {error && (
-              <p className="border border-[#d71921] bg-[#f4f4f4] p-2.5 font-mono text-xs text-[#d71921]">
+              <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--highlight)]">
                 {error}
               </p>
             )}
           </div>
-
-          {outputFile && (
-            <HandoffBar
-              files={[outputFile]}
-              sourceToolId="video-captions"
-              targets={handoffTargets}
-            />
-          )}
         </div>
 
         {/* Right: Auto-Timing Script, Speech VAD & Cue Editor */}
