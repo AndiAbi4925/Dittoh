@@ -7,6 +7,8 @@ import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { AsciiExportPanel } from "@/components/studio/AsciiExportPanel";
 import { AsciiMotionPanel } from "@/components/studio/AsciiMotionPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   exportAsciiAsAnsi,
@@ -29,6 +31,11 @@ import type {
   AsciiEffectsConfig,
   AsciiExportFormat,
 } from "@/lib/ascii/types";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  copyTextToClipboard,
+  qualityTierToMaxEdge,
+} from "@/lib/media/canvas-export";
 import {
   BANNER_FONTS,
   BANNER_PRESET_PHRASES,
@@ -78,11 +85,32 @@ export function TextBannerWorkspace() {
   });
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [animStep, setAnimStep] = useState<number>(0);
-  const [exportWidthPx, setExportWidthPx] = useState(1400);
+  const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
+  const [exportWidthPx, setExportWidthPx] = useState<number>(
+    qualityTierToMaxEdge("2K")
+  );
   const [isExporting, setIsExporting] = useState<AsciiExportFormat | null>(null);
+  const [copiedAscii, setCopiedAscii] = useState<boolean>(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   const railPresets = useMemo(() => toBannerVisualRailItems(), []);
+
+  const handleQualityChange = (tier: ExportQualityTier) => {
+    setExportQuality(tier);
+    setExportWidthPx(qualityTierToMaxEdge(tier));
+  };
+
+  const handleCopyAscii = async () => {
+    const plainGrid = renderTextBannerToAsciiGrid(banner);
+    const ok = await copyTextToClipboard(exportAsciiAsTxt(plainGrid));
+    if (ok) {
+      setCopiedAscii(true);
+      setExportNotice("Copied plain-text ASCII banner to clipboard.");
+      window.setTimeout(() => setCopiedAscii(false), 1800);
+    } else {
+      setExportNotice("Clipboard copy blocked by browser permissions.");
+    }
+  };
 
   useEffect(() => {
     if (!isAnimating) {
@@ -263,6 +291,58 @@ export function TextBannerWorkspace() {
             selectedId={selectedPresetId}
             onSelect={handleSelectVisualPreset}
             columns={2}
+          />
+          <Op1EncoderStrip
+            heading="Banner Encoders"
+            dials={[
+              {
+                label: "SPACE",
+                channel: "orange",
+                value: banner.letterSpacing,
+                min: 0,
+                max: 3,
+                step: 1,
+                defaultValue: 1,
+                unit: "c",
+                onChange: (next) => patchBanner({ letterSpacing: next }),
+              },
+              {
+                label: "SCAN",
+                channel: "blue",
+                value: effects.scanlines,
+                min: 0,
+                max: 100,
+                step: 5,
+                defaultValue: 0,
+                unit: "%",
+                onChange: (next) =>
+                  setEffects((prev) => ({ ...prev, scanlines: next })),
+              },
+              {
+                label: "GLOW",
+                channel: "green",
+                value: effects.glow,
+                min: 0,
+                max: 100,
+                step: 5,
+                defaultValue: 0,
+                unit: "%",
+                onChange: (next) =>
+                  setEffects((prev) => ({ ...prev, glow: next })),
+              },
+              {
+                label: "GRAIN",
+                channel: "ochre",
+                value: effects.grain,
+                min: 0,
+                max: 100,
+                step: 5,
+                defaultValue: 0,
+                unit: "%",
+                onChange: (next) =>
+                  setEffects((prev) => ({ ...prev, grain: next })),
+              },
+            ]}
           />
           <div className="space-y-5 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
             <div className="space-y-2">
@@ -522,6 +602,18 @@ export function TextBannerWorkspace() {
               exportWidthPx={exportWidthPx}
               enableContextFrames
             />
+            <div className="mt-4 flex justify-center">
+              <BottomExportDock
+                primaryLabel={`Download ${exportQuality} PNG`}
+                onDownload={() => handleExport("png")}
+                downloading={isExporting === "png"}
+                onCopy={handleCopyAscii}
+                copyLabel="Copy ASCII"
+                copied={copiedAscii}
+                quality={exportQuality}
+                onQualityChange={handleQualityChange}
+              />
+            </div>
           </div>
 
           <AsciiExportPanel
