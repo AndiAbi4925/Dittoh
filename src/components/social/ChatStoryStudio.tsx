@@ -13,6 +13,7 @@ import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   canvasToPngBlob,
   copyCanvasToClipboard,
+  recordAnimatedCanvasVideo,
 } from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes } from "@/lib/pdf/pdf-operations";
@@ -49,6 +50,7 @@ export function ChatStoryStudio() {
   const [scrubMs, setScrubMs] = useState<number | null>(null);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const railPresets = useMemo(() => toChatVisualRailItems(), []);
@@ -117,6 +119,40 @@ export function ChatStoryStudio() {
       out.height = 0;
     }
   }, [config, scrubMs, timeline.totalDurationMs]);
+
+  const handleRecordStoryVideo = useCallback(async () => {
+    if (isRecording) return;
+    setIsRecording(true);
+    setIsPlaying(false);
+    setStatusMessage(
+      `Recording ${(timeline.totalDurationMs / 1000).toFixed(1)}s animated chat story (WebM)...`
+    );
+    const recCanvas = document.createElement("canvas");
+    try {
+      const { blob } = await recordAnimatedCanvasVideo({
+        canvas: recCanvas,
+        durationMs: timeline.totalDurationMs,
+        fps: 30,
+        renderFrame: (_progress01, elapsedMs) => {
+          renderChatStoryToCanvas(recCanvas, config, { elapsedMs });
+        },
+      });
+      const outName = `dittoh-chat-story-${config.platform}.webm`;
+      triggerBlobDownload(blob, outName);
+      setHandoffFiles([new File([blob], outName, { type: blob.type })]);
+      setStatusMessage(
+        `Saved animated chat story WebM (${formatBytes(blob.size)}).`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Could not record chat WebM."
+      );
+    } finally {
+      recCanvas.width = 0;
+      recCanvas.height = 0;
+      setIsRecording(false);
+    }
+  }, [config, isRecording, timeline.totalDurationMs]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -289,6 +325,14 @@ export function ChatStoryStudio() {
                 sourceToolId="social-chat"
                 handoffTargets={handoffTargets}
               />
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => void handleRecordStoryVideo()}
+                className="rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {isRecording ? "Recording Story..." : "Export Story WebM"}
+              </button>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
