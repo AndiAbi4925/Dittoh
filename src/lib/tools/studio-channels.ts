@@ -37,8 +37,9 @@ const GLYPH_OVERRIDES: Record<string, string> = {
 };
 
 export function getGlyphForTool(tool: ToolDefinition): string {
-  if (GLYPH_OVERRIDES[tool.id]) {
-    return GLYPH_OVERRIDES[tool.id];
+  const override = GLYPH_OVERRIDES[tool.id];
+  if (override) {
+    return override;
   }
   return tool.shortTitle.slice(0, 2).toUpperCase();
 }
