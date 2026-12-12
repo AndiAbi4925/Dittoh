@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderDial } from "@/components/studio/Op1EncoderDial";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
@@ -16,8 +17,14 @@ import {
   type QrModuleShape,
   type QrStyleConfig,
 } from "@/lib/design/qr-presets";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+} from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { bundleFilesToZip, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
+import { getToolById } from "@/lib/tools/registry";
 
 type QrPayloadMode = "url" | "wifi" | "email" | "vcard";
 
@@ -47,6 +54,10 @@ export function QrFaviconStudio() {
   });
   const [logoBitmap, setLogoBitmap] = useState<ImageBitmap | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
+  const [quality, setQuality] = useState<ExportQualityTier>("4K");
+  const [exportingQr, setExportingQr] = useState(false);
+  const [copiedQr, setCopiedQr] = useState(false);
+  const [exportedQrFile, setExportedQrFile] = useState<File | null>(null);
 
   // Favicon Generator state
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -119,12 +130,31 @@ export function QrFaviconStudio() {
   const handleDownloadQrPng = async () => {
     const canvas = qrCanvasRef.current;
     if (!canvas) return;
-    const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob(res, "image/png")
-    );
-    if (!blob) return;
-    triggerBlobDownload(blob, `dittoh-qr-${selectedPresetId}.png`);
+    setExportingQr(true);
+    try {
+      const blob = await canvasToPngBlob(canvas, quality, styleConfig.moduleShape === "square");
+      if (!blob) return;
+      const name = `dittoh-qr-${selectedPresetId}-${quality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, name);
+      setExportedQrFile(new File([blob], name, { type: "image/png" }));
+    } finally {
+      setExportingQr(false);
+    }
   };
+
+  const handleCopyQrPng = async () => {
+    const canvas = qrCanvasRef.current;
+    if (!canvas) return;
+    const ok = await copyCanvasToClipboard(canvas, quality);
+    if (ok) {
+      setCopiedQr(true);
+      window.setTimeout(() => setCopiedQr(false), 1600);
+    }
+  };
+
+  const qrHandoffTargets = ["image-compress", "pdf-from-image", "design-mockup"]
+    .map((id) => getToolById(id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const handleDownloadQrSvg = () => {
     if (!qrSvg) return;
@@ -566,18 +596,23 @@ export function QrFaviconStudio() {
                   />
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleDownloadQrPng()}
-                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
-                  >
-                    Download PNG
-                  </button>
+                <div className="mt-4 flex flex-col items-center gap-3">
+                  <BottomExportDock
+                    primaryLabel={`Download ${quality} PNG`}
+                    onDownload={handleDownloadQrPng}
+                    downloading={exportingQr}
+                    onCopy={handleCopyQrPng}
+                    copied={copiedQr}
+                    quality={quality}
+                    onQualityChange={setQuality}
+                    handoffFiles={exportedQrFile ? [exportedQrFile] : []}
+                    sourceToolId="design-assets"
+                    handoffTargets={qrHandoffTargets}
+                  />
                   <button
                     type="button"
                     onClick={handleDownloadQrSvg}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] py-2.5 font-mono text-xs text-[var(--ink)] hover:border-[var(--ink)]"
+                    className="font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
                   >
                     Download Vector SVG
                   </button>
