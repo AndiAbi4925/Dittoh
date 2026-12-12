@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
@@ -15,6 +16,11 @@ import {
   type MockupFrameMode,
 } from "@/lib/design/mockup-presets";
 import { renderMockupToCanvas } from "@/lib/design/mockup-renderer";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+} from "@/lib/media/canvas-export";
 import { createDemoScreenshotCanvas } from "@/lib/media/sample-canvas";
 import {
   triggerBlobDownload,
@@ -26,6 +32,7 @@ import {
   sanitizePdfStem,
 } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { getToolById } from "@/lib/tools/registry";
 
 interface CarouselSlide {
   index: number;
@@ -71,6 +78,10 @@ export function MockupCarouselStudio() {
   const [folderLabel, setFolderLabel] = useState(
     INITIAL_PRESET.config.folderLabel ?? "Exports 4K"
   );
+  const [quality, setQuality] = useState<ExportQualityTier>("4K");
+  const [exporting, setExporting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [exportedShot, setExportedShot] = useState<File | null>(null);
 
   // Carousel slicer state
   const [panoFile, setPanoFile] = useState<File | null>(null);
@@ -167,13 +178,32 @@ export function MockupCarouselStudio() {
   const handleDownloadMockup = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob(res, "image/png")
-    );
-    if (!blob) return;
-    const stem = sanitizePdfStem(shotFile?.name ?? "dittoh-mockup", "dittoh");
-    triggerBlobDownload(blob, `${stem}-${frame}.png`);
+    setExporting(true);
+    try {
+      const blob = await canvasToPngBlob(canvas, quality);
+      if (!blob) return;
+      const stem = sanitizePdfStem(shotFile?.name ?? "dittoh-mockup", "dittoh");
+      const name = `${stem}-${frame}-${quality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, name);
+      setExportedShot(new File([blob], name, { type: "image/png" }));
+    } finally {
+      setExporting(false);
+    }
   };
+
+  const handleCopyMockup = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ok = await copyCanvasToClipboard(canvas, quality);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  const handoffTargets = ["image-compress", "image-halftone", "pdf-from-image"]
+    .map((id) => getToolById(id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const slicePanorama = async (
     file: File,
@@ -470,17 +500,9 @@ export function MockupCarouselStudio() {
                   },
                 ]}
               />
-
-              <button
-                type="button"
-                onClick={() => void handleDownloadMockup()}
-                className="dittoh-btn w-full rounded-full border border-[var(--highlight)] bg-[var(--highlight)] py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
-              >
-                Download Mockup PNG
-              </button>
             </div>
 
-            {/* Center Artboard */}
+            {/* Center Artboard + Bottom Export Dock */}
             <div className="space-y-4 lg:col-span-6">
               <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
                 <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
@@ -493,6 +515,21 @@ export function MockupCarouselStudio() {
                   ref={canvasRef}
                   data-theme-preserve="true"
                   className="w-full rounded-[8px] border border-[var(--rule)]"
+                />
+              </div>
+
+              <div className="flex justify-center">
+                <BottomExportDock
+                  primaryLabel={`Download ${quality} PNG`}
+                  onDownload={handleDownloadMockup}
+                  downloading={exporting}
+                  onCopy={handleCopyMockup}
+                  copied={copied}
+                  quality={quality}
+                  onQualityChange={setQuality}
+                  handoffFiles={exportedShot ? [exportedShot] : []}
+                  sourceToolId="design-mockup"
+                  handoffTargets={handoffTargets}
                 />
               </div>
 
