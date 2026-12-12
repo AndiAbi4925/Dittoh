@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { IconSendPipe } from "@/components/BrandMark";
+import { SuiteSidebar } from "@/components/studio/SuiteSidebar";
+import { getChannelSpecForCategory } from "@/lib/design/tokens-v4";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
-import { getPdfTools, type ToolDefinition } from "@/lib/tools/registry";
+import {
+  getPdfTools,
+  getToolById,
+  type ToolDefinition,
+} from "@/lib/tools/registry";
 
 interface StudioShellProps {
   toolId: string;
@@ -28,73 +35,84 @@ export function StudioShell({
 }: StudioShellProps) {
   const pdfTools = showPdfNav ? getPdfTools() : [];
   const isNetworkAssist = executionMode === "network-assist";
+  const toolMeta = getToolById(toolId);
+  const channelSpec = getChannelSpecForCategory(toolMeta?.category ?? "image");
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[#ffffff] text-[#000000]">
-      <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
-        <div className="mb-6 space-y-4 border-b border-[#e5e5e5] pb-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 font-mono text-xs text-[#525252]"
-            >
-              <Link href="/tools" className="hover:text-[#000000]">
-                Tools
-              </Link>
-              <span aria-hidden="true">/</span>
-              <Link href={sectionHref} className="hover:text-[#000000]">
-                {sectionLabel}
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className="text-[#000000]">{title}</span>
-            </nav>
+    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7 xl:flex-row xl:items-start">
+        <SuiteSidebar activeToolId={toolId} activeTitle={title} />
 
-            {isNetworkAssist && (
-              <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#d71921] bg-[#f4f4f4] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#d71921]">
+        <div className="min-w-0 flex-1">
+          <div className="mb-6 space-y-4 border-b border-[var(--rule)] pb-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted-ink)]"
+              >
                 <span
-                  className="inline-block h-2 w-2 bg-[#d71921]"
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: channelSpec.cssVar }}
                   aria-hidden="true"
                 />
-                <span>Network Assist</span>
-              </span>
+                <span style={{ color: channelSpec.cssVar }}>{channelSpec.code}</span>
+                <span aria-hidden="true">/</span>
+                <Link href="/tools" className="hover:text-[var(--ink)]">
+                  Studios
+                </Link>
+                <span aria-hidden="true">/</span>
+                <Link href={sectionHref} className="hover:text-[var(--ink)]">
+                  {sectionLabel}
+                </Link>
+              </nav>
+
+              {isNetworkAssist && (
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--highlight)]">
+                  <span
+                    className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
+                    aria-hidden="true"
+                  />
+                  <span>Network Assist</span>
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <h1 className="font-editorial text-3xl font-light tracking-tight text-[var(--ink)] sm:text-4xl">
+                {title}
+              </h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted-ink)]">
+                {description}
+              </p>
+            </div>
+
+            {showPdfNav && (
+              <div
+                aria-label="PDF Studio tools"
+                className="flex flex-wrap items-center gap-1.5 pt-1"
+              >
+                {pdfTools.map((tool) => {
+                  const active = tool.id === toolId;
+                  return (
+                    <Link
+                      key={tool.id}
+                      href={tool.href}
+                      className={`rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                        active
+                          ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                          : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {tool.shortTitle}
+                    </Link>
+                  );
+                })}
+              </div>
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
-              {title}
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#525252]">
-              {description}
-            </p>
-          </div>
-
-          {showPdfNav && (
-            <div
-              aria-label="PDF Studio tools"
-              className="flex flex-wrap items-center gap-1.5 pt-1"
-            >
-              {pdfTools.map((tool) => {
-                const active = tool.id === toolId;
-                return (
-                  <Link
-                    key={tool.id}
-                    href={tool.href}
-                    className={`rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
-                      active
-                        ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                        : "border-[#d4d4d4] bg-[#ffffff] text-[#525252] hover:border-[#000000] hover:text-[#000000]"
-                    }`}
-                  >
-                    {tool.shortTitle}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          {children}
         </div>
-
-        {children}
       </div>
     </div>
   );
@@ -104,7 +122,7 @@ export function HandoffBar({
   files,
   sourceToolId,
   targets,
-  label = "Continue with output in another Dittoh tool",
+  label = "Continue with this output in another Dittoh studio",
 }: {
   files: File[];
   sourceToolId: string;
@@ -118,13 +136,13 @@ export function HandoffBar({
   }
 
   return (
-    <div className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] p-4">
+    <div className="rounded-[10px] border border-[var(--rule)] bg-[var(--panel)] p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
-          <span className="block font-mono text-[11px] uppercase tracking-wider text-[#525252]">
+          <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
             Zero-upload handoff
           </span>
-          <p className="text-xs text-[#000000]">{label}</p>
+          <p className="text-xs text-[var(--ink)]">{label}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {targets.map((target) => (
@@ -138,10 +156,10 @@ export function HandoffBar({
                 });
                 router.push(target.href);
               }}
-              className="dittoh-btn border border-[#000000] bg-[#ffffff] px-3 py-1.5 font-mono text-[11px] text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
             >
               <span>{target.shortTitle}</span>
-              <span aria-hidden="true">-&gt;</span>
+              <IconSendPipe className="h-3 w-3" />
             </button>
           ))}
         </div>
