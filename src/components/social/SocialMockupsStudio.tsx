@@ -1,22 +1,47 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { SocialMockupControls } from "@/components/social/SocialMockupControls";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   DEFAULT_SOCIAL_MOCKUP_CONFIG,
   sanitizeSocialMockupConfig,
   type SocialMockupConfig,
 } from "@/lib/social/mockup-types";
+import {
+  applySocialPreset,
+  getSocialPresetById,
+  resolveInitialSocialPreset,
+  toSocialVisualRailItems,
+} from "@/lib/social/social-presets";
 import { renderSocialMockupToCanvas } from "@/lib/social/social-renderer";
 
 export function SocialMockupsStudio() {
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(
+    () => resolveInitialSocialPreset(searchParams.get("preset")),
+    [searchParams]
+  );
+
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const avatarCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const [config, setConfig] = useState<SocialMockupConfig>(
-    DEFAULT_SOCIAL_MOCKUP_CONFIG
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    initialPreset.id
   );
+  const [config, setConfig] = useState<SocialMockupConfig>(() =>
+    applySocialPreset(DEFAULT_SOCIAL_MOCKUP_CONFIG, initialPreset)
+  );
+  const railPresets = useMemo(() => toSocialVisualRailItems(), []);
+
+  const handleSelectPreset = useCallback((presetId: string) => {
+    const preset = getSocialPresetById(presetId);
+    if (!preset) return;
+    setSelectedPresetId(preset.id);
+    setConfig((prev) => applySocialPreset(prev, preset));
+  }, []);
   const [avatarEpoch, setAvatarEpoch] = useState<number>(0);
   const [hasAvatar, setHasAvatar] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>(
@@ -90,6 +115,14 @@ export function SocialMockupsStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
+          <VisualPresetRail
+            title="Overlay Presets"
+            presets={railPresets}
+            selectedId={selectedPresetId}
+            onSelect={handleSelectPreset}
+            columns={3}
+            scrollable
+          />
           <SocialMockupControls
             config={config}
             onPatch={patchConfig}
