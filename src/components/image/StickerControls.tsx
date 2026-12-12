@@ -104,6 +104,78 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
         </div>
       )}
 
+      {config.mode === "stamp" && (
+        <div className="space-y-3 border-t border-[var(--rule)] pt-3">
+          <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
+            Postage Stamp Details
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            <label className="col-span-2 block space-y-1">
+              <span className="block text-[11px] font-medium text-[var(--muted-ink)]">
+                Stamp header
+              </span>
+              <input
+                type="text"
+                maxLength={24}
+                value={config.stampTitle}
+                onChange={(e) => onPatch({ stampTitle: e.target.value })}
+                placeholder="DITTOH POST"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="block text-[11px] font-medium text-[var(--muted-ink)]">
+                Value
+              </span>
+              <input
+                type="text"
+                maxLength={10}
+                value={config.stampValue}
+                onChange={(e) => onPatch({ stampValue: e.target.value })}
+                placeholder="042"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+              />
+            </label>
+          </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11px]">
+              <label
+                htmlFor="stamp-tooth-size"
+                className="font-medium text-[var(--muted-ink)]"
+              >
+                Perforation tooth size
+              </label>
+              <span className="font-mono text-[var(--ink)]">
+                {config.stampToothSizePx}px
+              </span>
+            </div>
+            <input
+              id="stamp-tooth-size"
+              type="range"
+              min={8}
+              max={24}
+              step={1}
+              value={config.stampToothSizePx}
+              onChange={(e) =>
+                onPatch({ stampToothSizePx: Number(e.target.value) })
+              }
+              className="w-full accent-[var(--highlight)]"
+            />
+          </div>
+          <label className="flex cursor-pointer items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
+            <span className="text-xs font-medium text-[var(--ink)]">
+              Include ink postmark stamp
+            </span>
+            <input
+              type="checkbox"
+              checked={config.stampPostmark}
+              onChange={(e) => onPatch({ stampPostmark: e.target.checked })}
+              className="h-4 w-4 accent-[var(--highlight)]"
+            />
+          </label>
+        </div>
+      )}
+
       <div className="space-y-2 border-t border-[var(--rule)] pt-3">
         <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Material Finish
