@@ -11,8 +11,8 @@ const MANIFESTO_POINTS = [
   },
   {
     n: "03",
-    title: "Speed beats bloat.",
-    body: "No onboarding quiz, no account wall, no AI-slop copywriting. Drop a file, dial the control, and ship your output.",
+    title: "Open and start immediately.",
+    body: "Every studio opens straight onto a live canvas with sensible starter defaults. Drop a file, turn a dial, and download your result.",
   },
   {
     n: "04",
