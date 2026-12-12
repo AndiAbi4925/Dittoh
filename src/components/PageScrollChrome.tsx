@@ -68,7 +68,7 @@ export function PageScrollChrome() {
           className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-transparent"
         >
           <div
-            className="h-full w-full origin-left bg-[#d71921]"
+            className="h-full w-full origin-left bg-[var(--highlight)]"
             style={{ transform: `scaleX(${scrollProgress})` }}
           />
         </div>
@@ -85,7 +85,7 @@ export function PageScrollChrome() {
             onClick={handleBackToTop}
             aria-label="Back to top"
             title="Back to top"
-            className="dittoh-btn fixed right-4 bottom-5 z-40 h-11 w-11 border border-[#000000] bg-[#ffffff] p-0 text-[#000000] shadow-[0_8px_20px_rgba(0,0,0,0.14)] hover:border-[#d71921] hover:bg-[#d71921] hover:text-[#ffffff] sm:right-6 sm:bottom-6"
+            className="fixed right-4 bottom-5 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--pill)] text-[var(--ink)] shadow-[0_6px_18px_rgba(31,26,20,0.12)] backdrop-blur-md transition-colors hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3] sm:right-6 sm:bottom-6"
           >
             <IconArrowUp className="h-4 w-4" />
           </motion.button>
