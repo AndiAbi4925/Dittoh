@@ -149,7 +149,7 @@ export function ThemeToggle() {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={isDark}
       title={isDark ? "Light mode" : "Dark mode"}
-      className="dittoh-btn min-h-[38px] border border-[#d4d4d4] bg-[#ffffff]/90 px-2.5 py-2 font-mono text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4] sm:px-3"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--subtle)] text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--card)]"
     >
       <span className="relative inline-flex h-3.5 w-3.5 items-center justify-center overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
@@ -178,7 +178,6 @@ export function ThemeToggle() {
           )}
         </AnimatePresence>
       </span>
-      <span className="hidden md:inline">{isDark ? "Light" : "Dark"}</span>
     </button>
   );
 }

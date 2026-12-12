@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { getChannelSpecForCategory } from "@/lib/design/tokens-v4";
 import {
   TOOL_CATEGORIES,
   searchTools,
@@ -29,23 +30,24 @@ export function ToolsDirectoryClient() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[#ffffff] text-[#000000]">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="space-y-4 border-b border-[#e5e5e5] pb-8">
-          <div className="inline-flex items-center gap-2 rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#000000]">
-            <span className="inline-block h-2 w-2 bg-[#000000]" aria-hidden="true" />
-            <span>Creative Production &amp; Documents</span>
+    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+      <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
+        <div className="space-y-5 border-b border-[var(--rule)] pb-8">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted-ink)]">
+            <span
+              className="inline-block h-2 w-2 rounded-full bg-[var(--highlight)]"
+              aria-hidden="true"
+            />
+            <span>Creative Production &amp; Documents · All Local Studios</span>
           </div>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="space-y-2">
-              <h1 className="font-display text-4xl tracking-tight text-[#000000] sm:text-5xl">
-                Dittoh Tools Directory
+              <h1 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] sm:text-5xl">
+                Studio Directory
               </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#525252] sm:text-base">
-                Local-first creative studios running right in your browser with
-                offline PWA support. Network-assisted tools are explicitly
-                badged.
+              <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted-ink)] sm:text-base">
+                Local-first creative studios running directly in your browser with offline PWA support. Network-assisted tools are clearly labeled.
               </p>
             </div>
 
@@ -54,21 +56,21 @@ export function ToolsDirectoryClient() {
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Filter tools (merge pdf, sign, ascii, captions)..."
+                placeholder="Filter studios (merge pdf, markdown, ascii, captions)..."
                 aria-label="Filter tools directory"
-                className="w-full rounded-[2px] border border-[#000000] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:bg-[#ffffff] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 pt-2">
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
             <button
               type="button"
               onClick={() => setCategory("all")}
-              className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                 category === "all"
-                  ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                  : "border-[#d4d4d4] bg-[#ffffff] text-[#525252] hover:border-[#000000] hover:text-[#000000]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                  : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
               }`}
             >
               All Categories
@@ -78,10 +80,10 @@ export function ToolsDirectoryClient() {
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`rounded-[2px] border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                   category === cat.id
-                    ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                    : "border-[#d4d4d4] bg-[#ffffff] text-[#525252] hover:border-[#000000] hover:text-[#000000]"
+                    ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                    : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                 }`}
               >
                 {cat.label}
@@ -90,90 +92,94 @@ export function ToolsDirectoryClient() {
           </div>
         </div>
 
-        {/* Live Studios */}
+        {/* Live Studios (gap-px architectural grid) */}
         <section className="mt-8 space-y-5">
           {liveMatches.length === 0 ? (
-            <div className="rounded-[2px] border border-[#e5e5e5] bg-[#f4f4f4] p-8 text-center font-mono text-xs text-[#525252]">
-              No live tools in this filter yet.
+            <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-8 text-center font-mono text-xs text-[var(--muted-ink)]">
+              No live studios match this filter yet.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {liveMatches.map((tool) => (
-                <Link
-                  key={tool.id}
-                  href={tool.href}
-                  className="group flex flex-col justify-between gap-4 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-5 transition-colors hover:border-[#000000] hover:bg-[#f4f4f4]"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#525252]">
-                        {TOOL_CATEGORIES.find((c) => c.id === tool.category)
-                          ?.shortLabel ?? tool.category}
-                      </span>
-                      {tool.execution === "network-assist" && (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#d71921]">
+            <div className="grid gap-px overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
+              {liveMatches.map((tool, index) => {
+                const channel = getChannelSpecForCategory(tool.category);
+                return (
+                  <Link
+                    key={tool.id}
+                    href={tool.href}
+                    className="group flex flex-col justify-between gap-4 bg-[var(--paper)] p-6 transition-colors hover:bg-[var(--card)]"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
                           <span
-                            className="inline-block h-1.5 w-1.5 bg-[#d71921]"
+                            className="inline-block h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: channel.cssVar }}
                             aria-hidden="true"
                           />
-                          <span>Network Assist</span>
+                          <span>
+                            {String(index + 1).padStart(2, "0")} ·{" "}
+                            {TOOL_CATEGORIES.find((c) => c.id === tool.category)
+                              ?.shortLabel ?? tool.category}
+                          </span>
                         </span>
-                      )}
+
+                        {tool.execution === "network-assist" ? (
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[var(--highlight)]">
+                            <span
+                              className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
+                              aria-hidden="true"
+                            />
+                            <span>Network</span>
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[10.5px] text-[var(--highlight)] transition-transform group-hover:translate-x-0.5">
+                            Open -&gt;
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="font-editorial text-2xl font-light leading-snug text-[var(--ink)]">
+                        {tool.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
+                        {tool.description}
+                      </p>
                     </div>
-                    <h3 className="font-sans text-base font-medium text-[#000000]">
-                      {tool.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[#525252]">
-                      {tool.description}
-                    </p>
-                  </div>
-                  <span className="font-mono text-[11px] text-[#000000] group-hover:text-[#d71921]">
-                    Launch -&gt;
-                  </span>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
 
-        {/* Roadmap Studios */}
         {upcomingMatches.length > 0 && (
-          <section id="roadmap" className="mt-14 space-y-5 border-t border-[#e5e5e5] pt-10">
+          <section
+            id="roadmap"
+            className="mt-14 space-y-5 border-t border-[var(--rule)] pt-10"
+          >
             <div className="space-y-1">
-              <h2 className="font-mono text-xs uppercase tracking-wider text-[#525252]">
+              <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--muted-ink)]">
                 On the Roadmap ({upcomingMatches.length})
               </h2>
-              <p className="text-xs text-[#525252]">
-                Planned Phase 2-3 studios built on Dittoh&apos;s local WASM and
-                WebGPU foundation.
+              <p className="text-sm text-[var(--muted-ink)]">
+                Planned creator labs built on Dittoh&apos;s local WASM and WebGPU foundation.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-px overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
               {upcomingMatches.map((tool) => (
                 <div
                   key={tool.id}
-                  className="flex flex-col justify-between gap-4 rounded-[2px] border border-[#e5e5e5] bg-[#f4f4f4] p-5"
+                  className="flex flex-col justify-between gap-4 bg-[var(--panel)] p-5"
                 >
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="border border-[#d4d4d4] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#525252]">
-                        Phase {tool.phase}
-                      </span>
-                      {tool.execution === "network-assist" && (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#d71921]">
-                          <span
-                            className="inline-block h-1.5 w-1.5 bg-[#d71921]"
-                            aria-hidden="true"
-                          />
-                          <span>Network Assist</span>
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-sans text-base font-medium text-[#000000]">
+                    <span className="inline-block rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--muted-ink)]">
+                      Phase {tool.phase}
+                    </span>
+                    <h3 className="font-editorial text-xl font-light text-[var(--ink)]">
                       {tool.title}
                     </h3>
-                    <p className="text-xs leading-relaxed text-[#525252]">
+                    <p className="text-xs leading-relaxed text-[var(--muted-ink)]">
                       {tool.description}
                     </p>
                   </div>

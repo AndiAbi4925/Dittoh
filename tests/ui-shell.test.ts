@@ -64,7 +64,7 @@ describe("UI shell configuration and negative design constraints", () => {
     expect(footer).not.toContain("GitHub");
   });
 
-  it("forbids pill styling (rounded-full), em dashes, emojis, and banned animation libraries across src", () => {
+  it("forbids em dashes, emojis, and banned animation libraries across src while providing v4.1 warm paper tokens", () => {
     const srcRoot = path.resolve(import.meta.dirname, "../src");
     const files = collectSourceFiles(srcRoot);
     const emojiPattern = /\p{Extended_Pictographic}/u;
@@ -74,10 +74,6 @@ describe("UI shell configuration and negative design constraints", () => {
 
     for (const file of files) {
       const content = fs.readFileSync(file, "utf8");
-      const disallowedPillClass = ["rounded", "full"].join("-");
-      expect(content, `${disallowedPillClass} found in ${file}`).not.toContain(
-        disallowedPillClass
-      );
       expect(content, `em/en dash found in ${file}`).not.toMatch(
         /[\u2014\u2013]/
       );
@@ -86,6 +82,15 @@ describe("UI shell configuration and negative design constraints", () => {
         disallowedLibPattern
       );
     }
+
+    const globalsCss = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../src/app/globals.css"),
+      "utf8"
+    );
+    expect(globalsCss).toContain("--paper: #f7f2ea");
+    expect(globalsCss).toContain("--ink: #1f1a14");
+    expect(globalsCss).toContain("--highlight: #d65530");
+    expect(globalsCss).toContain(".dittoh-grain");
   });
 
   it("ships a valid Nothing-palette geometric SVG favicon", () => {

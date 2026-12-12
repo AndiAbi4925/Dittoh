@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/500.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource/fraunces/300.css";
+import "@fontsource/fraunces/300-italic.css";
+import "@fontsource/fraunces/400.css";
+import "@fontsource/fraunces/400-italic.css";
+import "@fontsource/inter-tight/400.css";
+import "@fontsource/inter-tight/500.css";
+import "@fontsource/inter-tight/600.css";
+import "@fontsource/inter-tight/700.css";
 import "@fontsource/dotgothic16/400.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
@@ -18,17 +23,17 @@ import { getContactEmail } from "@/lib/site-config";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#f7f2ea",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(getPublicEnv().NEXT_PUBLIC_APP_URL),
   title: {
-    default: "Dittoh | Local-First Creative Studio",
+    default: "Dittoh | Local-First Creative Instrument",
     template: "%s | Dittoh",
   },
   description:
-    "All-in-one local-first creative studio for PDFs, images, ASCII art, video, and text banners. Zero uploads. Works offline.",
+    "Make it locally. Own every export. Free 4K browser studios for Whisper captions, PDFs, Markdown, images, ASCII art, and audio. Zero uploads.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -53,7 +58,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-[#ffffff] text-[#000000] font-sans antialiased flex flex-col">
+      <body className="dittoh-grain min-h-screen bg-[var(--paper)] text-[var(--ink)] font-sans antialiased flex flex-col">
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         <MotionProvider>
           <OfflineProvider>

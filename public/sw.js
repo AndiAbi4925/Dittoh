@@ -1,5 +1,5 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v5";
+const SHELL_CACHE = "dittoh-shell-v6";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
@@ -331,7 +331,7 @@ async function handleNavigationNetworkFirst(request, pathname) {
       return homeFallback;
     }
     return new Response(
-      "<!doctype html><html lang='en'><head><meta charset='utf-8'/><title>Dittoh Offline</title></head><body style='font-family:monospace;padding:32px;background:#fff;color:#000'><h1>Dittoh is offline</h1><p>Open Dittoh once while online to cache studio pages for offline use.</p></body></html>",
+      "<!doctype html><html lang='en'><head><meta charset='utf-8'/><title>Dittoh Offline</title></head><body style='font-family:monospace;padding:32px;background:#f7f2ea;color:#1f1a14'><h1>Dittoh is offline</h1><p>Open Dittoh once while online to cache studio pages for offline use.</p></body></html>",
       {
         status: 503,
         headers: { "Content-Type": "text/html; charset=utf-8" },
