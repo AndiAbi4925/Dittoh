@@ -8,6 +8,13 @@ import {
 } from "@/lib/ascii/visual-presets";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
 import {
+  MOCKUP_FRAME_OPTIONS,
+  MOCKUP_VISUAL_PRESETS,
+  computeMockupOutputDimensions,
+  getMockupPresetById,
+  toMockupVisualRailItems,
+} from "@/lib/design/mockup-presets";
+import {
   QR_VISUAL_PRESETS,
   getQrPresetById,
   renderStylizedQrToSvg,
@@ -131,5 +138,23 @@ describe("Phase B export tiers and halftone visual presets", () => {
     expect(applied.paletteId).toBe("terminal-green");
     expect(applied.transparentBackground).toBe(true);
     expect(applied.fontSizePx).toBe(15);
+  });
+
+  it("exposes 10 Device/CamLab/FolderLab mockup frames and 12 visual presets", () => {
+    expect(MOCKUP_FRAME_OPTIONS.length).toBe(10);
+    expect(MOCKUP_FRAME_OPTIONS.filter((f) => f.group === "camlab").length).toBe(5);
+    expect(MOCKUP_FRAME_OPTIONS.some((f) => f.id === "folder")).toBe(true);
+
+    expect(MOCKUP_VISUAL_PRESETS.length).toBe(12);
+    expect(toMockupVisualRailItems().length).toBe(12);
+    expect(getMockupPresetById("camlab-digicam")?.config.frame).toBe("digicam");
+    expect(getMockupPresetById("folderlab-macos")?.config.frame).toBe("folder");
+
+    const dim169 = computeMockupOutputDimensions(1200, 760, "16:9", 72, 38);
+    expect(dim169.width).toBe(1344);
+    expect(dim169.height).toBe(756);
+
+    const dim11 = computeMockupOutputDimensions(800, 600, "1:1", 60, 0);
+    expect(dim11.width).toBe(dim11.height);
   });
 });
