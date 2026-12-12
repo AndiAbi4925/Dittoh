@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AsciiControlsPanel } from "@/components/studio/AsciiControlsPanel";
 import { AsciiExportPanel } from "@/components/studio/AsciiExportPanel";
 import { AsciiMotionPanel } from "@/components/studio/AsciiMotionPanel";
@@ -16,7 +16,14 @@ import {
   MissingPhotoCard,
   StepStatusBanners,
 } from "@/components/studio/StepProgressHeader";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { resolvePresetRamp } from "@/lib/ascii/presets";
+import {
+  ASCII_VISUAL_PRESETS,
+  applyAsciiVisualPreset,
+  getAsciiVisualPresetById,
+  toAsciiVisualRailItems,
+} from "@/lib/ascii/visual-presets";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 
 const STEP_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -230,6 +237,18 @@ export function StepStyleView() {
     clearHistory,
   } = useConverterSession();
 
+  const [selectedVisualId, setSelectedVisualId] = useState<string>(
+    ASCII_VISUAL_PRESETS[0]!.id
+  );
+  const asciiRailItems = useMemo(() => toAsciiVisualRailItems(), []);
+
+  const handleSelectVisualPreset = (id: string) => {
+    const preset = getAsciiVisualPresetById(id);
+    if (!preset) return;
+    setSelectedVisualId(preset.id);
+    applySettings(applyAsciiVisualPreset(settings, preset));
+  };
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -290,8 +309,8 @@ export function StepStyleView() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-6">
               <AsciiPreviewCanvas
                 grid={activeGrid}
                 settings={settings}
@@ -299,21 +318,6 @@ export function StepStyleView() {
                 fileName={fileName ?? "dittoh-image"}
                 exportWidthPx={exportWidthPx}
                 compareImage={activeBufferPayload}
-              />
-            </div>
-
-            <div className="space-y-6 lg:col-span-5">
-              <AsciiControlsPanel
-                settings={settings}
-                settingsEpoch={settingsEpoch}
-                onChange={setSettings}
-                onReset={resetSettings}
-                onUndo={undoSettings}
-                onRedo={redoSettings}
-                canUndo={canUndoSettings}
-                canRedo={canRedoSettings}
-                onShuffle={shuffleSettings}
-                onApplyRecipe={applyRecipe}
               />
 
               <AsciiPresetsHistoryPanel
@@ -326,6 +330,31 @@ export function StepStyleView() {
                 onToggleHistoryEnabled={toggleHistoryEnabled}
                 onClearHistory={clearHistory}
                 onApplyHistoryEntry={(entry) => applySettings(entry.settings)}
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <AsciiControlsPanel
+                settings={settings}
+                settingsEpoch={settingsEpoch}
+                onChange={setSettings}
+                onReset={resetSettings}
+                onUndo={undoSettings}
+                onRedo={redoSettings}
+                canUndo={canUndoSettings}
+                canRedo={canRedoSettings}
+                onShuffle={shuffleSettings}
+                onApplyRecipe={applyRecipe}
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <VisualPresetRail
+                title="19 Glyph Presets"
+                presets={asciiRailItems}
+                selectedId={selectedVisualId}
+                onSelect={handleSelectVisualPreset}
+                scrollable
               />
             </div>
           </div>

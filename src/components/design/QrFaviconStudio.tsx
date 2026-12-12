@@ -1,21 +1,39 @@
 "use client";
 
-import QRCode from "qrcode";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
+import { Op1EncoderDial } from "@/components/studio/Op1EncoderDial";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
+import {
+  QR_VISUAL_PRESETS,
+  getQrPresetById,
+  renderStylizedQrToCanvas,
+  renderStylizedQrToSvg,
+  toQrVisualRailItems,
+  type QrEyeShape,
+  type QrModuleShape,
+  type QrStyleConfig,
+} from "@/lib/design/qr-presets";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+} from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { bundleFilesToZip, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
+import { getToolById } from "@/lib/tools/registry";
 
 type QrPayloadMode = "url" | "wifi" | "email" | "vcard";
 
 const FAVICON_SIZES = [16, 32, 48, 180, 192, 512] as const;
+const INITIAL_QR_PRESET = QR_VISUAL_PRESETS[1]!;
 
 export function QrFaviconStudio() {
   const [tab, setTab] = useState<"qr" | "favicon">("qr");
 
-  // QR Designer state
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [payloadMode, setPayloadMode] = useState<QrPayloadMode>("url");
   const [urlText, setUrlText] = useState("https://dittoh.vercel.app");
@@ -28,11 +46,18 @@ export function QrFaviconStudio() {
   const [vcardPhone, setVcardPhone] = useState("");
   const [vcardEmail, setVcardEmail] = useState("contact@dittoh.app");
 
-  const [fgHex, setFgHex] = useState("#000000");
-  const [bgHex, setBgHex] = useState("#ffffff");
-  const [ecc, setEcc] = useState<"L" | "M" | "Q" | "H">("M");
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    INITIAL_QR_PRESET.id
+  );
+  const [styleConfig, setStyleConfig] = useState<QrStyleConfig>({
+    ...INITIAL_QR_PRESET.config,
+  });
   const [logoBitmap, setLogoBitmap] = useState<ImageBitmap | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
+  const [quality, setQuality] = useState<ExportQualityTier>("4K");
+  const [exportingQr, setExportingQr] = useState(false);
+  const [copiedQr, setCopiedQr] = useState(false);
+  const [exportedQrFile, setExportedQrFile] = useState<File | null>(null);
 
   // Favicon Generator state
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -40,6 +65,8 @@ export function QrFaviconStudio() {
     Array<{ size: number; url: string; blob: Blob; name: string }>
   >([]);
   const [copiedHtml, setCopiedHtml] = useState(false);
+
+  const railItems = useMemo(() => toQrVisualRailItems(), []);
 
   const favRef = useRef(faviconPreviews);
   useEffect(() => {
@@ -52,6 +79,13 @@ export function QrFaviconStudio() {
       for (const f of favRef.current) URL.revokeObjectURL(f.url);
     };
   }, [logoBitmap]);
+
+  const applyPreset = (id: string) => {
+    const found = getQrPresetById(id);
+    if (!found) return;
+    setSelectedPresetId(found.id);
+    setStyleConfig({ ...found.config });
+  };
 
   const qrContent = useMemo(() => {
     if (payloadMode === "wifi") {
@@ -78,66 +112,55 @@ export function QrFaviconStudio() {
   ]);
 
   const qrContrast = useMemo(
-    () => computeWcagContrast(fgHex, bgHex),
-    [fgHex, bgHex]
+    () => computeWcagContrast(styleConfig.fgHex, styleConfig.bgHex),
+    [styleConfig.fgHex, styleConfig.bgHex]
   );
 
   useEffect(() => {
-    let cancelled = false;
-    const renderQr = async () => {
-      try {
-        const svgStr = await QRCode.toString(qrContent, {
-          type: "svg",
-          errorCorrectionLevel: logoBitmap ? "H" : ecc,
-          margin: 2,
-          color: { dark: fgHex, light: bgHex },
-        });
-        if (!cancelled) setQrSvg(svgStr);
-
-        const canvas = qrCanvasRef.current;
-        if (!canvas) return;
-        await QRCode.toCanvas(canvas, qrContent, {
-          width: 512,
-          margin: 2,
-          errorCorrectionLevel: logoBitmap ? "H" : ecc,
-          color: { dark: fgHex, light: bgHex },
-        });
-        if (logoBitmap) {
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            const box = Math.round(canvas.width * 0.22);
-            const x = Math.round((canvas.width - box) / 2);
-            const y = Math.round((canvas.height - box) / 2);
-            ctx.fillStyle = bgHex;
-            ctx.fillRect(x - 8, y - 8, box + 16, box + 16);
-            ctx.drawImage(logoBitmap, x, y, box, box);
-          }
-        }
-      } catch {
-        // Ignore transient invalid input
-      }
-    };
-    void renderQr();
-    return () => {
-      cancelled = true;
-    };
-  }, [qrContent, fgHex, bgHex, ecc, logoBitmap]);
+    const canvas = qrCanvasRef.current;
+    if (!canvas) return;
+    try {
+      renderStylizedQrToCanvas(canvas, qrContent, styleConfig, 768, logoBitmap);
+      setQrSvg(renderStylizedQrToSvg(qrContent, styleConfig, Boolean(logoBitmap)));
+    } catch {
+      // Ignore transient invalid payload while typing
+    }
+  }, [qrContent, styleConfig, logoBitmap]);
 
   const handleDownloadQrPng = async () => {
     const canvas = qrCanvasRef.current;
     if (!canvas) return;
-    const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob(res, "image/png")
-    );
-    if (!blob) return;
-    triggerBlobDownload(blob, "dittoh-qr-code.png");
+    setExportingQr(true);
+    try {
+      const blob = await canvasToPngBlob(canvas, quality, styleConfig.moduleShape === "square");
+      if (!blob) return;
+      const name = `dittoh-qr-${selectedPresetId}-${quality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, name);
+      setExportedQrFile(new File([blob], name, { type: "image/png" }));
+    } finally {
+      setExportingQr(false);
+    }
   };
+
+  const handleCopyQrPng = async () => {
+    const canvas = qrCanvasRef.current;
+    if (!canvas) return;
+    const ok = await copyCanvasToClipboard(canvas, quality);
+    if (ok) {
+      setCopiedQr(true);
+      window.setTimeout(() => setCopiedQr(false), 1600);
+    }
+  };
+
+  const qrHandoffTargets = ["image-compress", "pdf-from-image", "design-mockup"]
+    .map((id) => getToolById(id))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
   const handleDownloadQrSvg = () => {
     if (!qrSvg) return;
     triggerBlobDownload(
       new Blob([qrSvg], { type: "image/svg+xml;charset=utf-8" }),
-      "dittoh-qr-code.svg"
+      `dittoh-qr-${selectedPresetId}.svg`
     );
   };
 
@@ -192,8 +215,8 @@ export function QrFaviconStudio() {
         name: sanitizePdfStem(logoFile.name, "My App"),
         short_name: sanitizePdfStem(logoFile.name, "App"),
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#000000",
+        background_color: "#f7f2ea",
+        theme_color: "#1f1a14",
         icons: [
           { src: "/pwa-icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/pwa-icon-512.png", sizes: "512x512", type: "image/png" },
@@ -223,29 +246,29 @@ export function QrFaviconStudio() {
       toolId="design-assets"
       sectionLabel="Design Studio"
       sectionHref="/tools"
-      title="QR Code & Favicon Icon Bundle Studio"
-      description="Design scannable Swiss QR codes (URL, Wi-Fi, vCard, Email) with contrast checks and SVG/PNG exports, or generate complete Favicon & PWA icon bundles."
+      title="Stylized QR & Favicon Bundle Studio"
+      description="Create scannable QR codes across 16 high-contrast visual presets with square, rounded, or dot modules, live contrast verification, and full PWA favicon packs."
     >
       <div className="space-y-6">
-        <div className="grid max-w-md grid-cols-2 gap-2">
+        <div className="inline-flex rounded-full border border-[var(--rule)] bg-[var(--panel)] p-1">
           <button
             type="button"
             onClick={() => setTab("qr")}
-            className={`dittoh-btn border py-2.5 font-mono text-xs ${
+            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "qr"
-                ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                ? "bg-[var(--ink)] text-[var(--paper)]"
+                : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
             }`}
           >
-            QR Code Designer
+            QR Designer (16 Presets)
           </button>
           <button
             type="button"
             onClick={() => setTab("favicon")}
-            className={`dittoh-btn border py-2.5 font-mono text-xs ${
+            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "favicon"
-                ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                ? "bg-[var(--ink)] text-[var(--paper)]"
+                : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
             }`}
           >
             Favicon &amp; PWA Icons
@@ -253,12 +276,13 @@ export function QrFaviconStudio() {
         </div>
 
         {tab === "qr" ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] p-5 lg:col-span-6">
-              <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Left Inspector */}
+            <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-4">
+              <div className="grid grid-cols-4 gap-1">
                 {(
                   [
-                    { id: "url", label: "URL / Text" },
+                    { id: "url", label: "URL" },
                     { id: "wifi", label: "Wi-Fi" },
                     { id: "vcard", label: "vCard" },
                     { id: "email", label: "Email" },
@@ -268,10 +292,10 @@ export function QrFaviconStudio() {
                     key={m.id}
                     type="button"
                     onClick={() => setPayloadMode(m.id)}
-                    className={`border py-1.5 font-mono text-[11px] ${
+                    className={`rounded-[6px] border py-1.5 font-mono text-[11px] transition-colors ${
                       payloadMode === m.id
-                        ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                        : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                        ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                        : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
                     }`}
                   >
                     {m.label}
@@ -281,36 +305,36 @@ export function QrFaviconStudio() {
 
               {payloadMode === "url" && (
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={urlText}
                   onChange={(e) => setUrlText(e.target.value)}
                   placeholder="https://dittoh.vercel.app"
-                  className="w-full border border-[#d4d4d4] p-2.5 font-mono text-xs"
+                  className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]"
                 />
               )}
 
               {payloadMode === "wifi" && (
-                <div className="space-y-2.5 font-mono text-xs">
+                <div className="space-y-2 font-mono text-xs">
                   <input
                     type="text"
                     value={wifiSsid}
                     onChange={(e) => setWifiSsid(e.target.value)}
-                    placeholder="Wi-Fi Network Name (SSID)"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    placeholder="Wi-Fi SSID"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="text"
                     value={wifiPass}
                     onChange={(e) => setWifiPass(e.target.value)}
                     placeholder="Password"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <select
                     value={wifiSec}
                     onChange={(e) =>
                       setWifiSec(e.target.value as "WPA" | "WEP" | "nopass")
                     }
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   >
                     <option value="WPA">WPA / WPA2 / WPA3</option>
                     <option value="WEP">WEP</option>
@@ -320,83 +344,189 @@ export function QrFaviconStudio() {
               )}
 
               {payloadMode === "email" && (
-                <div className="space-y-2.5 font-mono text-xs">
+                <div className="space-y-2 font-mono text-xs">
                   <input
                     type="email"
                     value={emailTo}
                     onChange={(e) => setEmailTo(e.target.value)}
                     placeholder="Recipient email"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="text"
                     value={emailSubj}
                     onChange={(e) => setEmailSubj(e.target.value)}
                     placeholder="Subject"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                 </div>
               )}
 
               {payloadMode === "vcard" && (
-                <div className="space-y-2.5 font-mono text-xs">
+                <div className="space-y-2 font-mono text-xs">
                   <input
                     type="text"
                     value={vcardName}
                     onChange={(e) => setVcardName(e.target.value)}
                     placeholder="Full Name"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="tel"
                     value={vcardPhone}
                     onChange={(e) => setVcardPhone(e.target.value)}
                     placeholder="Phone"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="email"
                     value={vcardEmail}
                     onChange={(e) => setVcardEmail(e.target.value)}
                     placeholder="Email"
-                    className="w-full border border-[#d4d4d4] px-3 py-2"
+                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3 border-t border-[#e5e5e5] pt-3 font-mono text-xs">
-                <label className="flex items-center justify-between border border-[#d4d4d4] px-2.5 py-2">
-                  <span>Modules</span>
-                  <input
-                    type="color"
-                    value={fgHex}
-                    onChange={(e) => setFgHex(e.target.value)}
-                    className="h-6 w-8"
-                  />
-                </label>
-                <label className="flex items-center justify-between border border-[#d4d4d4] px-2.5 py-2">
-                  <span>Background</span>
-                  <input
-                    type="color"
-                    value={bgHex}
-                    onChange={(e) => setBgHex(e.target.value)}
-                    className="h-6 w-8"
-                  />
-                </label>
+              {/* Module & Eye Geometry */}
+              <div className="grid grid-cols-2 gap-3 border-t border-[var(--rule)] pt-3">
+                <div className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                    Modules
+                  </span>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(["square", "rounded", "dots"] as QrModuleShape[]).map(
+                      (shape) => (
+                        <button
+                          key={shape}
+                          type="button"
+                          onClick={() =>
+                            setStyleConfig((prev) => ({
+                              ...prev,
+                              moduleShape: shape,
+                            }))
+                          }
+                          className={`rounded-[6px] border py-1 font-mono text-[10px] capitalize ${
+                            styleConfig.moduleShape === shape
+                              ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                              : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
+                          }`}
+                        >
+                          {shape}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                    Finder Eyes
+                  </span>
+                  <div className="grid grid-cols-2 gap-1">
+                    {(["sharp", "rounded"] as QrEyeShape[]).map((eye) => (
+                      <button
+                        key={eye}
+                        type="button"
+                        onClick={() =>
+                          setStyleConfig((prev) => ({
+                            ...prev,
+                            eyeShape: eye,
+                          }))
+                        }
+                        className={`rounded-[6px] border py-1 font-mono text-[10px] capitalize ${
+                          styleConfig.eyeShape === eye
+                            ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                            : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {eye}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between font-mono text-xs">
-                <span>Error correction</span>
+              {/* Colors + OP-1 Margin Dial */}
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--rule)] pt-3">
+                <div className="grid flex-1 grid-cols-3 gap-2 font-mono text-[10px] uppercase text-[var(--muted-ink)]">
+                  <label className="flex flex-col gap-1">
+                    <span>Ink</span>
+                    <input
+                      type="color"
+                      value={styleConfig.fgHex}
+                      onChange={(e) =>
+                        setStyleConfig((prev) => ({
+                          ...prev,
+                          fgHex: e.target.value,
+                        }))
+                      }
+                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span>Eye</span>
+                    <input
+                      type="color"
+                      value={styleConfig.eyeAccentHex}
+                      onChange={(e) =>
+                        setStyleConfig((prev) => ({
+                          ...prev,
+                          eyeAccentHex: e.target.value,
+                        }))
+                      }
+                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span>Paper</span>
+                    <input
+                      type="color"
+                      value={styleConfig.bgHex}
+                      onChange={(e) =>
+                        setStyleConfig((prev) => ({
+                          ...prev,
+                          bgHex: e.target.value,
+                        }))
+                      }
+                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                    />
+                  </label>
+                </div>
+
+                <Op1EncoderDial
+                  label="MARGIN"
+                  value={styleConfig.marginModules}
+                  min={1}
+                  max={6}
+                  step={1}
+                  defaultValue={2}
+                  unit="m"
+                  channel="orange"
+                  onChange={(next) =>
+                    setStyleConfig((prev) => ({
+                      ...prev,
+                      marginModules: next,
+                    }))
+                  }
+                />
+              </div>
+
+              {/* Error Correction & Center Logo */}
+              <div className="flex items-center justify-between border-t border-[var(--rule)] pt-3 font-mono text-xs">
+                <span className="text-[var(--muted-ink)]">ECC</span>
                 <div className="flex gap-1">
                   {(["L", "M", "Q", "H"] as const).map((lvl) => (
                     <button
                       key={lvl}
                       type="button"
-                      onClick={() => setEcc(lvl)}
-                      className={`border px-2.5 py-1 ${
-                        (logoBitmap ? "H" : ecc) === lvl
-                          ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                          : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                      onClick={() =>
+                        setStyleConfig((prev) => ({ ...prev, ecc: lvl }))
+                      }
+                      className={`rounded-[6px] border px-2.5 py-1 text-[11px] ${
+                        (logoBitmap ? "H" : styleConfig.ecc) === lvl
+                          ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                          : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
                       }`}
                     >
                       {lvl}
@@ -405,10 +535,10 @@ export function QrFaviconStudio() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#e5e5e5] pt-3 font-mono text-xs">
-                <span>Center logo (optional)</span>
+              <div className="flex items-center justify-between border-t border-[var(--rule)] pt-3 font-mono text-xs">
+                <span className="text-[var(--muted-ink)]">Center logo</span>
                 <div className="flex items-center gap-2">
-                  <label className="cursor-pointer border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1 hover:border-[#000000]">
+                  <label className="cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 text-[11px] hover:border-[var(--ink)]">
                     <span>Upload PNG</span>
                     <input
                       type="file"
@@ -430,7 +560,7 @@ export function QrFaviconStudio() {
                         logoBitmap.close();
                         setLogoBitmap(null);
                       }}
-                      className="text-[#d71921] underline"
+                      className="text-[var(--highlight)] underline"
                     >
                       Clear
                     </button>
@@ -439,45 +569,66 @@ export function QrFaviconStudio() {
               </div>
             </div>
 
-            <div className="space-y-4 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-5 lg:col-span-6">
-              <div className="flex items-center justify-between font-mono text-xs">
-                <span>Live QR Preview</span>
-                <span
-                  className={`px-2 py-0.5 ${
-                    qrContrast >= 4.5
-                      ? "bg-[#000000] text-[#ffffff]"
-                      : "bg-[#d71921] text-[#ffffff]"
-                  }`}
-                >
-                  Contrast {qrContrast}:1{" "}
-                  {qrContrast >= 4.5 ? "(Scannable)" : "(Low Contrast)"}
-                </span>
-              </div>
+            {/* Center Artboard */}
+            <div className="space-y-4 lg:col-span-5">
+              <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-4">
+                <div className="mb-3 flex items-center justify-between font-mono text-[11px]">
+                  <span className="uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+                    Live Scannable Preview
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
+                      qrContrast >= 4.5
+                        ? "bg-[var(--op-green)] text-[#fbf8f3]"
+                        : "bg-[var(--highlight)] text-[#fbf8f3]"
+                    }`}
+                  >
+                    Contrast {qrContrast}:1{" "}
+                    {qrContrast >= 4.5 ? "(Scannable)" : "(Low Contrast)"}
+                  </span>
+                </div>
 
-              <div className="flex justify-center border border-[#d4d4d4] bg-[#ffffff] p-4">
-                <canvas
-                  ref={qrCanvasRef}
-                  data-theme-preserve="true"
-                  className="h-64 w-64 border border-[#e5e5e5]"
-                />
-              </div>
+                <div className="flex justify-center rounded-[10px] border border-[var(--rule)] bg-[var(--card)] p-6">
+                  <canvas
+                    ref={qrCanvasRef}
+                    data-theme-preserve="true"
+                    className="h-64 w-64 rounded-[8px] border border-[var(--rule)] shadow-[0_6px_18px_rgba(31,26,20,0.08)]"
+                  />
+                </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleDownloadQrPng()}
-                  className="dittoh-btn border border-[#000000] bg-[#000000] py-2.5 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
-                >
-                  Download PNG (512px)
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadQrSvg}
-                  className="dittoh-btn border border-[#000000] bg-[#ffffff] py-2.5 font-mono text-xs text-[#000000] hover:bg-[#f4f4f4]"
-                >
-                  Download Vector SVG
-                </button>
+                <div className="mt-4 flex flex-col items-center gap-3">
+                  <BottomExportDock
+                    primaryLabel={`Download ${quality} PNG`}
+                    onDownload={handleDownloadQrPng}
+                    downloading={exportingQr}
+                    onCopy={handleCopyQrPng}
+                    copied={copiedQr}
+                    quality={quality}
+                    onQualityChange={setQuality}
+                    handoffFiles={exportedQrFile ? [exportedQrFile] : []}
+                    sourceToolId="design-assets"
+                    handoffTargets={qrHandoffTargets}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleDownloadQrSvg}
+                    className="font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
+                  >
+                    Download Vector SVG
+                  </button>
+                </div>
               </div>
+            </div>
+
+            {/* Right: 16 Visual QR Presets */}
+            <div className="lg:col-span-3">
+              <VisualPresetRail
+                title="QR Styles"
+                presets={railItems}
+                selectedId={selectedPresetId}
+                onSelect={applyPreset}
+                scrollable
+              />
             </div>
           </div>
         ) : (
@@ -495,15 +646,15 @@ export function QrFaviconStudio() {
             />
 
             {faviconPreviews.length > 0 && (
-              <div className="space-y-5 rounded-[2px] border border-[#000000] bg-[#ffffff] p-5">
+              <div className="space-y-5 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono text-xs font-medium uppercase">
+                  <span className="font-mono text-xs font-medium uppercase text-[var(--ink)]">
                     Generated 6 Sizes + manifest.webmanifest
                   </span>
                   <button
                     type="button"
                     onClick={() => void handleDownloadFaviconZip()}
-                    className="dittoh-btn border border-[#000000] bg-[#000000] px-4 py-2 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
                   >
                     Download Complete ZIP Bundle
                   </button>
@@ -513,22 +664,22 @@ export function QrFaviconStudio() {
                   {faviconPreviews.map((item) => (
                     <div
                       key={item.size}
-                      className="flex flex-col items-center gap-2 border border-[#e5e5e5] bg-[#f4f4f4] p-3"
+                      className="flex flex-col items-center gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--panel)] p-3"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.url}
                         alt={item.name}
-                        className="h-12 w-12 border border-[#d4d4d4] bg-[#ffffff] object-contain"
+                        className="h-12 w-12 rounded-[4px] border border-[var(--rule)] bg-[#ffffff] object-contain"
                       />
-                      <span className="font-mono text-[10px] text-[#000000]">
+                      <span className="font-mono text-[10px] text-[var(--ink)]">
                         {item.size}x{item.size}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="space-y-2 border-t border-[#e5e5e5] pt-4">
+                <div className="space-y-2 border-t border-[var(--rule)] pt-4">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span>HTML Head Tags</span>
                     <button
@@ -538,12 +689,12 @@ export function QrFaviconStudio() {
                         setCopiedHtml(true);
                         window.setTimeout(() => setCopiedHtml(false), 1500);
                       }}
-                      className="underline"
+                      className="text-[var(--highlight)] underline"
                     >
-                      {copiedHtml ? "Copied!" : "Copy HTML"}
+                      {copiedHtml ? "Copied" : "Copy HTML"}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto border border-[#d4d4d4] bg-[#f4f4f4] p-3 font-mono text-[11px] text-[#000000]">
+                  <pre className="overflow-x-auto rounded-[8px] border border-[var(--rule)] bg-[var(--panel)] p-3 font-mono text-[11px] text-[var(--ink)]">
                     {htmlSnippet}
                   </pre>
                 </div>

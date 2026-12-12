@@ -1,6 +1,11 @@
 import { hexToRgb } from "@/lib/design/colour-engine";
 
-export type PrintFxMode = "halftone" | "risograph" | "bayer-dither" | "atkinson";
+export type PrintFxMode =
+  | "halftone"
+  | "risograph"
+  | "bayer-dither"
+  | "atkinson"
+  | "stipple";
 
 export interface PrintFxOptions {
   mode: PrintFxMode;
@@ -11,6 +16,7 @@ export interface PrintFxOptions {
   paperHex: string;
   misalignPx: number;
   grainAmount: number;
+  dotAngleDeg?: number;
 }
 
 const BAYER_4X4 = [
@@ -61,33 +67,87 @@ export function renderPrintFxRgba(
   }
 
   const cell = Math.max(2, Math.min(24, Math.round(options.cellSize)));
+  const angleDeg = options.dotAngleDeg ?? 0;
 
   if (options.mode === "halftone") {
-    for (let cy = 0; cy < height; cy += cell) {
-      for (let cx = 0; cx < width; cx += cell) {
-        let sum = 0;
-        let count = 0;
-        const maxY = Math.min(height, cy + cell);
-        const maxX = Math.min(width, cx + cell);
-        for (let y = cy; y < maxY; y++) {
-          for (let x = cx; x < maxX; x++) {
-            sum += lumaAt(sourceRgba, width, x, y);
-            count += 1;
+    if (angleDeg === 0) {
+      for (let cy = 0; cy < height; cy += cell) {
+        for (let cx = 0; cx < width; cx += cell) {
+          let sum = 0;
+          let count = 0;
+          const maxY = Math.min(height, cy + cell);
+          const maxX = Math.min(width, cx + cell);
+          for (let y = cy; y < maxY; y++) {
+            for (let x = cx; x < maxX; x++) {
+              sum += lumaAt(sourceRgba, width, x, y);
+              count += 1;
+            }
+          }
+          const lum = applyContrast01(sum / Math.max(1, count), options.contrast);
+          const darkness = 1 - lum;
+          const radius = cell * 0.56 * Math.sqrt(darkness);
+          const midX = cx + cell / 2;
+          const midY = cy + cell / 2;
+          const r2 = radius * radius;
+
+          for (let y = cy; y < maxY; y++) {
+            for (let x = cx; x < maxX; x++) {
+              const dx = x + 0.5 - midX;
+              const dy = y + 0.5 - midY;
+              if (dx * dx + dy * dy <= r2) {
+                const idx = (y * width + x) * 4;
+                out[idx] = ink1.r;
+                out[idx + 1] = ink1.g;
+                out[idx + 2] = ink1.b;
+              }
+            }
           }
         }
-        const lum = applyContrast01(sum / Math.max(1, count), options.contrast);
-        const darkness = 1 - lum;
-        const radius = (cell * 0.56) * Math.sqrt(darkness);
-        const midX = cx + cell / 2;
-        const midY = cy + cell / 2;
-        const r2 = radius * radius;
+      }
+    } else {
+      const rad = (angleDeg * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const halfW = width * 0.5;
+      const halfH = height * 0.5;
 
-        for (let y = cy; y < maxY; y++) {
-          for (let x = cx; x < maxX; x++) {
-            const dx = x + 0.5 - midX;
-            const dy = y + 0.5 - midY;
-            if (dx * dx + dy * dy <= r2) {
-              const idx = (y * width + x) * 4;
+      for (let y = 0; y < height; y++) {
+        const dy0 = y - halfH;
+        for (let x = 0; x < width; x++) {
+          const dx0 = x - halfW;
+          const rx = dx0 * cosA - dy0 * sinA;
+          const ry = dx0 * sinA + dy0 * cosA;
+          const gx = Math.floor(rx / cell) * cell + cell * 0.5;
+          const gy = Math.floor(ry / cell) * cell + cell * 0.5;
+          const sx = Math.max(0, Math.min(width - 1, Math.round(gx * cosA + gy * sinA + halfW)));
+          const sy = Math.max(0, Math.min(height - 1, Math.round(-gx * sinA + gy * cosA + halfH)));
+          const lum = applyContrast01(lumaAt(sourceRgba, width, sx, sy), options.contrast);
+          const radius = cell * 0.56 * Math.sqrt(1 - lum);
+          const ddx = rx - gx;
+          const ddy = ry - gy;
+          if (ddx * ddx + ddy * ddy <= radius * radius) {
+            const idx = (y * width + x) * 4;
+            out[idx] = ink1.r;
+            out[idx + 1] = ink1.g;
+            out[idx + 2] = ink1.b;
+          }
+        }
+      }
+    }
+  } else if (options.mode === "stipple") {
+    const scale = Math.max(1, Math.min(6, Math.round(cell / 3)));
+    for (let y = 0; y < height; y += scale) {
+      for (let x = 0; x < width; x += scale) {
+        const lum = applyContrast01(lumaAt(sourceRgba, width, x, y), options.contrast);
+        const h1 = Math.sin((x + 17) * 127.1 + (y + 31) * 311.7) * 43758.5453;
+        const h2 = Math.sin((x + 53) * 269.5 + (y + 11) * 183.3) * 24634.6345;
+        const hash = ((h1 - Math.floor(h1)) + (h2 - Math.floor(h2))) * 0.5;
+        if (1 - lum > hash) {
+          const maxY = Math.min(height, y + scale);
+          const maxX = Math.min(width, x + scale);
+          for (let py = y; py < maxY; py++) {
+            for (let px = x; px < maxX; px++) {
+              const idx = (py * width + px) * 4;
               out[idx] = ink1.r;
               out[idx + 1] = ink1.g;
               out[idx + 2] = ink1.b;

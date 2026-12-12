@@ -6,17 +6,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IconCloseCross,
   IconDownloadBox,
-  IconPause,
-  IconPlay,
   IconUploadGrid,
 } from "@/components/BrandMark";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { AsciiControlsPanel } from "@/components/studio/AsciiControlsPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { sanitizeDownloadFilename } from "@/lib/ascii/exporters";
 import { applyRecipeToSettings, DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
 import { cloneAsciiSettings } from "@/lib/ascii/storage";
 import { reportStudioTelemetry } from "@/lib/ascii/telemetry-client";
 import type { AsciiConversionSettings, AsciiGridResult } from "@/lib/ascii/types";
+import {
+  applyAsciiVisualPreset,
+  getAsciiVisualPresetById,
+  toAsciiVisualRailItems,
+} from "@/lib/ascii/visual-presets";
 import {
   DEFAULT_GIF_EXPORT_MAX_DURATION_SEC,
   DEFAULT_MAX_VIDEO_DURATION_SEC,
@@ -103,7 +109,21 @@ export function VideoAsciiWorkspace({
   const [asciiSettings, setAsciiSettings] = useState<AsciiConversionSettings>(() =>
     cloneAsciiSettings(DEFAULT_ASCII_SETTINGS)
   );
+  const [selectedVisualPresetId, setSelectedVisualPresetId] =
+    useState<string>("classic-paper");
   const [settingsEpoch, setSettingsEpoch] = useState(0);
+
+  const videoVisualPresets = useMemo(() => toAsciiVisualRailItems(), []);
+
+  const handleSelectVisualPreset = useCallback((presetId: string) => {
+    const preset = getAsciiVisualPresetById(presetId);
+    if (!preset) {
+      return;
+    }
+    setSelectedVisualPresetId(preset.id);
+    setAsciiSettings((prev) => applyAsciiVisualPreset(prev, preset));
+    setSettingsEpoch((prev) => prev + 1);
+  }, []);
 
   const [outputFormat, setOutputFormat] = useState<VideoExportFormat>("mp4");
   const [targetFps, setTargetFps] = useState<number>(DEFAULT_MP4_EXPORT_MAX_FPS);
@@ -707,7 +727,76 @@ export function VideoAsciiWorkspace({
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-4 lg:col-span-5">
-              <div className="border border-[#d4d4d4] bg-[#ffffff] p-4">
+              <VisualPresetRail
+                title="ASCII Video Looks"
+                presets={videoVisualPresets}
+                selectedId={selectedVisualPresetId}
+                onSelect={handleSelectVisualPreset}
+                columns={3}
+                scrollable
+              />
+
+              <Op1EncoderStrip
+                heading="Motion Encoders"
+                dials={[
+                  {
+                    label: "COLS",
+                    channel: "orange",
+                    value: asciiSettings.columns,
+                    min: 40,
+                    max: 160,
+                    step: 4,
+                    defaultValue: 96,
+                    onChange: (next) =>
+                      setAsciiSettings((prev) => ({ ...prev, columns: next })),
+                  },
+                  {
+                    label: "FPS",
+                    channel: "blue",
+                    value: targetFps,
+                    min: 6,
+                    max: 12,
+                    step: 2,
+                    defaultValue: DEFAULT_MP4_EXPORT_MAX_FPS,
+                    onChange: (next) => setTargetFps(next),
+                  },
+                  {
+                    label: "BLEND",
+                    channel: "green",
+                    value: Math.round(consistency.temporalSmoothing * 100),
+                    min: 0,
+                    max: 75,
+                    step: 5,
+                    defaultValue: Math.round(
+                      DEFAULT_FRAME_CONSISTENCY.temporalSmoothing * 100
+                    ),
+                    unit: "%",
+                    onChange: (next) =>
+                      setConsistency((prev) => ({
+                        ...prev,
+                        temporalSmoothing: Number((next / 100).toFixed(2)),
+                      })),
+                  },
+                  {
+                    label: "LOCK",
+                    channel: "ochre",
+                    value: Math.round(consistency.hysteresisThreshold * 1000),
+                    min: 0,
+                    max: 100,
+                    step: 5,
+                    defaultValue: Math.round(
+                      DEFAULT_FRAME_CONSISTENCY.hysteresisThreshold * 1000
+                    ),
+                    onChange: (next) =>
+                      setConsistency((prev) => ({
+                        ...prev,
+                        hysteresisThreshold: Number((next / 1000).toFixed(3)),
+                      })),
+                  },
+                ]}
+              />
+
+              <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
                 <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
                   <p className="text-sm font-medium text-[#000000]">
                     Clip settings
@@ -1064,20 +1153,14 @@ export function VideoAsciiWorkspace({
               <div className="border border-[#d4d4d4] bg-[#ffffff] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5] pb-3">
                   <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((prev) => !prev)}
-                      className="dittoh-btn border border-[#000000] bg-[#000000] px-3.5 py-2 text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
-                    >
-                      {isPlaying ? (
-                        <IconPause className="h-3.5 w-3.5" />
-                      ) : (
-                        <IconPlay className="h-3.5 w-3.5" />
-                      )}
-                      <span>{isPlaying ? "Pause" : "Play"}</span>
-                    </button>
+                    <AnimateReplayPill
+                      playing={isPlaying}
+                      onToggle={() => setIsPlaying((prev) => !prev)}
+                      idleLabel={`Play · ${currentOptions.targetFps}fps`}
+                      playingLabel="Playing"
+                    />
 
-                    <span className="font-mono text-xs text-[#525252]">
+                    <span className="font-mono text-xs text-[var(--muted-ink)]">
                       Frame {previewIndex + 1} / {frames.length}
                     </span>
                   </div>

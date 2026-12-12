@@ -93,6 +93,28 @@ describe("UI shell configuration and negative design constraints", () => {
     expect(globalsCss).toContain(".dittoh-grain");
   });
 
+  it("enforces petergyang/no-ai-slop copy guardrails across home and studio UI components", () => {
+    const bannedBuzzwords =
+      /\b(delve|tapestry|realm|beacon|paradigm shift|game changer|supercharge|ever-evolving|transformative|paramount|multifaceted)\b/i;
+    const targets = [
+      path.resolve(import.meta.dirname, "../src/components/home"),
+      path.resolve(import.meta.dirname, "../src/components/studio"),
+      path.resolve(import.meta.dirname, "../src/components/MinimalHomeHero.tsx"),
+    ];
+
+    const files = targets.flatMap((target) =>
+      fs.statSync(target).isDirectory() ? collectSourceFiles(target) : [target]
+    );
+
+    expect(files.length).toBeGreaterThan(5);
+    for (const file of files) {
+      const content = fs.readFileSync(file, "utf8");
+      expect(content, `AI-slop buzzword found in ${file}`).not.toMatch(
+        bannedBuzzwords
+      );
+    }
+  });
+
   it("ships a valid Nothing-palette geometric SVG favicon", () => {
     const iconPath = path.resolve(import.meta.dirname, "../src/app/icon.svg");
     const svg = fs.readFileSync(iconPath, "utf8");

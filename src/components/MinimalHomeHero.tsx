@@ -164,10 +164,10 @@ export function MinimalHomeHero() {
                 transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
                 className="font-editorial text-5xl font-light leading-[1.03] tracking-tight text-[var(--ink)] sm:text-6xl md:text-7xl"
               >
-                <span>Make It Locally.</span>
+                <span>Edit video, PDFs,</span>
                 <br />
                 <span className="italic text-[var(--highlight)]">
-                  Own Every Export.
+                  and docs locally.
                 </span>
               </motion.h1>
 
@@ -177,7 +177,7 @@ export function MinimalHomeHero() {
                 transition={{ duration: 0.36, delay: 0.12, ease: EASE_OUT_EXPO }}
                 className="max-w-2xl text-base leading-relaxed text-[var(--muted-ink)] sm:text-lg"
               >
-                No accounts. No watermarks. No cloud queues. Drop a file, dial tactile hardware controls, and export at 4K right in your browser.
+                Transcribe speech with on-device Whisper, remove backgrounds with U-2-Net, convert 13 document formats to Markdown, and export HD, 2K, or 4K directly in your browser.
               </motion.p>
             </div>
 
