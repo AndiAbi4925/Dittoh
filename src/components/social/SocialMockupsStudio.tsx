@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { SocialMockupControls } from "@/components/social/SocialMockupControls";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
@@ -45,6 +46,7 @@ export function SocialMockupsStudio() {
   }, []);
   const [avatarEpoch, setAvatarEpoch] = useState<number>(0);
   const [hasAvatar, setHasAvatar] = useState<boolean>(false);
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
   );
@@ -98,13 +100,35 @@ export function SocialMockupsStudio() {
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    renderSocialMockupToCanvas(canvas, config, {
-      includeBackdrop: true,
-      outputWidthPx: 1080,
-      outputHeightPx: 720,
-      avatarCanvas: avatarCanvasRef.current,
-    });
-  }, [avatarEpoch, config]);
+    if (!isAnimating) {
+      renderSocialMockupToCanvas(canvas, config, {
+        includeBackdrop: true,
+        outputWidthPx: 1080,
+        outputHeightPx: 720,
+        avatarCanvas: avatarCanvasRef.current,
+      });
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const loopMs = 1900;
+
+    const tick = (now: number) => {
+      const phase01 = ((now - start) % loopMs) / loopMs;
+      renderSocialMockupToCanvas(canvas, config, {
+        includeBackdrop: true,
+        outputWidthPx: 1080,
+        outputHeightPx: 720,
+        animationPhase01: phase01,
+        avatarCanvas: avatarCanvasRef.current,
+      });
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [avatarEpoch, config, isAnimating]);
 
   return (
     <StudioShell
@@ -198,6 +222,14 @@ export function SocialMockupsStudio() {
                 ref={previewCanvasRef}
                 className="aspect-[3/2] h-auto w-full object-contain"
               />
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+                <AnimateReplayPill
+                  playing={isAnimating}
+                  onToggle={() => setIsAnimating((prev) => !prev)}
+                  idleLabel="Animate Entrance"
+                  playingLabel="Looping"
+                />
+              </div>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
