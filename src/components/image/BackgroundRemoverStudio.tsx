@@ -168,7 +168,12 @@ export function BackgroundRemoverStudio() {
     setLastFile(new File([blob], outName, { type: mime }));
   };
 
-  const handoffTargets = ["image-compress", "pdf-from-image", "ascii-photo"]
+  const handoffTargets = [
+    "image-sticker",
+    "image-compress",
+    "pdf-from-image",
+    "ascii-photo",
+  ]
     .map((id) => getToolById(id))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
