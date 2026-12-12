@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HandoffBar, StudioShell } from "@/components/StudioShell";
+import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { BottomExportDock } from "@/components/studio/BottomExportDock";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import type { ExportQualityTier } from "@/lib/design/tokens-v4";
+import {
+  canvasToPngBlob,
+  copyCanvasToClipboard,
+} from "@/lib/media/canvas-export";
 import {
   renderPrintFxRgba,
   type PrintFxMode,
@@ -37,6 +44,9 @@ export function HalftonePrintStudio() {
     ...INITIAL_PRESET.options,
   });
   const [exportedFile, setExportedFile] = useState<File | null>(null);
+  const [quality, setQuality] = useState<ExportQualityTier>("4K");
+  const [exporting, setExporting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const railItems = useMemo(() => toPrintFxVisualRailItems(), []);
 
@@ -130,14 +140,27 @@ export function HalftonePrintStudio() {
   const handleDownload = async () => {
     const canvas = canvasRef.current;
     if (!canvas || !sourcePixels) return;
-    const blob = await new Promise<Blob | null>((res) =>
-      canvas.toBlob(res, "image/png")
-    );
-    if (!blob) return;
-    const stem = sanitizePdfStem(sourceFile?.name ?? "dittoh-print-fx", "dittoh");
-    const name = `${stem}-${options.mode}.png`;
-    triggerBlobDownload(blob, name);
-    setExportedFile(new File([blob], name, { type: "image/png" }));
+    setExporting(true);
+    try {
+      const blob = await canvasToPngBlob(canvas, quality, options.mode === "bayer-dither" || options.mode === "atkinson");
+      if (!blob) return;
+      const stem = sanitizePdfStem(sourceFile?.name ?? "dittoh-print-fx", "dittoh");
+      const name = `${stem}-${options.mode}-${quality.toLowerCase()}.png`;
+      triggerBlobDownload(blob, name);
+      setExportedFile(new File([blob], name, { type: "image/png" }));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas || !sourcePixels) return;
+    const ok = await copyCanvasToClipboard(canvas, quality);
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }
   };
 
   const handoffTargets = ["image-compress", "pdf-from-image", "print-zine"]
@@ -228,7 +251,61 @@ export function HalftonePrintStudio() {
             </label>
           </div>
 
-          <div className="space-y-2.5 border-t border-[var(--rule)] pt-3 font-mono text-xs">
+          <div className="space-y-3 border-t border-[var(--rule)] pt-3 font-mono text-xs">
+            <Op1EncoderStrip
+              heading="OP-1 Print Dials"
+              compact
+              dials={[
+                {
+                  label: "PITCH",
+                  value: options.cellSize,
+                  min: 3,
+                  max: 24,
+                  step: 1,
+                  defaultValue: 8,
+                  unit: "px",
+                  channel: "orange",
+                  onChange: (next) =>
+                    setOptions((prev) => ({ ...prev, cellSize: next })),
+                },
+                {
+                  label: "ANGLE",
+                  value: options.dotAngleDeg ?? 45,
+                  min: 0,
+                  max: 90,
+                  step: 5,
+                  defaultValue: 45,
+                  unit: "d",
+                  channel: "blue",
+                  onChange: (next) =>
+                    setOptions((prev) => ({ ...prev, dotAngleDeg: next })),
+                },
+                {
+                  label: "GRAIN",
+                  value: options.grainAmount,
+                  min: 0,
+                  max: 40,
+                  step: 2,
+                  defaultValue: 12,
+                  channel: "green",
+                  onChange: (next) =>
+                    setOptions((prev) => ({ ...prev, grainAmount: next })),
+                },
+                {
+                  label: "SHIFT",
+                  value: options.misalignPx,
+                  min: 0,
+                  max: 8,
+                  step: 1,
+                  defaultValue: 2,
+                  unit: "px",
+                  channel: "ochre",
+                  onChange: (next) =>
+                    setOptions((prev) => ({ ...prev, misalignPx: next })),
+                },
+              ]}
+            />
+
             <div className="space-y-1">
               <div className="flex justify-between text-[11px]">
                 <label htmlFor="fx-contrast">Contrast</label>
@@ -249,19 +326,10 @@ export function HalftonePrintStudio() {
                 className="w-full accent-[var(--highlight)]"
               />
             </div>
-
-            <button
-              type="button"
-              disabled={!sourcePixels}
-              onClick={() => void handleDownload()}
-              className="dittoh-btn w-full rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight)] py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
-            >
-              Download Print FX PNG
-            </button>
           </div>
         </div>
 
-        {/* Center: Live Artboard + Upload */}
+        {/* Center: Live Artboard + Bottom Export Dock + Upload */}
         <div className="space-y-4 lg:col-span-6">
           <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
             <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
@@ -283,6 +351,22 @@ export function HalftonePrintStudio() {
             </div>
           </div>
 
+          <div className="flex justify-center">
+            <BottomExportDock
+              primaryLabel={`Download ${quality} PNG`}
+              onDownload={handleDownload}
+              downloading={exporting}
+              downloadDisabled={!sourcePixels}
+              onCopy={handleCopy}
+              copied={copied}
+              quality={quality}
+              onQualityChange={setQuality}
+              handoffFiles={exportedFile ? [exportedFile] : []}
+              sourceToolId="image-halftone"
+              handoffTargets={handoffTargets}
+            />
+          </div>
+
           <PdfDropzone
             accept="image/png,image/jpeg,image/webp"
             label={
@@ -294,14 +378,6 @@ export function HalftonePrintStudio() {
             buttonLabel={sourceFile ? "Replace Photo" : "Choose Photo"}
             onFiles={(files) => void loadPhoto(files)}
           />
-
-          {exportedFile && (
-            <HandoffBar
-              files={[exportedFile]}
-              sourceToolId="image-halftone"
-              targets={handoffTargets}
-            />
-          )}
         </div>
 
         {/* Right: 18-Preset Visual Rail */}
