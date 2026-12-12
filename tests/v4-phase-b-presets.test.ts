@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { computeWcagContrast } from "@/lib/design/colour-engine";
+import {
+  QR_VISUAL_PRESETS,
+  getQrPresetById,
+  renderStylizedQrToSvg,
+  toQrVisualRailItems,
+} from "@/lib/design/qr-presets";
 import {
   computeScaledDimensions,
   qualityTierToMaxEdge,
@@ -77,5 +84,25 @@ describe("Phase B export tiers and halftone visual presets", () => {
     });
     expect(stippled.length).toBe(w * h * 4);
     expect(stippled.some((b, idx) => idx % 4 === 0 && b < 100)).toBe(true);
+  });
+
+  it("verifies all 16 stylized QR presets pass 4.5:1 WCAG scannability contrast and generate valid SVGs", () => {
+    expect(QR_VISUAL_PRESETS.length).toBe(16);
+    expect(toQrVisualRailItems().length).toBe(16);
+
+    for (const preset of QR_VISUAL_PRESETS) {
+      const ratio = computeWcagContrast(
+        preset.config.fgHex,
+        preset.config.bgHex
+      );
+      expect(ratio, `${preset.id} contrast ratio`).toBeGreaterThanOrEqual(4.5);
+    }
+
+    const op1 = getQrPresetById("op1-warm-paper");
+    expect(op1).toBeDefined();
+    const svg = renderStylizedQrToSvg("https://dittoh.vercel.app", op1!.config);
+    expect(svg).toContain("<svg");
+    expect(svg).toContain(op1!.config.fgHex);
+    expect(svg).toContain(op1!.config.eyeAccentHex);
   });
 });
