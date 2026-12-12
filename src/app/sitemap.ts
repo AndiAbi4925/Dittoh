@@ -20,6 +20,7 @@ const PUBLIC_PATHS: ReadonlyArray<{
   { path: "/studio/pdf/security", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/docs/to-markdown", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/image/background", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/image/sticker", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/image/compress", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/image/exif", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/video/captions", changeFrequency: "weekly", priority: 0.85 },
