@@ -210,7 +210,7 @@ export function FlagshipSpotlightsSection() {
               <div className="pt-1">
                 <Link
                   href={item.href}
-                  className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--highlight)] px-4 py-2.5 text-sm font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
+                  className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] bg-[var(--highlight)] px-4 py-2.5 text-sm font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
                 >
                   <span>{item.cta}</span>
                   <IconSendPipe className="h-3.5 w-3.5" />

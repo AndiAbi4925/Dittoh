@@ -144,7 +144,7 @@ export function ToolsDirectoryClient() {
                         )}
                       </div>
 
-                      <h3 className="font-editorial text-2xl font-light leading-snug text-[var(--ink)]">
+                      <h3 className="font-editorial text-2xl font-normal leading-snug text-[var(--ink)]">
                         {tool.title}
                       </h3>
                       <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
@@ -182,7 +182,7 @@ export function ToolsDirectoryClient() {
                     <span className="inline-block rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--muted-ink)]">
                       Phase {tool.phase}
                     </span>
-                    <h3 className="font-editorial text-xl font-light text-[var(--ink)]">
+                    <h3 className="font-editorial text-xl font-normal text-[var(--ink)]">
                       {tool.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-[var(--muted-ink)]">

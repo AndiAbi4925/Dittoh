@@ -64,7 +64,7 @@ export function ArchitecturalStudioGrid({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onTabChange(tab.id)}
-                  className={`rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -79,16 +79,16 @@ export function ArchitecturalStudioGrid({
 
         {tools.length === 0 ? (
           <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-10 text-center">
-            <p className="font-editorial text-2xl font-light text-[var(--ink)]">
+            <p className="font-editorial text-2xl font-normal text-[var(--ink)]">
               No studios match that query.
             </p>
             {hasActiveSearch && onResetSearch && (
               <button
                 type="button"
                 onClick={onResetSearch}
-                className="mt-4 rounded-[6px] border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--paper)]"
+                className="dittoh-btn mt-4 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[var(--paper)]"
               >
-                Show all studios
+                Show All Studios
               </button>
             )}
           </div>
@@ -121,7 +121,7 @@ export function ArchitecturalStudioGrid({
                       </span>
                     </div>
 
-                    <h3 className="font-editorial text-2xl font-light leading-snug text-[var(--ink)]">
+                    <h3 className="font-editorial text-2xl font-normal leading-snug text-[var(--ink)]">
                       {tool.title}
                     </h3>
 
