@@ -96,17 +96,17 @@ export function GuideWalkthrough() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveIdx(index)}
-              className={`relative flex items-center gap-2 rounded-[2px] border px-3 py-2.5 text-left transition-colors ${
+              className={`relative flex items-center gap-2 rounded-[8px] border px-3 py-2.5 text-left transition-colors ${
                 active
-                  ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                  : "border-[#d4d4d4] bg-[#ffffff] text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                  : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
               }`}
             >
               <span
-                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] font-mono text-[11px] ${
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] font-mono text-[11px] font-semibold ${
                   active
-                    ? "bg-[#d71921] text-[#ffffff]"
-                    : "bg-[#f4f4f4] text-[#525252]"
+                    ? "bg-[var(--highlight)] text-[#fbf8f3]"
+                    : "bg-[var(--panel)] text-[var(--muted-ink)]"
                 }`}
               >
                 {step.number}
@@ -118,7 +118,7 @@ export function GuideWalkthrough() {
                 <motion.span
                   layoutId="guide-active-bar"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  className="absolute inset-x-0 -bottom-px h-[2px] bg-[#d71921]"
+                  className="absolute inset-x-0 -bottom-px h-[2px] bg-[var(--highlight)]"
                   aria-hidden="true"
                 />
               )}
@@ -136,10 +136,10 @@ export function GuideWalkthrough() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-          className="overflow-hidden rounded-[2px] border border-[#d4d4d4] bg-[#ffffff]"
+          className="dittoh-fade-group overflow-hidden rounded-[10px] border border-[var(--rule-strong)] bg-[var(--card)]"
         >
-          <div className="border-b border-[#e5e5e5] bg-[#f4f4f4] p-2 sm:p-3">
-            <div className="overflow-hidden rounded-[2px] border border-[#d4d4d4] bg-[#ffffff]">
+          <div className="border-b border-[var(--rule)] bg-[var(--panel)] p-2 sm:p-3">
+            <div className="overflow-hidden rounded-[6px] border border-[var(--rule)] bg-[var(--card)]">
               <Image
                 src={current.gifSrc}
                 alt={current.gifAlt}
@@ -154,16 +154,16 @@ export function GuideWalkthrough() {
 
           <div className="flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-end sm:p-6">
             <div className="max-w-xl space-y-2">
-              <p className="font-mono text-xs text-[#d71921]">
+              <p className="font-mono text-xs font-semibold text-[var(--highlight)]">
                 STEP {current.number} / {GUIDE_STEPS.length.toString().padStart(2, "0")}
               </p>
-              <h3 className="font-display text-2xl tracking-tight text-[#000000]">
+              <h3 className="font-editorial text-2xl font-normal tracking-tight text-[var(--ink)]">
                 {current.title}
               </h3>
-              <p className="text-sm leading-relaxed text-[#525252]">
+              <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
                 {current.summary}
               </p>
-              <p className="font-mono text-xs text-[#737373]">{current.tip}</p>
+              <p className="font-mono text-xs text-[var(--muted-ink)]">{current.tip}</p>
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -171,7 +171,7 @@ export function GuideWalkthrough() {
                 type="button"
                 disabled={activeIdx === 0}
                 onClick={() => setActiveIdx((prev) => Math.max(0, prev - 1))}
-                className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2.5 text-xs text-[#000000] hover:border-[#000000] disabled:opacity-40"
+                className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 text-xs text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
               >
                 Prev
               </button>
@@ -180,13 +180,13 @@ export function GuideWalkthrough() {
                 onClick={() =>
                   setActiveIdx((prev) => (prev + 1) % GUIDE_STEPS.length)
                 }
-                className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2.5 text-xs text-[#000000] hover:border-[#000000]"
+                className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 text-xs text-[var(--ink)] hover:border-[var(--ink)]"
               >
                 Next
               </button>
               <Link
                 href={current.ctaHref}
-                className="dittoh-btn border border-[#000000] bg-[#000000] px-4 py-2.5 text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2.5 text-xs text-[#fbf8f3] hover:opacity-90"
               >
                 {current.ctaLabel}
               </Link>
