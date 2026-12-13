@@ -7,7 +7,7 @@ interface SpotlightItem {
   body: string;
   href: string;
   cta: string;
-  kind: "whisper" | "cutout" | "docs" | "design";
+  kind: "whisper" | "cutout" | "docs" | "design" | "isometric";
   flip?: boolean;
 }
 
@@ -46,6 +46,14 @@ const SPOTLIGHTS: readonly SpotlightItem[] = [
     kind: "design",
     flip: true,
   },
+  {
+    channel: "CH 03 · ISOMETRIC DIAGRAM & EXPLODED PLATE LAB",
+    title: "Draft exploded isometric hardware and architecture plates",
+    body: "Compose 4-tone shaded slabs, knurled encoders, dial gauges, and live connecting buses in your browser. Orbit with OP-1 dials and export crisp Vector SVG, 4K PNG, or WebM loops.",
+    href: "/studio/design/isometric",
+    cta: "Open Isometric Lab",
+    kind: "isometric",
+  },
 ] as const;
 
 function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
@@ -61,10 +69,10 @@ function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
         </div>
 
         <div className="space-y-1">
-          <p className="font-editorial text-2xl font-light text-[#f5f1e8] sm:text-3xl">
+          <p className="font-editorial text-2xl font-normal text-[#f5f1e8] sm:text-3xl sm:font-light">
             Drop your clip. Whisper
           </p>
-          <p className="font-editorial text-2xl font-light italic text-[#e86b42] sm:text-3xl">
+          <p className="font-editorial text-2xl font-normal italic text-[#e86b42] sm:text-3xl sm:font-light">
             times every word locally.
           </p>
         </div>
@@ -102,7 +110,7 @@ function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
 
         <div
           data-theme-preserve="true"
-          className="flex flex-col items-center justify-center gap-1 rounded-[12px] border-4 border-[#fbf8f3] bg-[#1f1a14] px-6 py-5 text-center shadow-[0_8px_22px_rgba(31,26,20,0.14)]"
+          className="dittoh-shadow-md flex flex-col items-center justify-center gap-1 rounded-[12px] border-4 border-[#fbf8f3] bg-[#1f1a14] px-6 py-5 text-center"
         >
           <span className="font-mono text-sm font-bold tracking-[0.14em] text-[#fbf8f3]">
             ZERO CLOUD
@@ -143,6 +151,56 @@ function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
           <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-[#f5f1e8]">
             {`# Q4 Architecture\n- Parsed 100% locally\n- Tables intact\n- Ready for LLMs`}
           </pre>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "isometric") {
+    return (
+      <div className="dittoh-fade-group flex min-h-[260px] flex-col justify-between gap-4 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-6">
+        <div className="flex items-center justify-between font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em]">
+          <span className="text-[var(--ink)]">Fig 01</span>
+          <span className="text-[var(--muted-ink)]">EXPLODED SYSTEM STACK</span>
+        </div>
+
+        <svg
+          viewBox="0 0 280 132"
+          className="mx-auto h-36 w-full max-w-[260px] overflow-visible"
+          aria-hidden="true"
+        >
+          <polygon
+            points="140,74 224,102 140,126 56,102"
+            fill="var(--panel)"
+            stroke="var(--rule-strong)"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="140,48 210,72 140,94 70,72"
+            fill="var(--card)"
+            stroke="var(--ink)"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="140,18 198,38 140,58 82,38"
+            fill="var(--highlight-soft)"
+            stroke="var(--highlight)"
+            strokeWidth="1.5"
+          />
+          <line
+            x1="140"
+            y1="58"
+            x2="140"
+            y2="74"
+            stroke="var(--highlight)"
+            strokeWidth="1.2"
+            strokeDasharray="3 3"
+          />
+        </svg>
+
+        <div className="flex items-center justify-between border-t border-[var(--rule)] pt-2.5 font-mono text-[10.5px] font-medium text-[var(--muted-ink)]">
+          <span>6 STARTER ASSEMBLIES</span>
+          <span className="text-[var(--ink)]">SVG · 4K PNG · WEBM</span>
         </div>
       </div>
     );
