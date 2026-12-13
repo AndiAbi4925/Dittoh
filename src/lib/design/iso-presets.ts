@@ -122,9 +122,10 @@ export function toIsoVisualRailItems(): VisualPresetItem[] {
     id: preset.id,
     label: preset.label,
     subtitle: preset.subtitle,
-    swatchBg: preset.swatchBg,
-    swatchFg: preset.swatchFg,
-    swatchAccent: preset.swatchAccent,
+    bgHex: preset.swatchBg,
+    fgHex: preset.swatchFg,
+    accentHex: preset.swatchAccent,
     glyph: preset.glyph,
+    monoGlyph: true,
   }));
 }

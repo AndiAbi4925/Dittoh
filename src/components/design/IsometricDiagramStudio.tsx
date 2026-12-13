@@ -201,9 +201,10 @@ export function IsometricDiagramStudio() {
         <div className="min-w-0 space-y-4 lg:col-span-5">
           <VisualPresetRail
             title="Starter Assemblies"
-            items={presetItems}
-            activeId={selectedPresetId}
+            presets={presetItems}
+            selectedId={selectedPresetId}
             onSelect={handleSelectPreset}
+            columns={3}
           />
 
           <Op1EncoderStrip
