@@ -104,6 +104,8 @@ describe("UI shell configuration and negative design constraints", () => {
       path.resolve(import.meta.dirname, "../src/components/social"),
       path.resolve(import.meta.dirname, "../src/components/image"),
       path.resolve(import.meta.dirname, "../src/components/design"),
+      path.resolve(import.meta.dirname, "../src/components/guide"),
+      path.resolve(import.meta.dirname, "../src/components/iso"),
       path.resolve(import.meta.dirname, "../src/components/MinimalHomeHero.tsx"),
     ];
 
