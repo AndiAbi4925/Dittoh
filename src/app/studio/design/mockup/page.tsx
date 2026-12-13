@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { MockupCarouselStudio } from "@/components/design/MockupCarouselStudio";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function MockupCarouselPage() {
-  return <MockupCarouselStudio />;
+  return (
+    <Suspense fallback={null}>
+      <MockupCarouselStudio />
+    </Suspense>
+  );
 }
