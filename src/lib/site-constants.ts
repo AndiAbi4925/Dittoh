@@ -9,14 +9,35 @@ export interface NavItem {
 export const SITE_NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/tools", label: "Tools" },
+  { href: "/templates", label: "Templates" },
   { href: "/guide", label: "Guide" },
 ] as const;
 
 export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
+    href: "/templates",
+    label: "Creator Templates (24)",
+    description: "One-click starter recipes for widgets, stickers, chats, and charts",
+  },
+  {
     href: "/tools",
     label: "All Creative Tools",
     description: "Browse PDF, ASCII, and local offline studios",
+  },
+  {
+    href: "/studio/image/sticker",
+    label: "Sticker & Stamp Cutter Lab",
+    description: "Die-cut vinyl borders, postage teeth, and holographic foil seals",
+  },
+  {
+    href: "/studio/social/mockups",
+    label: "Social Mockups & Chat Stories",
+    description: "4K iOS widgets, thread cards, follow pills, and animated 9:16 chats",
+  },
+  {
+    href: "/studio/design/charts",
+    label: "Motion Charts & Data Cards",
+    description: "Animated bars, area curves, donuts, and KPI cards with SVG/WebM",
   },
   {
     href: "/studio/pdf",
