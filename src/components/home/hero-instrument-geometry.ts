@@ -65,6 +65,25 @@ export interface HeroDeckGeometry {
   leds: Flat[];
 }
 
+export function heroKnobPointerAt(
+  spec: HeroKnobCenter,
+  normalized01: number,
+  cam: Projection = HERO_DECK_CAM
+): string {
+  const ratio = Math.max(0, Math.min(1, normalized01));
+  const angle = (-135 + ratio * 270) * (Math.PI / 180);
+  const tipR = spec.radius * 0.78;
+  const innerR = spec.radius * 0.22;
+  const sx = Math.sin(angle);
+  const sy = -Math.cos(angle);
+  return lineOnTop(
+    [spec.cx + sx * innerR, spec.cy + sy * innerR],
+    [spec.cx + sx * tipR, spec.cy + sy * tipR],
+    spec.topZ + 0.15,
+    cam
+  );
+}
+
 export function buildHeroDeckGeometry(): HeroDeckGeometry {
   const cam = HERO_DECK_CAM;
 
