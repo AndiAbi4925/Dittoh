@@ -33,6 +33,7 @@ const PUBLIC_PATHS: ReadonlyArray<{
   { path: "/studio/social/mockups", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/social/chat", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/design/charts", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/studio/design/isometric", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/design/assets", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/print/zine", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/image/halftone", changeFrequency: "weekly", priority: 0.85 },
