@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChartDataEditor } from "@/components/design/ChartDataEditor";
 import { ChartStyleControls } from "@/components/design/ChartStyleControls";
+import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { DEFAULT_CHART_CONFIG } from "@/lib/design/chart-parser";
@@ -34,6 +35,7 @@ export function MotionChartsStudio() {
   const [config, setConfig] = useState<ChartConfig>(() =>
     applyChartPreset(DEFAULT_CHART_CONFIG, initialPreset)
   );
+  const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const railPresets = useMemo(() => toChartVisualRailItems(), []);
 
   const handleSelectPreset = useCallback((presetId: string) => {
@@ -55,8 +57,26 @@ export function MotionChartsStudio() {
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    renderMotionChartToCanvas(canvas, config, { phase01: 1 });
-  }, [config]);
+    if (!isAnimating) {
+      renderMotionChartToCanvas(canvas, config, { phase01: 1 });
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+    const holdMs = 700;
+    const cycleMs = config.durationMs + holdMs;
+
+    const tick = (now: number) => {
+      const elapsed = (now - start) % cycleMs;
+      const phase01 = Math.min(1, elapsed / config.durationMs);
+      renderMotionChartToCanvas(canvas, config, { phase01 });
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [config, isAnimating]);
 
   return (
     <StudioShell
@@ -153,6 +173,14 @@ export function MotionChartsStudio() {
                 ref={previewCanvasRef}
                 className="h-auto max-h-[580px] w-full object-contain"
               />
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+                <AnimateReplayPill
+                  playing={isAnimating}
+                  onToggle={() => setIsAnimating((prev) => !prev)}
+                  idleLabel="Animate · 60fps"
+                  playingLabel="Animating"
+                />
+              </div>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
