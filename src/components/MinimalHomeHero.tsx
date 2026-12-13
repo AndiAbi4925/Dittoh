@@ -10,6 +10,7 @@ import {
   type HomeFilter,
 } from "@/components/home/ArchitecturalStudioGrid";
 import { FlagshipSpotlightsSection } from "@/components/home/FlagshipSpotlightsSection";
+import { HeroInstrumentDeck } from "@/components/home/HeroInstrumentDeck";
 import { LocalManifestoSection } from "@/components/home/LocalManifestoSection";
 import { NoSlopComparisonSection } from "@/components/home/NoSlopComparisonSection";
 import { TemplatePreviewStrip } from "@/components/home/TemplatePreviewStrip";
@@ -183,17 +184,29 @@ export function MinimalHomeHero() {
               </motion.p>
             </div>
 
-            {/* Interactive OP-1 Four-Encoder Control Plate */}
+            {/* Live Isometric Instrument + OP-1 Four-Encoder Control Plate */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.38, delay: 0.16, ease: EASE_OUT_EXPO }}
-              className="hidden flex-col items-end gap-2 lg:col-span-4 lg:flex"
+              className="hidden flex-col items-end gap-2.5 lg:col-span-4 lg:flex"
             >
+              <HeroInstrumentDeck
+                dialSize={dialSize}
+                dialDpi={dialDpi}
+                dialFps={dialFps}
+                dialQuality={dialQuality}
+                onApplyProfile={(prof) => {
+                  setDialSize(prof.size);
+                  setDialDpi(prof.dpi);
+                  setDialFps(prof.fps);
+                  setDialQuality(prof.quality);
+                }}
+              />
               <Op1EncoderStrip
                 heading="OP-1 Control Channels"
                 compact
-                className="w-full max-w-[300px]"
+                className="w-full max-w-[320px]"
                 dials={[
                   {
                     label: "TYPE",
@@ -238,9 +251,6 @@ export function MinimalHomeHero() {
                   },
                 ]}
               />
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--op-green)]">
-                HD · 2K · 4K Unlocked
-              </span>
             </motion.div>
           </div>
 
