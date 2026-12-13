@@ -23,7 +23,7 @@ export function AnimateReplayPill({
       disabled={disabled}
       onClick={onToggle}
       aria-pressed={playing}
-      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-[0.06em] shadow-[0_4px_14px_rgba(31,26,20,0.06)] backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`dittoh-fade-group dittoh-shadow-sm inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] backdrop-blur-md transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         playing
           ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
           : "border-[var(--rule)] bg-[var(--pill)] text-[var(--ink)] hover:border-[var(--ink)]"
