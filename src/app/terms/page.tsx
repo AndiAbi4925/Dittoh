@@ -51,7 +51,7 @@ export default function TermsPage() {
       <div className="mx-auto max-w-4xl px-6 py-12 sm:py-16">
         <div className="border-b border-[var(--rule)] pb-8">
           <p className="font-mono text-xs font-medium text-[var(--muted-ink)]">
-            Effective 2026-11-15 / Updated 2026-12-14
+            Effective 2026-11-15 / Last updated: 2026-12-14
           </p>
           <h1 className="mt-3 font-editorial text-4xl font-light tracking-tight text-[var(--ink)] sm:text-5xl">
             Terms &amp; Conditions
