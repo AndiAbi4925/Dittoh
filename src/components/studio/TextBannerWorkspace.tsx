@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
@@ -73,16 +74,27 @@ function triggerBlobDownload(blob: Blob, name: string): void {
 }
 
 export function TextBannerWorkspace() {
-  const [banner, setBanner] = useState<BannerRenderSettings>(() => {
-    const initial = getBannerVisualPresetById("op1-shadow");
-    return initial
-      ? applyBannerVisualPreset(DEFAULT_BANNER_SETTINGS, initial)
-      : DEFAULT_BANNER_SETTINGS;
-  });
-  const [selectedPresetId, setSelectedPresetId] = useState<string>("op1-shadow");
-  const [effects, setEffects] = useState<AsciiEffectsConfig>({
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(() => {
+    const raw = searchParams.get("preset")?.trim().toLowerCase();
+    return (
+      (raw ? getBannerVisualPresetById(raw) : undefined) ??
+      getBannerVisualPresetById("op1-shadow")
+    );
+  }, [searchParams]);
+
+  const [banner, setBanner] = useState<BannerRenderSettings>(() =>
+    initialPreset
+      ? applyBannerVisualPreset(DEFAULT_BANNER_SETTINGS, initialPreset)
+      : DEFAULT_BANNER_SETTINGS
+  );
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    initialPreset?.id ?? "op1-shadow"
+  );
+  const [effects, setEffects] = useState<AsciiEffectsConfig>(() => ({
     ...DEFAULT_ASCII_EFFECTS,
-  });
+    ...(initialPreset?.effects ?? {}),
+  }));
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [animStep, setAnimStep] = useState<number>(0);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
