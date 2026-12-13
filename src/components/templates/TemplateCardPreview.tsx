@@ -86,7 +86,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
       )}
 
       {previewKind === "toast" && (
-        <div className="flex w-full max-w-[215px] items-center gap-2.5 rounded-[12px] border border-black/10 bg-white/95 p-2.5 text-[#141414] shadow-sm">
+        <div className="dittoh-fade-group dittoh-shadow-sm flex w-full max-w-[215px] items-center gap-2.5 rounded-[12px] border border-[#1f1a14]/10 bg-[#fbf8f3]/95 p-2.5 text-[#1f1a14]">
           <span
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] font-mono text-[10px] font-bold text-[#fbf8f3]"
             style={{ backgroundColor: accentHex }}
@@ -123,11 +123,12 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
 
       {previewKind === "diecut" && (
         <div
-          className="-rotate-3 rounded-[14px] border-4 px-5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.22)]"
+          className="dittoh-fade-group -rotate-3 rounded-[14px] border-4 px-5 py-3"
           style={{
             borderColor: "#fbf8f3",
             backgroundColor: accentHex,
             color: "#fbf8f3",
+            boxShadow: `0 10px 24px -6px ${accentHex}66, 0 2px 6px rgba(31, 26, 20, 0.16)`,
           }}
         >
           <span className="block font-mono text-sm font-bold tracking-[0.16em]">
@@ -141,7 +142,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
 
       {previewKind === "stamp" && (
         <div
-          className="rotate-2 rounded-[4px] border-2 border-dashed px-5 py-4 text-center shadow-sm"
+          className="dittoh-fade-group dittoh-shadow-sm rotate-2 rounded-[4px] border-2 border-dashed px-5 py-4 text-center"
           style={{ borderColor: accentHex }}
         >
           <span className="block font-mono text-[8px] font-bold tracking-[0.18em] opacity-70">
@@ -233,7 +234,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
       )}
 
       {previewKind === "mockup" && (
-        <div className="w-full max-w-[205px] overflow-hidden rounded-[8px] border border-current/20 bg-current/[0.06] shadow-sm">
+        <div className="dittoh-shadow-sm w-full max-w-[205px] overflow-hidden rounded-[8px] border border-current/20 bg-current/[0.06]">
           <div className="flex items-center gap-1 border-b border-current/15 px-2.5 py-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" />
             <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" />
@@ -304,15 +305,18 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
 
       {previewKind === "bubble" && (
         <div
-          className="rounded-[16px] px-4 py-2.5 text-xs font-medium text-white shadow-sm"
-          style={{ backgroundColor: accentHex }}
+          className="rounded-[16px] px-4 py-2.5 text-xs font-medium text-[#fbf8f3]"
+          style={{
+            backgroundColor: accentHex,
+            boxShadow: `0 8px 18px -4px ${accentHex}59`,
+          }}
         >
           Rendered locally in 3s
         </div>
       )}
 
       {recipe.animated && (
-        <span className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#fbf8f3] backdrop-blur-sm">
+        <span className="dittoh-fade-group absolute right-2 top-2 whitespace-nowrap rounded-full bg-[#1f1a14]/70 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#fbf8f3] backdrop-blur-sm">
           Motion
         </span>
       )}
