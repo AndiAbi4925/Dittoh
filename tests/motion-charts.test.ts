@@ -10,6 +10,14 @@ import {
   parseChartDataInput,
 } from "@/lib/design/chart-parser";
 import {
+  CHART_VISUAL_PRESETS,
+  applyChartPreset,
+  getChartPresetById,
+  resolveInitialChartPreset,
+  toChartVisualRailItems,
+} from "@/lib/design/chart-presets";
+import { renderChartToSvg } from "@/lib/design/chart-svg";
+import {
   CHART_KIND_OPTIONS,
   computeChartCanvasSize,
   sanitizeChartConfig,
@@ -64,5 +72,28 @@ describe("Motion Chart & Data Card Lab engine", () => {
     expect(fromJson[1]?.label).toBe("Q2");
     expect(fromJson[1]?.value).toBe(65);
     expect(fromJson[1]?.secondaryValue).toBe(22);
+  });
+
+  it("renders valid vector SVGs across all 8 chart kinds and exposes 12 unique presets", () => {
+    for (const opt of CHART_KIND_OPTIONS) {
+      const svg = renderChartToSvg({ ...DEFAULT_CHART_CONFIG, kind: opt.id });
+      expect(svg, `${opt.id} SVG opening tag`).toContain("<svg ");
+      expect(svg, `${opt.id} SVG closing tag`).toContain("</svg>");
+      expect(svg).toContain(DEFAULT_CHART_CONFIG.title);
+    }
+
+    expect(CHART_VISUAL_PRESETS.length).toBe(12);
+    expect(new Set(CHART_VISUAL_PRESETS.map((p) => p.id)).size).toBe(12);
+    expect(toChartVisualRailItems().length).toBe(12);
+
+    const donut = getChartPresetById("paper-donut");
+    expect(donut).toBeDefined();
+    const applied = applyChartPreset(DEFAULT_CHART_CONFIG, donut!);
+    expect(applied.kind).toBe("donut-ring");
+
+    expect(resolveInitialChartPreset("blueprint-area").id).toBe("blueprint-area");
+    expect(resolveInitialChartPreset("nope").id).toBe(
+      CHART_VISUAL_PRESETS[0]!.id
+    );
   });
 });
