@@ -1,5 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import {
+  STARTER_CHART_DATASETS,
+  parseChartDataInput,
+} from "@/lib/design/chart-parser";
 import type { ChartConfig, ChartDataRow } from "@/lib/design/chart-types";
 
 export interface ChartDataEditorProps {
@@ -8,8 +13,34 @@ export interface ChartDataEditorProps {
 }
 
 export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteRaw, setPasteRaw] = useState("");
+  const [pasteNotice, setPasteNotice] = useState<string | null>(null);
   const showSecondary =
     config.kind === "stacked-bar" || config.kind === "multi-line";
+
+  const handleOpenPaste = () => {
+    const csv = config.rows
+      .map((r) => `${r.label}, ${r.value}, ${r.secondaryValue}`)
+      .join("\n");
+    setPasteRaw(csv);
+    setPasteNotice(null);
+    setPasteOpen((prev) => !prev);
+  };
+
+  const handleApplyPaste = () => {
+    const parsed = parseChartDataInput(pasteRaw);
+    if (parsed.length < 2) {
+      setPasteNotice("Enter at least 2 valid CSV rows or a JSON array.");
+      return;
+    }
+    onPatch({
+      rows: parsed,
+      highlightIndex: parsed.length - 1,
+    });
+    setPasteNotice(null);
+    setPasteOpen(false);
+  };
 
   const updateRow = (idx: number, patch: Partial<ChartDataRow>) => {
     const next = config.rows.map((r, i) => (i === idx ? { ...r, ...patch } : r));
@@ -43,15 +74,85 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
         <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Dataset Rows ({config.rows.length} / 12)
         </span>
-        <button
-          type="button"
-          disabled={config.rows.length >= 12}
-          onClick={addRow}
-          className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
-        >
-          + Add Row
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleOpenPaste}
+            className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+          >
+            {pasteOpen ? "Close CSV/JSON" : "Paste CSV/JSON"}
+          </button>
+          <button
+            type="button"
+            disabled={config.rows.length >= 12}
+            onClick={addRow}
+            className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
+          >
+            + Add Row
+          </button>
+        </div>
       </div>
+
+      <div className="flex flex-wrap items-center gap-1">
+        {STARTER_CHART_DATASETS.map((ds) => (
+          <button
+            key={ds.id}
+            type="button"
+            onClick={() =>
+              onPatch({
+                title: ds.title,
+                subtitle: ds.subtitle,
+                sourceNote: ds.sourceNote,
+                unitPrefix: ds.unitPrefix,
+                unitSuffix: ds.unitSuffix,
+                primarySeriesName: ds.primarySeriesName,
+                secondarySeriesName: ds.secondarySeriesName,
+                highlightIndex: ds.highlightIndex,
+                rows: ds.rows.map((r) => ({ ...r })),
+              })
+            }
+            className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+          >
+            {ds.label}
+          </button>
+        ))}
+      </div>
+
+      {pasteOpen && (
+        <div className="space-y-2 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+          <p className="font-mono text-[10px] text-[var(--muted-ink)]">
+            Paste CSV (Label, Value, Optional Series 2) or JSON array:
+          </p>
+          <textarea
+            rows={5}
+            value={pasteRaw}
+            onChange={(e) => setPasteRaw(e.target.value)}
+            placeholder={"Jan, 14, 4\nFeb, 21, 7\nMar, 34, 11"}
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+          />
+          {pasteNotice && (
+            <p className="font-mono text-[10px] text-[var(--highlight)]">
+              {pasteNotice}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setPasteOpen(false)}
+              className="rounded-full border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyPaste}
+              className="rounded-full bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[#fbf8f3]"
+            >
+              Import Data
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <div
