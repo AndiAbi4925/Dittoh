@@ -87,7 +87,7 @@ export default function GuidePage() {
               Ready to build locally?
             </h2>
             <p className="text-sm text-[var(--muted-ink)]">
-              Launch any studio or start from one of 24 zero-upload recipes.
+              Launch any studio or start from one of 28 zero-upload recipes.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -98,10 +98,16 @@ export default function GuidePage() {
               Open All Studios
             </Link>
             <Link
+              href="/studio/design/isometric"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--paper)] px-4 py-2.5 text-xs text-[var(--ink)] hover:border-[var(--ink)]"
+            >
+              Isometric Lab
+            </Link>
+            <Link
               href="/templates"
               className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--paper)] px-4 py-2.5 text-xs text-[var(--ink)] hover:border-[var(--ink)]"
             >
-              Browse 24 Recipes
+              Browse 28 Recipes
             </Link>
             <Link
               href="/studio/video/captions"
