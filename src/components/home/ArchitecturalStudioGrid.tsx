@@ -42,9 +42,23 @@ export function ArchitecturalStudioGrid({
       <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="space-y-2">
-            <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
-              {allCount} Local Studios
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
+                {allCount} Local Studios
+              </span>
+              <Link
+                href="/studio/design/isometric"
+                className="whitespace-nowrap font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
+              >
+                Isometric Lab -&gt;
+              </Link>
+              <Link
+                href="/guide"
+                className="whitespace-nowrap font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
+              >
+                Interactive Guide -&gt;
+              </Link>
+            </div>
             <h2 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] md:text-5xl">
               More studios. Same tactile flow.
             </h2>
