@@ -12,6 +12,7 @@ import {
 import { FlagshipSpotlightsSection } from "@/components/home/FlagshipSpotlightsSection";
 import { LocalManifestoSection } from "@/components/home/LocalManifestoSection";
 import { NoSlopComparisonSection } from "@/components/home/NoSlopComparisonSection";
+import { TemplatePreviewStrip } from "@/components/home/TemplatePreviewStrip";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
 import {
@@ -550,6 +551,7 @@ export function MinimalHomeHero() {
       {/* Below-the-Fold Sections */}
       <NoSlopComparisonSection />
       <FlagshipSpotlightsSection />
+      <TemplatePreviewStrip />
       <ArchitecturalStudioGrid
         tools={visibleLiveTools}
         allCount={liveTools.length}
