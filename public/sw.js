@@ -1,11 +1,12 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v13";
+const SHELL_CACHE = "dittoh-shell-v14";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
   "/",
   "/tools",
   "/templates",
+  "/guide",
   "/convert",
   "/convert/photo",
   "/convert/background",
