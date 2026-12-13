@@ -5,7 +5,10 @@ import {
   easeOutCubic,
   formatChartMetric,
 } from "@/lib/design/chart-math";
-import { DEFAULT_CHART_CONFIG } from "@/lib/design/chart-parser";
+import {
+  DEFAULT_CHART_CONFIG,
+  parseChartDataInput,
+} from "@/lib/design/chart-parser";
 import {
   CHART_KIND_OPTIONS,
   computeChartCanvasSize,
@@ -39,5 +42,27 @@ describe("Motion Chart & Data Card Lab engine", () => {
     expect(clean.barRadiusPx).toBe(20);
     expect(clean.strokeWidthPx).toBe(2);
     expect(clean.highlightIndex).toBe(DEFAULT_CHART_CONFIG.rows.length - 1);
+  });
+
+  it("parses CSV with headers and JSON dataset arrays accurately", () => {
+    const fromCsv = parseChartDataInput(
+      "Month, Revenue, Bonus\nJan, $12, 4\nFeb, $18, 6\nMar, $29, 9"
+    );
+    expect(fromCsv.length).toBe(3);
+    expect(fromCsv[0]?.label).toBe("Jan");
+    expect(fromCsv[0]?.value).toBe(12);
+    expect(fromCsv[0]?.secondaryValue).toBe(4);
+    expect(fromCsv[2]?.value).toBe(29);
+
+    const fromJson = parseChartDataInput(
+      JSON.stringify([
+        { label: "Q1", value: 40, secondaryValue: 15 },
+        { label: "Q2", value: 65, secondaryValue: 22 },
+      ])
+    );
+    expect(fromJson.length).toBe(2);
+    expect(fromJson[1]?.label).toBe("Q2");
+    expect(fromJson[1]?.value).toBe(65);
+    expect(fromJson[1]?.secondaryValue).toBe(22);
   });
 });

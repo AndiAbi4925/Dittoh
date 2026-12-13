@@ -161,14 +161,19 @@ export function parseChartDataInput(raw: string): ChartDataRow[] {
   for (let i = 0; i < lines.length && rows.length < 12; i += 1) {
     const parts = lines[i]!.split(/[,\t;]+/).map((p) => p.trim());
     if (parts.length < 2) continue;
-    const val = Number(parts[1]?.replace(/[^0-9.-]/g, ""));
-    if (!Number.isFinite(val)) {
-      // Skip CSV header row such as "Month, Value"
+    const cleanedPrimary = (parts[1] ?? "").replace(/[^0-9.-]/g, "");
+    if (!cleanedPrimary) {
+      // Skip non-numeric CSV header row such as "Month, Revenue"
       continue;
     }
-    const secRaw = parts[2]
-      ? Number(parts[2].replace(/[^0-9.-]/g, ""))
-      : 0;
+    const val = Number(cleanedPrimary);
+    if (!Number.isFinite(val)) {
+      continue;
+    }
+    const cleanedSecondary = parts[2]
+      ? parts[2].replace(/[^0-9.-]/g, "")
+      : "";
+    const secRaw = cleanedSecondary ? Number(cleanedSecondary) : 0;
     rows.push({
       id: `csv-${rows.length + 1}`,
       label: (parts[0] || `Row ${rows.length + 1}`).slice(0, 18),
