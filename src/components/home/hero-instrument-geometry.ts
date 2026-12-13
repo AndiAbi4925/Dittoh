@@ -1,0 +1,114 @@
+import {
+  boxCorners,
+  cylinder,
+  fitCamera,
+  haloOf,
+  insetPlan,
+  iso,
+  knurl,
+  lineOnTop,
+  planOutline,
+  radialTicks,
+  ring,
+  slabOf,
+  topMatrix,
+  type Flat,
+  type Plan,
+  type Projection,
+  type SolidPaths,
+} from "@/lib/iso";
+
+export const HERO_DECK_W = 360;
+export const HERO_DECK_H = 176;
+
+const DECK: Plan = { x: -102, y: -38, w: 204, d: 76, r: 6 };
+const SCREEN: Plan = { x: -88, y: -26, w: 68, d: 48, r: 3 };
+
+export const HERO_DECK_CAM: Projection = fitCamera(
+  boxCorners(DECK, -6, 28),
+  HERO_DECK_W,
+  HERO_DECK_H,
+  { pad: 12, headroom: 6, azimuth: 45, elevation: 30 }
+);
+
+export interface HeroKnobCenter {
+  id: "orange" | "blue" | "green" | "ochre";
+  cx: number;
+  cy: number;
+  radius: number;
+  topZ: number;
+}
+
+export const HERO_KNOB_CENTERS: readonly HeroKnobCenter[] = [
+  { id: "orange", cx: -2, cy: -16, radius: 10.5, topZ: 21 },
+  { id: "blue", cx: 26, cy: -16, radius: 10.5, topZ: 21 },
+  { id: "green", cx: 54, cy: -16, radius: 10.5, topZ: 21 },
+  { id: "ochre", cx: 82, cy: -16, radius: 10.5, topZ: 21 },
+] as const;
+
+export interface HeroDeckGeometry {
+  cam: Projection;
+  halo: string;
+  deckSlab: SolidPaths;
+  deckGroove: string;
+  screenWell: SolidPaths;
+  screenLabelMatrix: string;
+  knobs: {
+    spec: HeroKnobCenter;
+    body: SolidPaths;
+    knurlLines: string;
+  }[];
+  gaugePuck: SolidPaths;
+  gaugeRing: string;
+  gaugeTicks: { minor: string; major: string };
+  keyBar: SolidPaths;
+  leds: Flat[];
+}
+
+export function buildHeroDeckGeometry(): HeroDeckGeometry {
+  const cam = HERO_DECK_CAM;
+
+  const deckSlab = slabOf(DECK, 0, 10, cam, 5, 1);
+  const deckGroove = planOutline(insetPlan(DECK, 4), 10, cam, 5);
+  const screenWell = slabOf(SCREEN, 10, 3.2, cam, 4, 0.5);
+  const screenLabelMatrix = topMatrix([-82, 16], 13.4, cam, "x");
+
+  const knobs = HERO_KNOB_CENTERS.map((spec) => ({
+    spec,
+    body: cylinder(spec.cx, spec.cy, spec.radius, 10, spec.topZ - 10, cam, 28, 0.5),
+    knurlLines: knurl(spec.cx, spec.cy, spec.radius, 11, spec.topZ - 0.6, 22, cam, 0.3),
+  }));
+
+  const gaugePuck = cylinder(72, 15, 13.5, 10, 7, cam, 36, 0.5);
+  const gaugeRing = ring(72, 15, 11.4, 17, cam, 32);
+  const gaugeTicks = radialTicks(
+    72,
+    15,
+    11,
+    16,
+    4,
+    17,
+    [1.1, 2.3],
+    cam,
+    -Math.PI * 0.7,
+    Math.PI * 1.4
+  );
+
+  const keyBar = slabOf({ x: -10, y: 6, w: 62, d: 18, r: 2.5 }, 10, 4.5, cam, 3, 0.4);
+  const leds: Flat[] = [0, 1, 2, 3].map((i) => iso([-4 + i * 14, 15, 14.6], cam));
+
+  return {
+    cam,
+    halo: haloOf(DECK, -5, 10, cam),
+    deckSlab,
+    deckGroove,
+    screenWell,
+    screenLabelMatrix,
+    knobs,
+    gaugePuck,
+    gaugeRing,
+    gaugeTicks,
+    keyBar,
+    leds,
+  };
+}
