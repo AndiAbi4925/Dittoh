@@ -65,12 +65,14 @@ export function NoSlopComparisonSection() {
 
                 <div className="grid gap-px bg-[var(--rule)] md:grid-cols-2">
                   <div className="bg-[var(--surface-dont)] p-6 md:p-8">
-                    <div className="mb-4 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--highlight)]">
-                      <span
-                        className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
-                        aria-hidden="true"
-                      />
-                      <span>Don&apos;t</span>
+                    <div className="mb-4">
+                      <span className="dittoh-highlight-bleed inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em]">
+                        <span
+                          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
+                          aria-hidden="true"
+                        />
+                        <span>Don&apos;t</span>
+                      </span>
                     </div>
                     <div className="space-y-2.5 font-mono text-xs leading-relaxed text-[var(--muted-ink)] sm:text-sm">
                       {pair.dont.map((line) => (
@@ -80,12 +82,14 @@ export function NoSlopComparisonSection() {
                   </div>
 
                   <div className="bg-[var(--surface-do)] p-6 md:p-8">
-                    <div className="mb-4 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--op-green)]">
-                      <span
-                        className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--op-green)]"
-                        aria-hidden="true"
-                      />
-                      <span>Do</span>
+                    <div className="mb-4">
+                      <span className="-mx-[0.26em] inline-flex items-center gap-2 rounded-[4px] bg-[var(--op-green)]/12 px-[0.26em] py-[0.04em] font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--op-green)]">
+                        <span
+                          className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--op-green)]"
+                          aria-hidden="true"
+                        />
+                        <span>Do</span>
+                      </span>
                     </div>
                     <div className="space-y-2.5 font-mono text-xs leading-relaxed text-[var(--ink)] sm:text-sm">
                       {pair.doLines.map((line) => (

@@ -28,11 +28,16 @@ export function LocalManifestoSection() {
       className="border-b border-[var(--rule)] bg-[var(--paper)]"
     >
       <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="mb-12 flex items-baseline justify-between">
-          <h2 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] md:text-6xl">
-            The manifesto
-          </h2>
-          <span className="hidden font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted-ink)] sm:inline">
+        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="space-y-3">
+            <h2 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] md:text-6xl">
+              The manifesto
+            </h2>
+            <blockquote className="dittoh-hang-quote max-w-xl font-editorial text-xl font-normal italic leading-snug text-[var(--muted-ink)] md:text-2xl">
+              &ldquo;A creative instrument should answer to your hands, not a monthly paywall.&rdquo;
+            </blockquote>
+          </div>
+          <span className="hidden whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted-ink)] sm:inline">
             Local-first rules
           </span>
         </div>
@@ -43,10 +48,10 @@ export function LocalManifestoSection() {
               key={point.n}
               className="group bg-[var(--paper)] p-8 transition-colors hover:bg-[var(--card)] md:p-11"
             >
-              <span className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--highlight)]">
                 {point.n}
               </span>
-              <h3 className="mt-5 font-editorial text-2xl font-light leading-tight text-[var(--ink)] md:text-4xl">
+              <h3 className="mt-5 font-editorial text-2xl font-normal leading-tight text-[var(--ink)] md:text-4xl md:font-light">
                 {point.title}
               </h3>
               <p className="mt-3.5 text-base leading-relaxed text-[var(--muted-ink)]">
