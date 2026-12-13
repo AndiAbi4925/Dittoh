@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChartDataEditor } from "@/components/design/ChartDataEditor";
 import { ChartStyleControls } from "@/components/design/ChartStyleControls";
+import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { DEFAULT_CHART_CONFIG } from "@/lib/design/chart-parser";
 import {
@@ -74,6 +75,55 @@ export function MotionChartsStudio() {
             onSelect={handleSelectPreset}
             columns={3}
             scrollable
+          />
+          <Op1EncoderStrip
+            heading="Chart Encoders"
+            dials={[
+              {
+                label: "SPEED",
+                channel: "orange",
+                value: config.durationMs,
+                min: 800,
+                max: 5000,
+                step: 100,
+                defaultValue: DEFAULT_CHART_CONFIG.durationMs,
+                unit: "ms",
+                onChange: (next) => patchConfig({ durationMs: next }),
+              },
+              {
+                label: "RADIUS",
+                channel: "blue",
+                value: config.barRadiusPx,
+                min: 0,
+                max: 20,
+                step: 1,
+                defaultValue: DEFAULT_CHART_CONFIG.barRadiusPx,
+                unit: "px",
+                onChange: (next) => patchConfig({ barRadiusPx: next }),
+              },
+              {
+                label: "STROKE",
+                channel: "green",
+                value: config.strokeWidthPx,
+                min: 2,
+                max: 10,
+                step: 1,
+                defaultValue: DEFAULT_CHART_CONFIG.strokeWidthPx,
+                unit: "px",
+                onChange: (next) => patchConfig({ strokeWidthPx: next }),
+              },
+              {
+                label: "FONT",
+                channel: "ochre",
+                value: config.fontScalePct,
+                min: 85,
+                max: 125,
+                step: 2,
+                defaultValue: DEFAULT_CHART_CONFIG.fontScalePct,
+                unit: "%",
+                onChange: (next) => patchConfig({ fontScalePct: next }),
+              },
+            ]}
           />
           <ChartStyleControls config={config} onPatch={patchConfig} />
           <ChartDataEditor
