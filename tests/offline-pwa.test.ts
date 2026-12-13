@@ -35,6 +35,7 @@ describe("Offline PWA configuration", () => {
     expect(isCacheablePublicPath("/studio/social/mockups")).toBe(true);
     expect(isCacheablePublicPath("/studio/social/chat")).toBe(true);
     expect(isCacheablePublicPath("/studio/design/charts")).toBe(true);
+    expect(isCacheablePublicPath("/studio/design/isometric")).toBe(true);
     expect(isCacheablePublicPath("/convert/photo")).toBe(true);
     expect(isCacheablePublicPath("/text")).toBe(true);
     expect(isCacheablePublicPath("/video")).toBe(true);

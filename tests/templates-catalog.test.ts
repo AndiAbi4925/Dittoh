@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getChartPresetById } from "@/lib/design/chart-presets";
+import { getIsoPresetById } from "@/lib/design/iso-presets";
 import { getMockupPresetById } from "@/lib/design/mockup-presets";
 import { getQrPresetById } from "@/lib/design/qr-presets";
 import { getStickerPresetById } from "@/lib/image/sticker-presets";
@@ -20,10 +21,10 @@ import { getBannerVisualPresetById } from "@/lib/text/banner-visual-presets";
 import { getToolById } from "@/lib/tools/registry";
 
 describe("Creator Templates Gallery catalog integrity", () => {
-  it("resolves every single one of the 24 recipes to a live studio and valid target preset", () => {
-    expect(TEMPLATE_CATALOG.length).toBe(24);
+  it("resolves every single one of the 28 recipes to a live studio and valid target preset", () => {
+    expect(TEMPLATE_CATALOG.length).toBe(28);
     const ids = new Set(TEMPLATE_CATALOG.map((r) => r.id));
-    expect(ids.size).toBe(24);
+    expect(ids.size).toBe(28);
 
     for (const recipe of TEMPLATE_CATALOG) {
       const studio = getToolById(recipe.studioId);
@@ -44,6 +45,9 @@ describe("Creator Templates Gallery catalog integrity", () => {
           break;
         case "design-charts":
           foundPreset = getChartPresetById(recipe.presetId);
+          break;
+        case "design-isometric":
+          foundPreset = getIsoPresetById(recipe.presetId);
           break;
         case "design-mockup":
           foundPreset = getMockupPresetById(recipe.presetId);
@@ -67,11 +71,11 @@ describe("Creator Templates Gallery catalog integrity", () => {
 
   it("counts categories, filters by keyword and animation, and builds clean deep-link URLs", () => {
     const counts = countRecipesByCategory(TEMPLATE_CATALOG);
-    expect(counts.all).toBe(24);
+    expect(counts.all).toBe(28);
     expect(counts.social).toBe(6);
     expect(counts.stickers).toBe(4);
     expect(counts.charts).toBe(4);
-    expect(counts.mockups).toBe(4);
+    expect(counts.mockups).toBe(8);
     expect(counts.print).toBe(6);
 
     const postage = filterTemplateRecipes(TEMPLATE_CATALOG, {

@@ -24,7 +24,8 @@ export type TemplatePreviewKind =
   | "mockup"
   | "halftone"
   | "qr"
-  | "banner";
+  | "banner"
+  | "isometric";
 
 export interface TemplateRecipe {
   id: string;

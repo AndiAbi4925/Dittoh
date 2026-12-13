@@ -143,7 +143,7 @@ export function ExportPressPlate() {
             href="/templates"
             className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
           >
-            Try 24 Recipes
+            Try 28 Recipes
           </Link>
         </>
       }

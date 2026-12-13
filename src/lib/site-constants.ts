@@ -16,13 +16,18 @@ export const SITE_NAV_ITEMS: readonly NavItem[] = [
 export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
     href: "/templates",
-    label: "Creator Templates (24)",
-    description: "One-click starter recipes for widgets, stickers, chats, and charts",
+    label: "Creator Templates (28)",
+    description: "One-click starter recipes for widgets, stickers, chats, charts, and isometric plates",
   },
   {
     href: "/tools",
     label: "All Creative Tools",
     description: "Browse PDF, ASCII, and local offline studios",
+  },
+  {
+    href: "/studio/design/isometric",
+    label: "Isometric Diagram & Plate Lab",
+    description: "Exploded technical illustrations, hardware plates, Vector SVG, and WebM loops",
   },
   {
     href: "/studio/image/sticker",

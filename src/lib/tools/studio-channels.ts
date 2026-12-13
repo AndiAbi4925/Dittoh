@@ -36,6 +36,7 @@ const GLYPH_OVERRIDES: Record<string, string> = {
   "social-mockups": "SM",
   "social-chat": "CH",
   "design-charts": "MC",
+  "design-isometric": "IS",
   "print-zine": "ZN",
   "design-assets": "QR",
 };

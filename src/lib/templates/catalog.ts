@@ -1,4 +1,5 @@
 import { CHART_TEMPLATE_RECIPES } from "@/lib/templates/chart-recipes";
+import { ISOMETRIC_TEMPLATE_RECIPES } from "@/lib/templates/isometric-recipes";
 import { MOCKUP_TEMPLATE_RECIPES } from "@/lib/templates/mockup-recipes";
 import { PRINT_TEMPLATE_RECIPES } from "@/lib/templates/print-recipes";
 import { SOCIAL_TEMPLATE_RECIPES } from "@/lib/templates/social-recipes";
@@ -10,6 +11,7 @@ export const TEMPLATE_CATALOG: readonly TemplateRecipe[] = [
   ...STICKER_TEMPLATE_RECIPES,
   ...CHART_TEMPLATE_RECIPES,
   ...MOCKUP_TEMPLATE_RECIPES,
+  ...ISOMETRIC_TEMPLATE_RECIPES,
   ...PRINT_TEMPLATE_RECIPES,
 ];
 
