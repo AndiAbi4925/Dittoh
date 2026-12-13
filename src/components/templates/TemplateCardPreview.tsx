@@ -303,6 +303,45 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
         </div>
       )}
 
+      {previewKind === "isometric" && (
+        <svg
+          viewBox="0 0 180 104"
+          className="h-24 w-40 overflow-visible"
+          aria-hidden="true"
+        >
+          <polygon
+            points="90,56 140,74 90,92 40,74"
+            fill="currentColor"
+            fillOpacity="0.12"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="90,34 134,50 90,66 46,50"
+            fill="currentColor"
+            fillOpacity="0.06"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <polygon
+            points="90,12 126,26 90,40 54,26"
+            fill={accentHex}
+            fillOpacity="0.22"
+            stroke={accentHex}
+            strokeWidth="1.5"
+          />
+          <line
+            x1="90"
+            y1="40"
+            x2="90"
+            y2="56"
+            stroke={accentHex}
+            strokeWidth="1"
+            strokeDasharray="2 2.5"
+          />
+        </svg>
+      )}
+
       {previewKind === "bubble" && (
         <div
           className="rounded-[16px] px-4 py-2.5 text-xs font-medium text-[#fbf8f3]"
