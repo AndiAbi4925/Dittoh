@@ -8,8 +8,8 @@
   --subtle: #ece4d7;
   --pill: rgba(251, 248, 243, 0.92);
   --ink: #1f1a14;
-  --muted-ink: #665d52;
-  --quiet-ink: #857a6c;
+  --muted-ink: #655c4f;
+  --quiet-ink: #867b6a;
   --rule: #d8cfbf;
   --rule-strong: #b8ac98;
   --highlight: #d65530;
@@ -20,6 +20,44 @@
   --op-blue: #2b7cd3;
   --op-green: #2d7a4f;
   --op-ochre: #c98a18;
+
+  /* Tinted elevation & color-matched shadows (zero raw black shadows) */
+  --shadow-paper-sm: 0 1px 2px rgba(31, 26, 20, 0.06), 0 3px 10px -4px rgba(31, 26, 20, 0.08);
+  --shadow-paper-md: 0 4px 16px -4px rgba(31, 26, 20, 0.08), 0 12px 28px -10px rgba(31, 26, 20, 0.12);
+  --shadow-paper-lg: 0 10px 26px -8px rgba(31, 26, 20, 0.12), 0 24px 48px -14px rgba(31, 26, 20, 0.16);
+  --shadow-accent: 0 4px 14px -2px rgba(214, 85, 48, 0.34), 0 1px 2px rgba(154, 52, 24, 0.24);
+  --shadow-op-blue: 0 4px 14px -2px rgba(43, 124, 211, 0.3), 0 1px 2px rgba(27, 86, 154, 0.22);
+  --shadow-op-green: 0 4px 14px -2px rgba(45, 122, 79, 0.3), 0 1px 2px rgba(28, 84, 53, 0.22);
+  --shadow-op-ochre: 0 4px 14px -2px rgba(201, 138, 24, 0.32), 0 1px 2px rgba(140, 92, 12, 0.22);
+
+  /* Multi-stop cubic-eased scrims (zero linear banding) */
+  --eased-scrim-top: linear-gradient(
+    to bottom,
+    rgba(247, 242, 234, 0.94) 0%,
+    rgba(247, 242, 234, 0.7) 19%,
+    rgba(247, 242, 234, 0.51) 34%,
+    rgba(247, 242, 234, 0.36) 47%,
+    rgba(247, 242, 234, 0.26) 56.5%,
+    rgba(247, 242, 234, 0.18) 65%,
+    rgba(247, 242, 234, 0.12) 73%,
+    rgba(247, 242, 234, 0.07) 80.2%,
+    rgba(247, 242, 234, 0.035) 86.1%,
+    rgba(247, 242, 234, 0.015) 91%,
+    rgba(247, 242, 234, 0) 100%
+  );
+  --eased-scrim-bottom: linear-gradient(
+    to top,
+    rgba(247, 242, 234, 0.96) 0%,
+    rgba(247, 242, 234, 0.72) 19%,
+    rgba(247, 242, 234, 0.52) 34%,
+    rgba(247, 242, 234, 0.37) 47%,
+    rgba(247, 242, 234, 0.26) 56.5%,
+    rgba(247, 242, 234, 0.18) 65%,
+    rgba(247, 242, 234, 0.12) 73%,
+    rgba(247, 242, 234, 0.07) 80.2%,
+    rgba(247, 242, 234, 0.03) 86.1%,
+    rgba(247, 242, 234, 0) 100%
+  );
 
   /* no-slop.ai semantic comparison surfaces */
   --surface-dont: #f7eae3;
@@ -68,8 +106,73 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "cv11";
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Slashed zeros + tabular alignment in code and monospace readouts */
+code,
+pre,
+kbd,
+samp,
+.font-mono {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* Hang opening & closing quote marks outside the text alignment edge */
+blockquote,
+q,
+.dittoh-hang-quote {
+  hanging-punctuation: first allow-end last;
+}
+
+.dittoh-hang-quote {
+  text-indent: -0.44em;
+}
+
+/* Fade overlapping multi-layer elements cleanly as a single composited group */
+.dittoh-fade-group {
+  isolation: isolate;
+}
+
+/* Highlights stick out slightly so inner text stays locked to the alignment line */
+.dittoh-highlight-bleed {
+  display: inline-block;
+  margin-inline: -0.26em;
+  padding-inline: 0.26em;
+  padding-block: 0.04em;
+  border-radius: 4px;
+  background-color: var(--highlight-soft);
+  color: var(--highlight);
+  box-decoration-break: clone;
+}
+
+/* Eased backdrop scrim utilities */
+.dittoh-scrim-top {
+  background-image: var(--eased-scrim-top);
+}
+
+.dittoh-scrim-bottom {
+  background-image: var(--eased-scrim-bottom);
+}
+
+/* Tinted shadow helpers */
+.dittoh-shadow-sm {
+  box-shadow: var(--shadow-paper-sm);
+}
+
+.dittoh-shadow-md {
+  box-shadow: var(--shadow-paper-md);
+}
+
+.dittoh-shadow-lg {
+  box-shadow: var(--shadow-paper-lg);
+}
+
+.dittoh-shadow-accent {
+  box-shadow: var(--shadow-accent);
 }
 
 ::selection {
@@ -127,11 +230,18 @@ html[data-theme="dark"] .dittoh-grain::after {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: var(--radius-control);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.06em;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dittoh-btn:active:not(:disabled) {
@@ -140,7 +250,13 @@ html[data-theme="dark"] .dittoh-grain::after {
 
 .dittoh-btn:focus-visible,
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="slider"]:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
@@ -191,7 +307,7 @@ html[data-theme="dark"] {
   --pill: rgba(36, 32, 28, 0.94);
   --ink: #f5f1e8;
   --muted-ink: #a89f92;
-  --quiet-ink: #8d8478;
+  --quiet-ink: #8d8477;
   --rule: #3f3830;
   --rule-strong: #594f44;
   --highlight: #e86b42;
@@ -201,6 +317,42 @@ html[data-theme="dark"] {
   --op-blue: #4d98eb;
   --op-green: #52b77d;
   --op-ochre: #e4a83a;
+
+  --shadow-paper-sm: 0 1px 2px rgba(14, 11, 8, 0.28), 0 4px 12px -4px rgba(14, 11, 8, 0.36);
+  --shadow-paper-md: 0 6px 18px -4px rgba(14, 11, 8, 0.38), 0 16px 34px -10px rgba(14, 11, 8, 0.48);
+  --shadow-paper-lg: 0 12px 28px -8px rgba(14, 11, 8, 0.45), 0 26px 54px -14px rgba(14, 11, 8, 0.6);
+  --shadow-accent: 0 4px 16px -2px rgba(232, 107, 66, 0.38), 0 1px 3px rgba(164, 58, 26, 0.32);
+  --shadow-op-blue: 0 4px 16px -2px rgba(77, 152, 235, 0.34), 0 1px 3px rgba(36, 94, 166, 0.28);
+  --shadow-op-green: 0 4px 16px -2px rgba(82, 183, 125, 0.34), 0 1px 3px rgba(36, 110, 68, 0.28);
+  --shadow-op-ochre: 0 4px 16px -2px rgba(228, 168, 58, 0.34), 0 1px 3px rgba(146, 100, 18, 0.28);
+
+  --eased-scrim-top: linear-gradient(
+    to bottom,
+    rgba(27, 24, 21, 0.94) 0%,
+    rgba(27, 24, 21, 0.7) 19%,
+    rgba(27, 24, 21, 0.51) 34%,
+    rgba(27, 24, 21, 0.36) 47%,
+    rgba(27, 24, 21, 0.26) 56.5%,
+    rgba(27, 24, 21, 0.18) 65%,
+    rgba(27, 24, 21, 0.12) 73%,
+    rgba(27, 24, 21, 0.07) 80.2%,
+    rgba(27, 24, 21, 0.035) 86.1%,
+    rgba(27, 24, 21, 0.015) 91%,
+    rgba(27, 24, 21, 0) 100%
+  );
+  --eased-scrim-bottom: linear-gradient(
+    to top,
+    rgba(27, 24, 21, 0.96) 0%,
+    rgba(27, 24, 21, 0.72) 19%,
+    rgba(27, 24, 21, 0.52) 34%,
+    rgba(27, 24, 21, 0.37) 47%,
+    rgba(27, 24, 21, 0.26) 56.5%,
+    rgba(27, 24, 21, 0.18) 65%,
+    rgba(27, 24, 21, 0.12) 73%,
+    rgba(27, 24, 21, 0.07) 80.2%,
+    rgba(27, 24, 21, 0.03) 86.1%,
+    rgba(27, 24, 21, 0) 100%
+  );
 
   --surface-dont: #2c201b;
   --surface-do: #1d2821;
