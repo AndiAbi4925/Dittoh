@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 interface ComparisonPair {
   id: string;
   label: string;
@@ -50,9 +52,17 @@ export function NoSlopComparisonSection() {
           <br />
           <span className="italic text-[var(--highlight)]">Do this instead.</span>
         </h2>
-        <p className="mt-4 mb-12 max-w-xl text-base leading-relaxed text-[var(--muted-ink)] md:text-lg">
-          Same creative task. One fights logins, paywalls, and slow uploads. One finishes locally in seconds.
-        </p>
+        <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--muted-ink)] md:text-lg">
+            Same creative task. One fights logins, paywalls, and slow uploads. One finishes locally in seconds.
+          </p>
+          <Link
+            href="/guide#fig-workbench"
+            className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--paper)] px-4 py-2 text-xs text-[var(--ink)] hover:border-[var(--ink)]"
+          >
+            Inspect Air-Gap Bench -&gt;
+          </Link>
+        </div>
 
         <div className="overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--rule)]">
           <div className="space-y-px">
