@@ -18,6 +18,7 @@ import {
   toChartVisualRailItems,
 } from "@/lib/design/chart-presets";
 import { renderMotionChartToCanvas } from "@/lib/design/chart-renderer";
+import { renderChartToSvg } from "@/lib/design/chart-svg";
 import {
   sanitizeChartConfig,
   type ChartConfig,
@@ -25,6 +26,7 @@ import {
 import {
   canvasToPngBlob,
   copyCanvasToClipboard,
+  recordAnimatedCanvasVideo,
 } from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
@@ -47,6 +49,7 @@ export function MotionChartsStudio() {
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const railPresets = useMemo(() => toChartVisualRailItems(), []);
@@ -111,6 +114,52 @@ export function MotionChartsStudio() {
       out.height = 0;
     }
   }, [config]);
+
+  const handleDownloadSvg = useCallback(() => {
+    const svg = renderChartToSvg(config);
+    const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const stem = sanitizePdfStem(config.title || "dittoh-chart");
+    const outName = `${stem}-${config.kind}.svg`;
+    triggerBlobDownload(blob, outName);
+    setStatusMessage(`Saved editable vector SVG (${formatBytes(blob.size)}).`);
+  }, [config]);
+
+  const handleRecordWebm = useCallback(async () => {
+    if (isRecording) return;
+    setIsRecording(true);
+    setIsAnimating(false);
+    const totalMs = config.durationMs + 700;
+    setStatusMessage(
+      `Recording ${(totalMs / 1000).toFixed(1)}s motion chart video (WebM)...`
+    );
+    const recCanvas = document.createElement("canvas");
+    try {
+      const { blob } = await recordAnimatedCanvasVideo({
+        canvas: recCanvas,
+        durationMs: totalMs,
+        fps: 30,
+        renderFrame: (_progress01, elapsedMs) => {
+          const phase01 = Math.min(1, elapsedMs / config.durationMs);
+          renderMotionChartToCanvas(recCanvas, config, { phase01 });
+        },
+      });
+      const stem = sanitizePdfStem(config.title || "dittoh-chart");
+      const outName = `${stem}-${config.kind}-motion.webm`;
+      triggerBlobDownload(blob, outName);
+      setHandoffFiles([new File([blob], outName, { type: blob.type })]);
+      setStatusMessage(
+        `Saved animated motion chart WebM (${formatBytes(blob.size)}).`
+      );
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Could not record motion WebM."
+      );
+    } finally {
+      recCanvas.width = 0;
+      recCanvas.height = 0;
+      setIsRecording(false);
+    }
+  }, [config, isRecording]);
 
   useEffect(() => {
     const canvas = previewCanvasRef.current;
@@ -255,6 +304,21 @@ export function MotionChartsStudio() {
                 sourceToolId="design-charts"
                 handoffTargets={handoffTargets}
               />
+              <button
+                type="button"
+                onClick={handleDownloadSvg}
+                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              >
+                Vector SVG
+              </button>
+              <button
+                type="button"
+                disabled={isRecording}
+                onClick={() => void handleRecordWebm()}
+                className="rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {isRecording ? "Recording..." : "Export WebM"}
+              </button>
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
