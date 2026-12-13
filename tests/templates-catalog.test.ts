@@ -6,7 +6,16 @@ import { getStickerPresetById } from "@/lib/image/sticker-presets";
 import { getPrintFxPresetById } from "@/lib/media/halftone-presets";
 import { getChatPresetById } from "@/lib/social/chat-presets";
 import { getSocialPresetById } from "@/lib/social/social-presets";
-import { TEMPLATE_CATALOG } from "@/lib/templates/catalog";
+import {
+  TEMPLATE_CATALOG,
+  getFeaturedTemplates,
+  getTemplateById,
+} from "@/lib/templates/catalog";
+import {
+  buildTemplateLaunchHref,
+  countRecipesByCategory,
+  filterTemplateRecipes,
+} from "@/lib/templates/template-types";
 import { getBannerVisualPresetById } from "@/lib/text/banner-visual-presets";
 import { getToolById } from "@/lib/tools/registry";
 
@@ -54,5 +63,34 @@ describe("Creator Templates Gallery catalog integrity", () => {
         `Recipe ${recipe.id} points to missing preset "${recipe.presetId}" in ${recipe.studioId}`
       ).toBeDefined();
     }
+  });
+
+  it("counts categories, filters by keyword and animation, and builds clean deep-link URLs", () => {
+    const counts = countRecipesByCategory(TEMPLATE_CATALOG);
+    expect(counts.all).toBe(24);
+    expect(counts.social).toBe(6);
+    expect(counts.stickers).toBe(4);
+    expect(counts.charts).toBe(4);
+    expect(counts.mockups).toBe(4);
+    expect(counts.print).toBe(6);
+
+    const postage = filterTemplateRecipes(TEMPLATE_CATALOG, {
+      category: "stickers",
+      query: "postage",
+    });
+    expect(postage.length).toBe(1);
+    expect(buildTemplateLaunchHref(postage[0]!)).toBe(
+      "/studio/image/sticker?preset=vintage-postage"
+    );
+
+    const animated = filterTemplateRecipes(TEMPLATE_CATALOG, {
+      category: "all",
+      query: "",
+      onlyAnimated: true,
+    });
+    expect(animated.length).toBeGreaterThanOrEqual(10);
+
+    expect(getFeaturedTemplates(6).length).toBe(6);
+    expect(getTemplateById("tmpl-peak-bar")?.presetId).toBe("paper-highlight");
   });
 });
