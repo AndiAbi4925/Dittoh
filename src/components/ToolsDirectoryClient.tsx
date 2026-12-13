@@ -64,7 +64,7 @@ export function ToolsDirectoryClient() {
                 href="/templates"
                 className="dittoh-shadow-accent inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
               >
-                24 Templates -&gt;
+                28 Templates -&gt;
               </Link>
               <Link
                 href="/guide"
