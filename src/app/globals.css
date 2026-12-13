@@ -907,9 +907,19 @@ html[data-theme="dark"] .iso-scope,
 
 @media (max-width: 560px) {
   .iso-plate {
-    padding: 46px 12px 68px;
+    padding: 46px 12px 72px;
+  }
+  .iso-plate-corner {
+    font-size: 10px;
+    max-width: 58%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .iso-plate-corner[data-corner="hint"] {
-    bottom: 18px;
+    bottom: 20px;
+    max-width: 100%;
+  }
+  .iso-plate-corner[data-corner="readout"] {
+    max-width: 100%;
   }
 }
