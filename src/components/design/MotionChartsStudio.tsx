@@ -1,10 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { ChartDataEditor } from "@/components/design/ChartDataEditor";
 import { ChartStyleControls } from "@/components/design/ChartStyleControls";
+import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import { DEFAULT_CHART_CONFIG } from "@/lib/design/chart-parser";
+import {
+  applyChartPreset,
+  getChartPresetById,
+  resolveInitialChartPreset,
+  toChartVisualRailItems,
+} from "@/lib/design/chart-presets";
 import { renderMotionChartToCanvas } from "@/lib/design/chart-renderer";
 import {
   sanitizeChartConfig,
@@ -12,8 +20,27 @@ import {
 } from "@/lib/design/chart-types";
 
 export function MotionChartsStudio() {
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(
+    () => resolveInitialChartPreset(searchParams.get("preset")),
+    [searchParams]
+  );
+
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [config, setConfig] = useState<ChartConfig>(DEFAULT_CHART_CONFIG);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
+    initialPreset.id
+  );
+  const [config, setConfig] = useState<ChartConfig>(() =>
+    applyChartPreset(DEFAULT_CHART_CONFIG, initialPreset)
+  );
+  const railPresets = useMemo(() => toChartVisualRailItems(), []);
+
+  const handleSelectPreset = useCallback((presetId: string) => {
+    const preset = getChartPresetById(presetId);
+    if (!preset) return;
+    setSelectedPresetId(preset.id);
+    setConfig((prev) => applyChartPreset(prev, preset));
+  }, []);
   const [statusMessage, setStatusMessage] = useState<string>(
     "Ready. Edit rows inline, paste CSV/JSON, or export 4K PNG, SVG, and WebM."
   );
@@ -40,6 +67,14 @@ export function MotionChartsStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
+          <VisualPresetRail
+            title="Chart Presets"
+            presets={railPresets}
+            selectedId={selectedPresetId}
+            onSelect={handleSelectPreset}
+            columns={3}
+            scrollable
+          />
           <ChartStyleControls config={config} onPatch={patchConfig} />
           <ChartDataEditor
             config={config}
