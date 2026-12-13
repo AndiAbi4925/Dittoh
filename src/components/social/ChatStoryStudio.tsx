@@ -24,6 +24,7 @@ import {
   toChatVisualRailItems,
 } from "@/lib/social/chat-presets";
 import { renderChatStoryToCanvas } from "@/lib/social/chat-renderer";
+import { prefersReducedMotion, useInView } from "@/lib/motion/tactile-loop";
 import {
   DEFAULT_CHAT_STORY_CONFIG,
   STARTER_CHAT_SCRIPTS,
@@ -167,24 +168,37 @@ export function ChatStoryStudio() {
     renderChatStoryToCanvas(canvas, config, { elapsedMs: targetMs });
   }, [config, isPlaying, scrubMs, timeline.totalDurationMs]);
 
+  const isCanvasVisible = useInView(previewCanvasRef);
+
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !isCanvasVisible) return;
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    let rafId = 0;
-    const start = performance.now();
     const total = timeline.totalDurationMs;
+    if (prefersReducedMotion()) {
+      renderChatStoryToCanvas(canvas, config, { elapsedMs: total });
+      return;
+    }
+    let rafId = 0;
+    let lastNow = 0;
+    let elapsedMs = 0;
+    let lastUiSync = 0;
 
     const tick = (now: number) => {
-      const elapsed = (now - start) % total;
-      renderChatStoryToCanvas(canvas, config, { elapsedMs: elapsed });
-      setScrubMs(Math.round(elapsed));
+      const dtMs = lastNow ? Math.min(now - lastNow, 33.33) : 16.67;
+      lastNow = now;
+      elapsedMs = (elapsedMs + dtMs) % total;
+      renderChatStoryToCanvas(canvas, config, { elapsedMs });
+      if (now - lastUiSync >= 66) {
+        lastUiSync = now;
+        setScrubMs(Math.round(elapsedMs));
+      }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [config, isPlaying, timeline.totalDurationMs]);
+  }, [config, isCanvasVisible, isPlaying, timeline.totalDurationMs]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

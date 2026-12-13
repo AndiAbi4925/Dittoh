@@ -22,6 +22,7 @@ import {
 } from "@/lib/design/chart-presets";
 import { renderMotionChartToCanvas } from "@/lib/design/chart-renderer";
 import { renderChartToSvg } from "@/lib/design/chart-svg";
+import { prefersReducedMotion, useInView } from "@/lib/motion/tactile-loop";
 import {
   sanitizeChartConfig,
   type ChartConfig,
@@ -202,29 +203,34 @@ export function MotionChartsStudio() {
     }
   }, [config, isRecording]);
 
+  const isCanvasVisible = useInView(previewCanvasRef);
+
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    if (!isAnimating) {
+    if (!isAnimating || !isCanvasVisible || prefersReducedMotion()) {
       renderMotionChartToCanvas(canvas, config, { phase01: 1 });
       return;
     }
 
     let rafId = 0;
-    const start = performance.now();
+    let lastNow = 0;
+    let elapsedMs = 0;
     const holdMs = 700;
     const cycleMs = config.durationMs + holdMs;
 
     const tick = (now: number) => {
-      const elapsed = (now - start) % cycleMs;
-      const phase01 = Math.min(1, elapsed / config.durationMs);
+      const dtMs = lastNow ? Math.min(now - lastNow, 33.33) : 16.67;
+      lastNow = now;
+      elapsedMs = (elapsedMs + dtMs) % cycleMs;
+      const phase01 = Math.min(1, elapsedMs / config.durationMs);
       renderMotionChartToCanvas(canvas, config, { phase01 });
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [config, isAnimating]);
+  }, [config, isAnimating, isCanvasVisible]);
 
   return (
     <StudioShell
