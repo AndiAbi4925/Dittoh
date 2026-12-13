@@ -66,6 +66,12 @@ export function ToolsDirectoryClient() {
               >
                 24 Templates -&gt;
               </Link>
+              <Link
+                href="/guide"
+                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-2.5 font-mono text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              >
+                How It Works
+              </Link>
             </div>
           </div>
 
