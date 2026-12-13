@@ -122,6 +122,22 @@ describe("UI shell configuration and negative design constraints", () => {
     }
   });
 
+  it("mounts live isometric instruments inside MinimalHomeHero and LocalManifestoSection", () => {
+    const heroSource = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../src/components/MinimalHomeHero.tsx"),
+      "utf8"
+    );
+    const manifestoSource = fs.readFileSync(
+      path.resolve(
+        import.meta.dirname,
+        "../src/components/home/LocalManifestoSection.tsx"
+      ),
+      "utf8"
+    );
+    expect(heroSource).toContain("<HeroInstrumentDeck");
+    expect(manifestoSource).toContain("<ManifestoEnginePlate");
+  });
+
   it("ships a valid Nothing-palette geometric SVG favicon", () => {
     const iconPath = path.resolve(import.meta.dirname, "../src/app/icon.svg");
     const svg = fs.readFileSync(iconPath, "utf8");
