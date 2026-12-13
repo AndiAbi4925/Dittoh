@@ -182,6 +182,19 @@ export function MinimalHomeHero() {
               >
                 Transcribe speech with on-device Whisper, remove backgrounds with U-2-Net, convert 13 document formats to Markdown, and export HD, 2K, or 4K directly in your browser.
               </motion.p>
+
+              {/* Compact Mobile Hardware Telemetry Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] text-[var(--muted-ink)] lg:hidden">
+                <span className="font-semibold text-[var(--ink)]">
+                  {dialSize}px · {dialDpi}dpi · {dialFps}fps · {dialQuality}%
+                </span>
+                <Link
+                  href="/guide#fig-workbench"
+                  className="whitespace-nowrap font-semibold text-[var(--highlight)] underline underline-offset-4"
+                >
+                  Inspect Bench -&gt;
+                </Link>
+              </div>
             </div>
 
             {/* Live Isometric Instrument + OP-1 Four-Encoder Control Plate */}
