@@ -100,7 +100,7 @@ export function ChatPlatformControls({
             maxLength={28}
             value={config.contactName}
             onChange={(e) => onPatch({ contactName: e.target.value })}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
         </label>
         <label className="space-y-1">
@@ -112,7 +112,7 @@ export function ChatPlatformControls({
             maxLength={36}
             value={config.contactSubtitle}
             onChange={(e) => onPatch({ contactSubtitle: e.target.value })}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
         </label>
       </div>

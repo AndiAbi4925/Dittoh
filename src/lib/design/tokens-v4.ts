@@ -10,6 +10,8 @@ export interface Op1ChannelSpec {
   role: string;
 }
 
+export const V4_NEUTRAL_HUE_DEG = 36;
+
 export const V4_PALETTE = {
   light: {
     paper: "#f7f2ea",
@@ -17,8 +19,8 @@ export const V4_PALETTE = {
     card: "#fbf8f3",
     subtle: "#ece4d7",
     ink: "#1f1a14",
-    muted: "#665d52",
-    quiet: "#857a6c",
+    muted: "#655c4f",
+    quiet: "#867b6a",
     rule: "#d8cfbf",
     ruleStrong: "#b8ac98",
     highlight: "#d65530",
@@ -34,7 +36,7 @@ export const V4_PALETTE = {
     subtle: "#312c26",
     ink: "#f5f1e8",
     muted: "#a89f92",
-    quiet: "#8d8478",
+    quiet: "#8d8477",
     rule: "#3f3830",
     ruleStrong: "#594f44",
     highlight: "#e86b42",
@@ -44,6 +46,43 @@ export const V4_PALETTE = {
     surfaceDo: "#1d2821",
   },
 } as const;
+
+export const V4_SHADOWS = {
+  light: {
+    sm: "0 1px 2px rgba(31, 26, 20, 0.06), 0 3px 10px -4px rgba(31, 26, 20, 0.08)",
+    md: "0 4px 16px -4px rgba(31, 26, 20, 0.08), 0 12px 28px -10px rgba(31, 26, 20, 0.12)",
+    lg: "0 10px 26px -8px rgba(31, 26, 20, 0.12), 0 24px 48px -14px rgba(31, 26, 20, 0.16)",
+    accent: "0 4px 14px -2px rgba(214, 85, 48, 0.34), 0 1px 2px rgba(154, 52, 24, 0.24)",
+    blue: "0 4px 14px -2px rgba(43, 124, 211, 0.3), 0 1px 2px rgba(27, 86, 154, 0.22)",
+    green: "0 4px 14px -2px rgba(45, 122, 79, 0.3), 0 1px 2px rgba(28, 84, 53, 0.22)",
+    ochre: "0 4px 14px -2px rgba(201, 138, 24, 0.32), 0 1px 2px rgba(140, 92, 12, 0.22)",
+  },
+  dark: {
+    sm: "0 1px 2px rgba(14, 11, 8, 0.28), 0 4px 12px -4px rgba(14, 11, 8, 0.36)",
+    md: "0 6px 18px -4px rgba(14, 11, 8, 0.38), 0 16px 34px -10px rgba(14, 11, 8, 0.48)",
+    lg: "0 12px 28px -8px rgba(14, 11, 8, 0.45), 0 26px 54px -14px rgba(14, 11, 8, 0.6)",
+    accent: "0 4px 16px -2px rgba(232, 107, 66, 0.38), 0 1px 3px rgba(164, 58, 26, 0.32)",
+    blue: "0 4px 16px -2px rgba(77, 152, 235, 0.34), 0 1px 3px rgba(36, 94, 166, 0.28)",
+    green: "0 4px 16px -2px rgba(82, 183, 125, 0.34), 0 1px 3px rgba(36, 110, 68, 0.28)",
+    ochre: "0 4px 16px -2px rgba(228, 168, 58, 0.34), 0 1px 3px rgba(146, 100, 18, 0.28)",
+  },
+} as const;
+
+export const V4_EASED_STOPS: ReadonlyArray<readonly [number, number]> = [
+  [0, 1],
+  [0.19, 0.738],
+  [0.34, 0.541],
+  [0.47, 0.382],
+  [0.565, 0.278],
+  [0.65, 0.194],
+  [0.73, 0.126],
+  [0.802, 0.075],
+  [0.861, 0.042],
+  [0.91, 0.021],
+  [0.952, 0.008],
+  [0.982, 0.002],
+  [1, 0],
+];
 
 export const OP1_CHANNELS: Record<Op1ChannelId, Op1ChannelSpec> = {
   orange: {

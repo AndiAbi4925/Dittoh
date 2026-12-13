@@ -128,7 +128,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
             value={pasteRaw}
             onChange={(e) => setPasteRaw(e.target.value)}
             placeholder={"Jan, 14, 4\nFeb, 21, 7\nMar, 34, 11"}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
           {pasteNotice && (
             <p className="font-mono text-[10px] text-[var(--highlight)]">
@@ -199,7 +199,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                   aria-label={`Row ${idx + 1} label`}
                   value={row.label}
                   onChange={(e) => updateRow(idx, { label: e.target.value })}
-                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                 />
                 <input
                   type="number"
@@ -210,7 +210,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                   onChange={(e) =>
                     updateRow(idx, { value: Math.max(0, Number(e.target.value) || 0) })
                   }
-                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                 />
                 {showSecondary && (
                   <input
@@ -224,7 +224,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                         secondaryValue: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                    className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                   />
                 )}
                 <button

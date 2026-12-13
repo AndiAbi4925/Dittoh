@@ -39,8 +39,8 @@ export function StudioShell({
   const channelSpec = getChannelSpecForCategory(toolMeta?.category ?? "image");
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7 xl:flex-row xl:items-start">
+    <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 py-5 sm:py-7 xl:flex-row xl:items-start">
         <SuiteSidebar activeToolId={toolId} activeTitle={title} />
 
         <div className="min-w-0 flex-1">
@@ -48,26 +48,28 @@ export function StudioShell({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <nav
                 aria-label="Breadcrumb"
-                className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted-ink)]"
+                className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--muted-ink)]"
               >
                 <span
                   className="inline-block h-1.5 w-1.5 rounded-full"
                   style={{ backgroundColor: channelSpec.cssVar }}
                   aria-hidden="true"
                 />
-                <span style={{ color: channelSpec.cssVar }}>{channelSpec.code}</span>
+                <span className="whitespace-nowrap" style={{ color: channelSpec.cssVar }}>
+                  {channelSpec.code}
+                </span>
                 <span aria-hidden="true">/</span>
-                <Link href="/tools" className="hover:text-[var(--ink)]">
+                <Link href="/tools" className="whitespace-nowrap hover:text-[var(--ink)]">
                   Studios
                 </Link>
                 <span aria-hidden="true">/</span>
-                <Link href={sectionHref} className="hover:text-[var(--ink)]">
+                <Link href={sectionHref} className="whitespace-nowrap hover:text-[var(--ink)]">
                   {sectionLabel}
                 </Link>
               </nav>
 
               {isNetworkAssist && (
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--highlight)]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--highlight)]">
                   <span
                     className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
                     aria-hidden="true"
@@ -97,7 +99,7 @@ export function StudioShell({
                     <Link
                       key={tool.id}
                       href={tool.href}
-                      className={`rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                      className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                         active
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"

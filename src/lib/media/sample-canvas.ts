@@ -1,3 +1,5 @@
+import { addEasedColorStops } from "@/lib/design/eased-gradients";
+
 /**
  * Zero-blank-canvas procedural starter artwork generators for Dittoh v4.1 studios.
  * Everything renders 100% deterministically in pure Canvas 2D with zero network assets.
@@ -19,19 +21,22 @@ export function createEditorialStillLifePixels(
     };
   }
 
-  // Warm studio gradient backdrop
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, "#f5eee2");
-  bg.addColorStop(0.55, "#dfd3bf");
-  bg.addColorStop(1, "#a6957e");
+  // Warm studio cubic-eased gradient backdrop (zero linear banding)
+  const bg = addEasedColorStops(
+    ctx.createLinearGradient(0, 0, width, height),
+    "#f5eee2",
+    "#a6957e"
+  );
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
   // Studio horizon plinth
   const plinthY = Math.round(height * 0.68);
-  const floorGrad = ctx.createLinearGradient(0, plinthY, 0, height);
-  floorGrad.addColorStop(0, "#5e5347");
-  floorGrad.addColorStop(1, "#1e1914");
+  const floorGrad = addEasedColorStops(
+    ctx.createLinearGradient(0, plinthY, 0, height),
+    "#5e5347",
+    "#1e1914"
+  );
   ctx.fillStyle = floorGrad;
   ctx.fillRect(0, plinthY, width, height - plinthY);
 

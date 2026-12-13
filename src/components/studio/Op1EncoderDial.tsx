@@ -7,6 +7,14 @@ import {
   type Op1ChannelId,
   valueToDialAngle,
 } from "@/lib/design/tokens-v4";
+import { useEasedValue } from "@/lib/motion/tactile-loop";
+
+const CHANNEL_SHADOW_VAR: Record<Op1ChannelId, string> = {
+  orange: "var(--shadow-accent)",
+  blue: "var(--shadow-op-blue)",
+  green: "var(--shadow-op-green)",
+  ochre: "var(--shadow-op-ochre)",
+};
 
 export interface Op1EncoderDialProps {
   label: string;
@@ -37,7 +45,8 @@ export function Op1EncoderDial({
 }: Op1EncoderDialProps) {
   const dragStartRef = useRef<{ y: number; value: number } | null>(null);
   const spec = OP1_CHANNELS[channel];
-  const angle = valueToDialAngle(value, min, max);
+  const targetAngle = valueToDialAngle(value, min, max);
+  const angle = useEasedValue(targetAngle, 0.08);
   const formatted = displayValue ?? `${value}${unit}`;
   const interactive = !readOnly && typeof onChange === "function";
 
@@ -119,11 +128,12 @@ export function Op1EncoderDial({
             ? `${label}: ${formatted} (drag vertically or use arrow keys)`
             : `${label}: ${formatted}`
         }
-        className={`group relative flex h-10 w-10 items-center justify-center rounded-full transition-transform ${
+        className={`dittoh-fade-group group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)] ${
           interactive
             ? "cursor-ns-resize hover:scale-105 active:scale-95"
             : "cursor-default"
         }`}
+        style={{ boxShadow: CHANNEL_SHADOW_VAR[channel] }}
       >
         <svg viewBox="0 0 36 36" className="h-9 w-9" aria-hidden="true">
           <circle
@@ -135,7 +145,7 @@ export function Op1EncoderDial({
             strokeWidth="2.1"
           />
           <circle cx="18" cy="18" r="11.2" fill={spec.cssVar} />
-          <g transform={`rotate(${angle} 18 18)`}>
+          <g transform={`rotate(${angle.toFixed(2)} 18 18)`}>
             <line
               x1="18"
               y1="8.6"
@@ -149,10 +159,10 @@ export function Op1EncoderDial({
         </svg>
       </button>
 
-      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--quiet-ink)]">
+      <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-ink)]">
         {label}
       </span>
-      <span className="font-mono text-[10.5px] font-bold tabular-nums text-[var(--ink)]">
+      <span className="whitespace-nowrap font-mono text-[11px] font-bold tabular-nums text-[var(--ink)]">
         {formatted}
       </span>
     </div>

@@ -154,8 +154,9 @@ export function MinimalHomeHero() {
                   className="inline-block h-2 w-2 rounded-full bg-[var(--highlight)] animate-pulse"
                   aria-hidden="true"
                 />
-                <span>
-                  A local creative instrument · {liveTools.length} studios · 0 KB uploaded
+                <span className="font-semibold">
+                  A local creative instrument · {liveTools.length} studios ·{" "}
+                  <span className="dittoh-highlight-bleed">0 KB uploaded</span>
                 </span>
               </div>
 
@@ -261,7 +262,7 @@ export function MinimalHomeHero() {
             className={`mt-8 rounded-[12px] border p-4 transition-colors sm:mt-10 sm:p-5 ${
               isDragging
                 ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
-                : "border-[var(--rule-strong)] bg-[var(--card)] shadow-[0_6px_20px_-6px_rgba(31,26,20,0.08)]"
+                : "dittoh-shadow-sm border-[var(--rule-strong)] bg-[var(--card)]"
             }`}
           >
             <input
@@ -300,13 +301,13 @@ export function MinimalHomeHero() {
                 <IconUploadGrid className="h-5 w-5" />
               </div>
 
-              <p className="font-editorial text-xl font-light text-[var(--ink)] sm:text-2xl">
+              <p className="font-editorial text-xl font-normal text-[var(--ink)] sm:text-2xl">
                 {isDragging
-                  ? "Release to stage files for Dittoh studios"
+                  ? "Release to stage files immediately"
                   : "Drop a PDF, video, photo, audio, or document"}
               </p>
-              <p className="mt-1 max-w-lg font-mono text-xs text-[var(--muted-ink)]">
-                Click anywhere here to choose files, or paste straight from your clipboard.
+              <p className="mt-1 max-w-lg font-mono text-xs font-medium text-[var(--muted-ink)]">
+                Drop anywhere, choose from disk, or paste straight from your clipboard.
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
@@ -316,10 +317,10 @@ export function MinimalHomeHero() {
                     event.stopPropagation();
                     fileInputRef.current?.click();
                   }}
-                  className="dittoh-btn border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
+                  className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
                 >
                   <IconUploadGrid className="h-3.5 w-3.5" />
-                  <span>Choose Files</span>
+                  <span>Drop or Choose Files</span>
                 </button>
                 <button
                   type="button"
@@ -347,7 +348,7 @@ export function MinimalHomeHero() {
                 }}
                 placeholder={`Search ${liveTools.length} studios, paste #d65530 for colour specs, or paste a video link...`}
                 aria-label="Universal studio search and smart detector"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:bg-[var(--card)] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:bg-[var(--card)]"
               />
             </div>
 
@@ -363,7 +364,7 @@ export function MinimalHomeHero() {
                   <Link
                     key={quick.href}
                     href={quick.href}
-                    className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--muted-ink)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 text-xs font-medium text-[var(--muted-ink)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   >
                     {quick.label}
                   </Link>

@@ -1,3 +1,4 @@
+import { addEasedColorStops } from "@/lib/design/eased-gradients";
 import type {
   SocialBackdropMode,
   SocialSurfacePalette,
@@ -243,13 +244,16 @@ export function drawSocialBackdrop(
     return;
   }
 
-  const grad = ctx.createLinearGradient(0, 0, width, height);
-  grad.addColorStop(0, "#f7f2ea");
-  grad.addColorStop(0.55, "#ede3d4");
-  grad.addColorStop(1, accentHex);
-  ctx.fillStyle = grad;
+  ctx.fillStyle = "#f7f2ea";
   ctx.fillRect(0, 0, width, height);
 
-  ctx.fillStyle = "rgba(247, 242, 234, 0.58)";
+  const grad = addEasedColorStops(
+    ctx.createLinearGradient(0, 0, width, height),
+    accentHex,
+    "#f7f2ea",
+    0.34,
+    0
+  );
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 }

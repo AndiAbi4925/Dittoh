@@ -30,7 +30,7 @@ export function ToolsDirectoryClient() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
       <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
         <div className="space-y-5 border-b border-[var(--rule)] pb-8">
           <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted-ink)]">
@@ -58,11 +58,11 @@ export function ToolsDirectoryClient() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter studios (sticker, chart, chat, pdf, markdown)..."
                 aria-label="Filter tools directory"
-                className="w-full flex-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full flex-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)]"
               />
               <Link
                 href="/templates"
-                className="inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
+                className="dittoh-shadow-accent inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
               >
                 24 Templates -&gt;
               </Link>
@@ -144,7 +144,7 @@ export function ToolsDirectoryClient() {
                         )}
                       </div>
 
-                      <h3 className="font-editorial text-2xl font-light leading-snug text-[var(--ink)]">
+                      <h3 className="font-editorial text-2xl font-normal leading-snug text-[var(--ink)]">
                         {tool.title}
                       </h3>
                       <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
@@ -182,7 +182,7 @@ export function ToolsDirectoryClient() {
                     <span className="inline-block rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--muted-ink)]">
                       Phase {tool.phase}
                     </span>
-                    <h3 className="font-editorial text-xl font-light text-[var(--ink)]">
+                    <h3 className="font-editorial text-xl font-normal text-[var(--ink)]">
                       {tool.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-[var(--muted-ink)]">

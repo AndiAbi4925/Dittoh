@@ -16,7 +16,7 @@ export default function AppErrorPage({ error, reset }: AppErrorPageProps) {
   }, [error]);
 
   return (
-    <section className="mx-auto flex min-h-[60vh] max-w-2xl flex-col justify-center px-4 py-16 sm:px-6">
+    <section className="mx-auto flex min-h-[60svh] max-w-2xl flex-col justify-center px-4 py-16 sm:px-6">
       <p className="font-mono text-xs text-[#d71921]">Error</p>
       <h1 className="mt-2 font-display text-4xl tracking-tight text-[#000000] sm:text-5xl">
         Something went wrong

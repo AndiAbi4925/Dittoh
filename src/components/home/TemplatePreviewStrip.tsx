@@ -25,9 +25,9 @@ export function TemplatePreviewStrip() {
 
           <Link
             href="/templates"
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
           >
-            <span>Browse All 24 Templates</span>
+            <span>Open All 24 Templates</span>
             <IconSendPipe className="h-3.5 w-3.5" />
           </Link>
         </div>

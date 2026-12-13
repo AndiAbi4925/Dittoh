@@ -120,7 +120,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 value={config.stampTitle}
                 onChange={(e) => onPatch({ stampTitle: e.target.value })}
                 placeholder="DITTOH POST"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
             </label>
             <label className="block space-y-1">
@@ -133,7 +133,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 value={config.stampValue}
                 onChange={(e) => onPatch({ stampValue: e.target.value })}
                 placeholder="042"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
             </label>
           </div>

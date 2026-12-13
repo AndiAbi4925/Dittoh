@@ -85,7 +85,7 @@ export function PageScrollChrome() {
             onClick={handleBackToTop}
             aria-label="Back to top"
             title="Back to top"
-            className="fixed right-4 bottom-5 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--pill)] text-[var(--ink)] shadow-[0_6px_18px_rgba(31,26,20,0.12)] backdrop-blur-md transition-colors hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3] sm:right-6 sm:bottom-6"
+            className="dittoh-fade-group dittoh-shadow-md fixed right-4 bottom-5 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule-strong)] bg-[var(--pill)] text-[var(--ink)] backdrop-blur-md transition-colors hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3] hover:shadow-[var(--shadow-accent)] sm:right-6 sm:bottom-6"
           >
             <IconArrowUp className="h-4 w-4" />
           </motion.button>

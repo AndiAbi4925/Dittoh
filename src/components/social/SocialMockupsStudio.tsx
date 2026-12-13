@@ -29,6 +29,7 @@ import {
   toSocialVisualRailItems,
 } from "@/lib/social/social-presets";
 import { renderSocialMockupToCanvas } from "@/lib/social/social-renderer";
+import { prefersReducedMotion, useInView } from "@/lib/motion/tactile-loop";
 import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 const DEMO_COPY_PACKS: ReadonlyArray<Partial<SocialMockupConfig>> = [
@@ -269,10 +270,12 @@ export function SocialMockupsStudio() {
     setStatusMessage("Switched back to monogram avatar.");
   }, []);
 
+  const isCanvasVisible = useInView(previewCanvasRef);
+
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
-    if (!isAnimating) {
+    if (!isAnimating || !isCanvasVisible || prefersReducedMotion()) {
       renderSocialMockupToCanvas(canvas, config, {
         includeBackdrop: true,
         outputWidthPx: 1080,
@@ -283,11 +286,15 @@ export function SocialMockupsStudio() {
     }
 
     let rafId = 0;
-    const start = performance.now();
+    let lastNow = 0;
+    let elapsedMs = 0;
     const loopMs = 1900;
 
     const tick = (now: number) => {
-      const phase01 = ((now - start) % loopMs) / loopMs;
+      const dtMs = lastNow ? Math.min(now - lastNow, 33.33) : 16.67;
+      lastNow = now;
+      elapsedMs = (elapsedMs + dtMs) % loopMs;
+      const phase01 = elapsedMs / loopMs;
       renderSocialMockupToCanvas(canvas, config, {
         includeBackdrop: true,
         outputWidthPx: 1080,
@@ -300,7 +307,7 @@ export function SocialMockupsStudio() {
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [avatarEpoch, config, isAnimating]);
+  }, [avatarEpoch, config, isAnimating, isCanvasVisible]);
 
   return (
     <StudioShell

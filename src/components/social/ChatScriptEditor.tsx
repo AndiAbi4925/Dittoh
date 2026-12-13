@@ -110,7 +110,7 @@ export function ChatScriptEditor({
             value={bulkText}
             onChange={(e) => setBulkText(e.target.value)}
             placeholder={"THEM: Did it ship?\nME: Live in production."}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
           <div className="flex justify-end gap-2">
             <button
@@ -215,7 +215,7 @@ export function ChatScriptEditor({
                 aria-label={`Message ${idx + 1} text`}
                 value={turn.text}
                 onChange={(e) => updateTurn(turn.id, { text: e.target.value })}
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
 
               <div className="flex flex-wrap items-center gap-1">

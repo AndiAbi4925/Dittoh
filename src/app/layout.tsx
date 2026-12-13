@@ -23,17 +23,65 @@ import { getContactEmail } from "@/lib/site-config";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2ea",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1815" },
+  ],
+  width: "device-width",
+  initialScale: 1,
 };
 
+const appUrl = getPublicEnv().NEXT_PUBLIC_APP_URL;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(getPublicEnv().NEXT_PUBLIC_APP_URL),
+  metadataBase: new URL(appUrl),
+  applicationName: "Dittoh",
   title: {
     default: "Dittoh | Local-First Creative Instrument",
     template: "%s | Dittoh",
   },
   description:
-    "Make it locally. Own every export. Free 4K browser studios for Whisper captions, PDFs, Markdown, images, ASCII art, and audio. Zero uploads.",
+    "Edit video captions, PDFs, Markdown, die-cut stickers, social mockups, chat stories, motion charts, and ASCII art directly in your browser. Zero uploads, 4K unlocked.",
+  keywords: [
+    "local-first creative tools",
+    "browser video captions whisper",
+    "offline pdf tools",
+    "file to markdown converter",
+    "sticker cutter online",
+    "motion charts svg",
+    "ascii art studio",
+    "dittoh",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Dittoh",
+    url: "/",
+    title: "Dittoh | Edit video, PDFs, and docs locally.",
+    description:
+      "Local-first browser studios for Whisper captions, U-2-Net cutouts, die-cut stickers, motion charts, chat stories, PDFs, and 4K exports. Zero uploads.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Dittoh local-first creative instrument preview",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dittoh | Edit video, PDFs, and docs locally.",
+    description:
+      "Free 4K browser studios for Whisper captions, PDFs, Markdown, stickers, mockups, chat stories, and motion charts. Zero uploads.",
+    images: ["/twitter-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -58,7 +106,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="dittoh-grain min-h-screen bg-[var(--paper)] text-[var(--ink)] font-sans antialiased flex flex-col">
+      <body className="dittoh-grain min-h-[100svh] bg-[var(--paper)] text-[var(--ink)] font-sans antialiased flex flex-col">
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         <MotionProvider>
           <OfflineProvider>

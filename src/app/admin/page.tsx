@@ -32,7 +32,7 @@ export default async function AdminPage() {
 
   if (!oauthReady) {
     return (
-      <div className="dittoh-dot-grid min-h-[70vh] px-4 py-14 sm:px-6">
+      <div className="dittoh-dot-grid min-h-[70svh] px-4 py-14 sm:px-6">
         <div className="mx-auto max-w-2xl border border-[#000000] bg-[#ffffff] p-8">
           <p className="font-mono text-xs tracking-widest text-[#d71921] uppercase">
             ADMIN ACCESS LOCKED / CONFIGURATION REQUIRED
@@ -110,7 +110,7 @@ export default async function AdminPage() {
     }
 
     return (
-      <div className="dittoh-dot-grid min-h-[70vh] px-4 py-14 sm:px-6">
+      <div className="dittoh-dot-grid min-h-[70svh] px-4 py-14 sm:px-6">
         <div className="mx-auto max-w-xl border border-[#000000] bg-[#ffffff] p-8">
           <p className="font-mono text-xs tracking-widest text-[#d71921] uppercase">
             {isForbidden
@@ -181,7 +181,7 @@ export default async function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f4f4]">
+    <div className="min-h-[100svh] bg-[var(--panel)] text-[var(--ink)]">
       <AdminDashboardClient
         actorGithubId={verification.githubId}
         actorUsername={verification.username}
