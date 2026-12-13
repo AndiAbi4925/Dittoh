@@ -51,15 +51,21 @@ export function ToolsDirectoryClient() {
               </p>
             </div>
 
-            <div className="w-full md:max-w-sm">
+            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:max-w-lg">
               <input
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Filter studios (merge pdf, markdown, ascii, captions)..."
+                placeholder="Filter studios (sticker, chart, chat, pdf, markdown)..."
                 aria-label="Filter tools directory"
-                className="w-full rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full flex-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:outline-none"
               />
+              <Link
+                href="/templates"
+                className="inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
+              >
+                24 Templates -&gt;
+              </Link>
             </div>
           </div>
 

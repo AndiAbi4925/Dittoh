@@ -43,11 +43,12 @@ describe("UI shell configuration and negative design constraints", () => {
   it("exposes unique primary navigation routes and excludes privacy/terms clutter from the navbar", () => {
     const hrefs = SITE_NAV_ITEMS.map((item) => item.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs).toEqual(["/", "/tools", "/guide"]);
+    expect(hrefs).toEqual(["/", "/tools", "/templates", "/guide"]);
     expect(hrefs).not.toContain("/privacy");
     expect(hrefs).not.toContain("/terms");
 
     const menuHrefs = SITE_MENU_ITEMS.map((item) => item.href);
+    expect(menuHrefs).toContain("/templates");
     expect(menuHrefs).toContain("/tools");
     expect(menuHrefs).toContain("/studio/pdf");
     expect(menuHrefs).toContain("/video");
@@ -99,6 +100,10 @@ describe("UI shell configuration and negative design constraints", () => {
     const targets = [
       path.resolve(import.meta.dirname, "../src/components/home"),
       path.resolve(import.meta.dirname, "../src/components/studio"),
+      path.resolve(import.meta.dirname, "../src/components/templates"),
+      path.resolve(import.meta.dirname, "../src/components/social"),
+      path.resolve(import.meta.dirname, "../src/components/image"),
+      path.resolve(import.meta.dirname, "../src/components/design"),
       path.resolve(import.meta.dirname, "../src/components/MinimalHomeHero.tsx"),
     ];
 

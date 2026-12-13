@@ -81,7 +81,7 @@ export function SiteHeader() {
         Skip to content
       </a>
 
-      <div ref={containerRef} className="relative mx-auto max-w-xl">
+      <div ref={containerRef} className="relative mx-auto max-w-2xl">
         <div className="flex h-12 items-center justify-between gap-2 rounded-full border border-[var(--rule)] bg-[var(--pill)] px-3 shadow-[0_4px_16px_rgba(31,26,20,0.06)] backdrop-blur-md sm:px-4">
           <Link
             href="/"

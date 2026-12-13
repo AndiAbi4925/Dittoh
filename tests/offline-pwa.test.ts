@@ -30,6 +30,11 @@ describe("Offline PWA configuration", () => {
 
   it("blocks private/admin and API routes from offline caching while allowing studio routes", () => {
     expect(isCacheablePublicPath("/")).toBe(true);
+    expect(isCacheablePublicPath("/templates")).toBe(true);
+    expect(isCacheablePublicPath("/studio/image/sticker")).toBe(true);
+    expect(isCacheablePublicPath("/studio/social/mockups")).toBe(true);
+    expect(isCacheablePublicPath("/studio/social/chat")).toBe(true);
+    expect(isCacheablePublicPath("/studio/design/charts")).toBe(true);
     expect(isCacheablePublicPath("/convert/photo")).toBe(true);
     expect(isCacheablePublicPath("/text")).toBe(true);
     expect(isCacheablePublicPath("/video")).toBe(true);

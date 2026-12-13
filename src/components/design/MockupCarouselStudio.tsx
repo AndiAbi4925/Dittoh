@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
@@ -45,6 +46,12 @@ interface CarouselSlide {
 const INITIAL_PRESET = MOCKUP_VISUAL_PRESETS[0]!;
 
 export function MockupCarouselStudio() {
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(() => {
+    const raw = searchParams.get("preset")?.trim().toLowerCase();
+    return (raw ? getMockupPresetById(raw) : undefined) ?? INITIAL_PRESET;
+  }, [searchParams]);
+
   const [tab, setTab] = useState<"mockup" | "carousel">("mockup");
 
   // Mockup state (starts live with zero-blank-canvas starter screenshot)
@@ -55,28 +62,28 @@ export function MockupCarouselStudio() {
   const [demoReady, setDemoReady] = useState(false);
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    INITIAL_PRESET.id
+    initialPreset.id
   );
   const [frame, setFrame] = useState<MockupFrameMode>(
-    INITIAL_PRESET.config.frame ?? "browser"
+    initialPreset.config.frame ?? "browser"
   );
   const [backdrop, setBackdrop] = useState<MockupBackdropMode>(
-    INITIAL_PRESET.config.backdrop ?? "grid"
+    initialPreset.config.backdrop ?? "grid"
   );
   const [aspect, setAspect] = useState<MockupAspectMode>(
-    INITIAL_PRESET.config.aspect ?? "16:9"
+    initialPreset.config.aspect ?? "16:9"
   );
   const [paddingPx, setPaddingPx] = useState(
-    INITIAL_PRESET.config.paddingPx ?? 72
+    initialPreset.config.paddingPx ?? 72
   );
   const [shadowDepth, setShadowDepth] = useState(
-    INITIAL_PRESET.config.shadowDepth ?? 28
+    initialPreset.config.shadowDepth ?? 28
   );
   const [captionText, setCaptionText] = useState(
-    INITIAL_PRESET.config.captionText ?? "dittoh.vercel.app"
+    initialPreset.config.captionText ?? "dittoh.vercel.app"
   );
   const [folderLabel, setFolderLabel] = useState(
-    INITIAL_PRESET.config.folderLabel ?? "Exports 4K"
+    initialPreset.config.folderLabel ?? "Exports 4K"
   );
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
   const [exporting, setExporting] = useState(false);

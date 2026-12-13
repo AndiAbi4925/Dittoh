@@ -1,9 +1,10 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v11";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v12";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/",
   "/tools",
+  "/templates",
   "/convert",
   "/convert/photo",
   "/convert/background",
