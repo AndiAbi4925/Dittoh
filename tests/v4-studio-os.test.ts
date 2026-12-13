@@ -35,6 +35,7 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
       ["social-mockups", "SM", "/studio/social/mockups"],
       ["social-chat", "CH", "/studio/social/chat"],
       ["design-charts", "MC", "/studio/design/charts"],
+      ["design-isometric", "IS", "/studio/design/isometric"],
     ];
 
     for (const [id, expectedGlyph, expectedHref] of phaseCLabs) {
@@ -65,6 +66,8 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
       "../src/components/social/SocialMockupsStudio.tsx",
       "../src/components/social/ChatStoryStudio.tsx",
       "../src/components/design/MotionChartsStudio.tsx",
+      "../src/components/design/IsometricDiagramStudio.tsx",
+      "../src/app/studio/design/isometric/page.tsx",
       "../src/components/templates/TemplatesGalleryClient.tsx",
       "../src/app/templates/page.tsx",
       "../src/lib/iso/index.ts",
