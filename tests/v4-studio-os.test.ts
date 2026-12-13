@@ -28,7 +28,26 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
     }
   });
 
-  it("ships all Phase A Studio OS and no-slop.ai landing modules", () => {
+  it("registers all Phase C creative labs with dedicated OP-1 hardware glyphs", () => {
+    const liveById = new Map(getLiveTools().map((t) => [t.id, t]));
+    const phaseCLabs: ReadonlyArray<readonly [string, string, string]> = [
+      ["image-sticker", "ST", "/studio/image/sticker"],
+      ["social-mockups", "SM", "/studio/social/mockups"],
+      ["social-chat", "CH", "/studio/social/chat"],
+      ["design-charts", "MC", "/studio/design/charts"],
+    ];
+
+    for (const [id, expectedGlyph, expectedHref] of phaseCLabs) {
+      const tool = liveById.get(id);
+      expect(tool, `${id} should be registered as a live studio`).toBeDefined();
+      expect(tool?.href).toBe(expectedHref);
+      if (tool) {
+        expect(getGlyphForTool(tool)).toBe(expectedGlyph);
+      }
+    }
+  });
+
+  it("ships all Phase A Studio OS, Phase C labs, and Templates Gallery modules", () => {
     const expectedFiles = [
       "../src/lib/design/tokens-v4.ts",
       "../src/components/studio/Op1EncoderDial.tsx",
@@ -41,6 +60,13 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
       "../src/components/home/FlagshipSpotlightsSection.tsx",
       "../src/components/home/ArchitecturalStudioGrid.tsx",
       "../src/components/home/LocalManifestoSection.tsx",
+      "../src/components/home/TemplatePreviewStrip.tsx",
+      "../src/components/image/StickerCutterStudio.tsx",
+      "../src/components/social/SocialMockupsStudio.tsx",
+      "../src/components/social/ChatStoryStudio.tsx",
+      "../src/components/design/MotionChartsStudio.tsx",
+      "../src/components/templates/TemplatesGalleryClient.tsx",
+      "../src/app/templates/page.tsx",
     ];
     for (const rel of expectedFiles) {
       const fullPath = path.resolve(import.meta.dirname, rel);
