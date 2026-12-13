@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { HalftonePrintStudio } from "@/components/image/HalftonePrintStudio";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function HalftonePrintPage() {
-  return <HalftonePrintStudio />;
+  return (
+    <Suspense fallback={null}>
+      <HalftonePrintStudio />
+    </Suspense>
+  );
 }

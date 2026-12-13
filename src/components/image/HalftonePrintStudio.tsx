@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
@@ -30,6 +31,12 @@ import { getToolById } from "@/lib/tools/registry";
 const INITIAL_PRESET = PRINT_FX_VISUAL_PRESETS[0]!;
 
 export function HalftonePrintStudio() {
+  const searchParams = useSearchParams();
+  const initialPreset = useMemo(() => {
+    const raw = searchParams.get("preset")?.trim().toLowerCase();
+    return (raw ? getPrintFxPresetById(raw) : undefined) ?? INITIAL_PRESET;
+  }, [searchParams]);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [sourcePixels, setSourcePixels] = useState<{
@@ -38,10 +45,10 @@ export function HalftonePrintStudio() {
     height: number;
   } | null>(null);
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    INITIAL_PRESET.id
+    initialPreset.id
   );
   const [options, setOptions] = useState<PrintFxOptions>({
-    ...INITIAL_PRESET.options,
+    ...initialPreset.options,
   });
   const [exportedFile, setExportedFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
