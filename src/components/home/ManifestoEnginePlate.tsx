@@ -15,8 +15,8 @@ import {
   MANIFESTO_LAYERS,
   MANIFESTO_PLATE_H,
   MANIFESTO_PLATE_W,
+  manifestoLayerOffset,
 } from "@/components/home/manifesto-engine-geometry";
-import { axisVector } from "@/lib/iso";
 import {
   prefersReducedMotion,
   stepSpring,
@@ -51,21 +51,17 @@ export function ManifestoEnginePlate({
   const explodedRef = useRef(exploded);
   const visible = useInView(stageRef);
 
-  const unitZ = useMemo(() => axisVector(geom.cam, [0, 0, 1]), [geom.cam]);
-
   const paintLayers = () => {
     let anyMoving = false;
-    MANIFESTO_LAYERS.forEach((layer, idx) => {
+    MANIFESTO_LAYERS.forEach((_, idx) => {
       const node = layerRefs.current[idx];
       const spring = springsRef.current[idx];
       if (!node || !spring) return;
-      const lift = layer.explodeLiftZ * spring.at;
-      if (Math.abs(lift) < 0.05) {
+      const [ox, oy] = manifestoLayerOffset(idx, spring.at, geom.cam);
+      if (Math.abs(ox) < 0.05 && Math.abs(oy) < 0.05) {
         node.removeAttribute("transform");
       } else {
-        const tx = (unitZ[0] * lift).toFixed(2);
-        const ty = (unitZ[1] * lift).toFixed(2);
-        node.setAttribute("transform", `translate(${tx} ${ty})`);
+        node.setAttribute("transform", `translate(${ox.toFixed(2)} ${oy.toFixed(2)})`);
       }
       if (Math.abs(spring.rate) > 0.002) {
         anyMoving = true;
