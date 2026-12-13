@@ -10,6 +10,7 @@ const PUBLIC_PATHS: ReadonlyArray<{
 }> = [
   { path: "", changeFrequency: "weekly", priority: 1.0 },
   { path: "/tools", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/templates", changeFrequency: "weekly", priority: 0.92 },
   { path: "/studio/pdf", changeFrequency: "weekly", priority: 0.9 },
   { path: "/studio/pdf/from-image", changeFrequency: "weekly", priority: 0.85 },
   { path: "/studio/pdf/to-image", changeFrequency: "weekly", priority: 0.85 },
