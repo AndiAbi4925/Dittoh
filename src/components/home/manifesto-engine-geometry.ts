@@ -92,6 +92,7 @@ export interface CompiledManifestoChassis {
   plinthGroove: string;
   screws: { ring: string; dot: Flat }[];
   guidePosts: SolidPaths[];
+  busWires: { from: Flat; to: Flat }[];
   layers: {
     spec: ManifestoLayerSpec;
     slab: SolidPaths;
@@ -118,6 +119,11 @@ export function buildManifestoChassis(): CompiledManifestoChassis {
   const guidePosts = [
     cylinder(-82, -40, 2.8, 0, 88, cam, 18),
     cylinder(82, -40, 2.8, 0, 88, cam, 18),
+  ];
+
+  const busWires = [
+    { from: iso([-76, 36, 0], cam), to: iso([-76, 36, 108], cam) },
+    { from: iso([76, 36, 0], cam), to: iso([76, 36, 108], cam) },
   ];
 
   const layers = MANIFESTO_LAYERS.map((spec) => ({
@@ -148,6 +154,7 @@ export function buildManifestoChassis(): CompiledManifestoChassis {
     plinthGroove,
     screws,
     guidePosts,
+    busWires,
     layers,
   };
 }
