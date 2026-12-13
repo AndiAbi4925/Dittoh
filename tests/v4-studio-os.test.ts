@@ -67,6 +67,9 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
       "../src/components/design/MotionChartsStudio.tsx",
       "../src/components/templates/TemplatesGalleryClient.tsx",
       "../src/app/templates/page.tsx",
+      "../src/lib/iso/index.ts",
+      "../src/components/iso/IsoPrimitives.tsx",
+      "../src/components/guide/AnatomyGuidePlates.tsx",
     ];
     for (const rel of expectedFiles) {
       const fullPath = path.resolve(import.meta.dirname, rel);
