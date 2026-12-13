@@ -202,6 +202,17 @@ export function MinimalHomeHero() {
                   setDialFps(prof.fps);
                   setDialQuality(prof.quality);
                 }}
+                onNudgeChannel={(channel) => {
+                  if (channel === "orange") {
+                    setDialSize((v) => (v + 12 > 96 ? 16 : v + 12));
+                  } else if (channel === "blue") {
+                    setDialDpi((v) => (v + 96 > 600 ? 72 : v + 96));
+                  } else if (channel === "green") {
+                    setDialFps((v) => (v + 12 > 60 ? 24 : v + 12));
+                  } else {
+                    setDialQuality((v) => (v + 10 > 100 ? 50 : v + 10));
+                  }
+                }}
               />
               <Op1EncoderStrip
                 heading="OP-1 Control Channels"
