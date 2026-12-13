@@ -9,6 +9,7 @@ import type {
   ChartConfig,
   ChartThemePalette,
 } from "@/lib/design/chart-types";
+import { addEasedColorStops } from "@/lib/design/eased-gradients";
 import { drawHorizontalGridlines } from "@/lib/design/render-bar-charts";
 
 interface Pt {
@@ -75,9 +76,13 @@ export function drawLineAndAreaCharts(
     ctx.lineTo(primaryPts[0]!.x, plotY + plotH);
     ctx.closePath();
 
-    const grad = ctx.createLinearGradient(0, plotY, 0, plotY + plotH);
-    grad.addColorStop(0, `${theme.accent}52`);
-    grad.addColorStop(1, `${theme.accent}05`);
+    const grad = addEasedColorStops(
+      ctx.createLinearGradient(0, plotY, 0, plotY + plotH),
+      theme.accent,
+      theme.accent,
+      0.34,
+      0
+    );
     ctx.fillStyle = grad;
     ctx.fill();
   }
