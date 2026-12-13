@@ -116,6 +116,33 @@ export function heroScreenBarPaths(
   });
 }
 
+export interface HeroDialValues {
+  size: number;
+  dpi: number;
+  fps: number;
+  quality: number;
+}
+
+export const HERO_DIAL_PROFILES: ReadonlyArray<
+  HeroDialValues & { label: string }
+> = [
+  { label: "4K 60fps", size: 46, dpi: 300, fps: 60, quality: 95 },
+  { label: "Print 600", size: 72, dpi: 600, fps: 24, quality: 100 },
+  { label: "Fast Draft", size: 28, dpi: 144, fps: 30, quality: 75 },
+] as const;
+
+export function normalizeHeroDialValues(
+  values: HeroDialValues
+): readonly [number, number, number, number] {
+  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+  return [
+    clamp01((values.size - 16) / (96 - 16)),
+    clamp01((values.dpi - 72) / (600 - 72)),
+    clamp01((values.fps - 24) / (60 - 24)),
+    clamp01((values.quality - 50) / (100 - 50)),
+  ];
+}
+
 export function buildHeroDeckGeometry(): HeroDeckGeometry {
   const cam = HERO_DECK_CAM;
 
