@@ -122,4 +122,20 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
     }
     expect(settleState.at).toBeCloseTo(1, 2);
   });
+
+  it("keeps migrated v4.1 routes and home instruments free of legacy v1 monochrome hex leaks", () => {
+    const guardedFiles = [
+      "app/guide/page.tsx",
+      "app/privacy/page.tsx",
+      "app/terms/page.tsx",
+      "components/CommandPalette.tsx",
+      "components/home/LocalManifestoSection.tsx",
+    ];
+    const legacyHex = /#(?:d71921|ffffff|000000|525252)\b/i;
+
+    for (const rel of guardedFiles) {
+      const content = fs.readFileSync(path.join(SRC_ROOT, rel), "utf8");
+      expect(content, `legacy v1 hex found in ${rel}`).not.toMatch(legacyHex);
+    }
+  });
 });

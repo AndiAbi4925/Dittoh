@@ -10,6 +10,7 @@ import {
   type HomeFilter,
 } from "@/components/home/ArchitecturalStudioGrid";
 import { FlagshipSpotlightsSection } from "@/components/home/FlagshipSpotlightsSection";
+import { HeroInstrumentDeck } from "@/components/home/HeroInstrumentDeck";
 import { LocalManifestoSection } from "@/components/home/LocalManifestoSection";
 import { NoSlopComparisonSection } from "@/components/home/NoSlopComparisonSection";
 import { TemplatePreviewStrip } from "@/components/home/TemplatePreviewStrip";
@@ -181,19 +182,55 @@ export function MinimalHomeHero() {
               >
                 Transcribe speech with on-device Whisper, remove backgrounds with U-2-Net, convert 13 document formats to Markdown, and export HD, 2K, or 4K directly in your browser.
               </motion.p>
+
+              {/* Compact Mobile Hardware Telemetry Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] text-[var(--muted-ink)] lg:hidden">
+                <span className="font-semibold text-[var(--ink)]">
+                  {dialSize}px · {dialDpi}dpi · {dialFps}fps · {dialQuality}%
+                </span>
+                <Link
+                  href="/guide#fig-workbench"
+                  className="whitespace-nowrap font-semibold text-[var(--highlight)] underline underline-offset-4"
+                >
+                  Inspect Bench -&gt;
+                </Link>
+              </div>
             </div>
 
-            {/* Interactive OP-1 Four-Encoder Control Plate */}
+            {/* Live Isometric Instrument + OP-1 Four-Encoder Control Plate */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.38, delay: 0.16, ease: EASE_OUT_EXPO }}
-              className="hidden flex-col items-end gap-2 lg:col-span-4 lg:flex"
+              className="hidden flex-col items-end gap-2.5 lg:col-span-4 lg:flex"
             >
+              <HeroInstrumentDeck
+                dialSize={dialSize}
+                dialDpi={dialDpi}
+                dialFps={dialFps}
+                dialQuality={dialQuality}
+                onApplyProfile={(prof) => {
+                  setDialSize(prof.size);
+                  setDialDpi(prof.dpi);
+                  setDialFps(prof.fps);
+                  setDialQuality(prof.quality);
+                }}
+                onNudgeChannel={(channel) => {
+                  if (channel === "orange") {
+                    setDialSize((v) => (v + 12 > 96 ? 16 : v + 12));
+                  } else if (channel === "blue") {
+                    setDialDpi((v) => (v + 96 > 600 ? 72 : v + 96));
+                  } else if (channel === "green") {
+                    setDialFps((v) => (v + 12 > 60 ? 24 : v + 12));
+                  } else {
+                    setDialQuality((v) => (v + 10 > 100 ? 50 : v + 10));
+                  }
+                }}
+              />
               <Op1EncoderStrip
                 heading="OP-1 Control Channels"
                 compact
-                className="w-full max-w-[300px]"
+                className="w-full max-w-[320px]"
                 dials={[
                   {
                     label: "TYPE",
@@ -238,9 +275,6 @@ export function MinimalHomeHero() {
                   },
                 ]}
               />
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--op-green)]">
-                HD · 2K · 4K Unlocked
-              </span>
             </motion.div>
           </div>
 

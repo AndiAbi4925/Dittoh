@@ -38,6 +38,12 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
               Templates
             </Link>
             <Link
+              href="/studio/design/isometric"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
+              Isometric
+            </Link>
+            <Link
               href="/studio/pdf"
               className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
