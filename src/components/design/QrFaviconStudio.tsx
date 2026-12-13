@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
@@ -32,6 +33,12 @@ const FAVICON_SIZES = [16, 32, 48, 180, 192, 512] as const;
 const INITIAL_QR_PRESET = QR_VISUAL_PRESETS[1]!;
 
 export function QrFaviconStudio() {
+  const searchParams = useSearchParams();
+  const initialQrPreset = useMemo(() => {
+    const raw = searchParams.get("preset")?.trim().toLowerCase();
+    return (raw ? getQrPresetById(raw) : undefined) ?? INITIAL_QR_PRESET;
+  }, [searchParams]);
+
   const [tab, setTab] = useState<"qr" | "favicon">("qr");
 
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -47,10 +54,10 @@ export function QrFaviconStudio() {
   const [vcardEmail, setVcardEmail] = useState("contact@dittoh.app");
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    INITIAL_QR_PRESET.id
+    initialQrPreset.id
   );
   const [styleConfig, setStyleConfig] = useState<QrStyleConfig>({
-    ...INITIAL_QR_PRESET.config,
+    ...initialQrPreset.config,
   });
   const [logoBitmap, setLogoBitmap] = useState<ImageBitmap | null>(null);
   const [qrSvg, setQrSvg] = useState<string>("");
