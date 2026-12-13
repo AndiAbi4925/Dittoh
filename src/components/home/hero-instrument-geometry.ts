@@ -84,6 +84,38 @@ export function heroKnobPointerAt(
   );
 }
 
+export function heroGaugeNeedleAt(
+  qualityRatio01: number,
+  cam: Projection = HERO_DECK_CAM
+): string {
+  const ratio = Math.max(0, Math.min(1, qualityRatio01));
+  const angle = -Math.PI * 0.7 + ratio * Math.PI * 1.4;
+  const cx = 72;
+  const cy = 15;
+  const z = 17.2;
+  const sx = Math.sin(angle);
+  const sy = -Math.cos(angle);
+  return lineOnTop(
+    [cx - sx * 2.8, cy - sy * 2.8],
+    [cx + sx * 9.2, cy + sy * 9.2],
+    z,
+    cam
+  );
+}
+
+export function heroScreenBarPaths(
+  ratios: readonly [number, number, number, number],
+  cam: Projection = HERO_DECK_CAM
+): readonly string[] {
+  return ratios.map((r, idx) => {
+    const clamped = Math.max(0.08, Math.min(1, r));
+    const y = -20 + idx * 9;
+    const xStart = -81;
+    const xEnd = xStart + 52 * clamped;
+    return lineOnTop([xStart, y], [xEnd, y], 13.4, cam);
+  });
+}
+
 export function buildHeroDeckGeometry(): HeroDeckGeometry {
   const cam = HERO_DECK_CAM;
 
