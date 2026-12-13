@@ -10,7 +10,10 @@ import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
-import { DEFAULT_CHART_CONFIG } from "@/lib/design/chart-parser";
+import {
+  DEFAULT_CHART_CONFIG,
+  parseChartDataInput,
+} from "@/lib/design/chart-parser";
 import {
   applyChartPreset,
   getChartPresetById,
@@ -30,6 +33,7 @@ import {
 } from "@/lib/media/canvas-export";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
+import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
 import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 export function MotionChartsStudio() {
@@ -51,8 +55,45 @@ export function MotionChartsStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
   const railPresets = useMemo(() => toChartVisualRailItems(), []);
+
+  const loadDataFile = useCallback(async (file: File) => {
+    try {
+      const text = await file.text();
+      const parsed = parseChartDataInput(text);
+      if (parsed.length < 2) {
+        setStatusMessage(
+          `Could not find at least 2 numeric rows in ${file.name}.`
+        );
+        return;
+      }
+      setConfig((prev) =>
+        sanitizeChartConfig(
+          {
+            ...prev,
+            title: sanitizePdfStem(file.name).replace(/[-_]+/g, " "),
+            rows: parsed,
+            highlightIndex: parsed.length - 1,
+          },
+          DEFAULT_CHART_CONFIG
+        )
+      );
+      setStatusMessage(
+        `Imported ${parsed.length} rows locally from ${file.name}.`
+      );
+    } catch {
+      setStatusMessage(`Could not read ${file.name}.`);
+    }
+  }, []);
+
+  useEffect(() => {
+    const staged = consumeHandoffFiles("design-charts");
+    if (staged.length > 0 && staged[0]) {
+      void loadDataFile(staged[0]);
+    }
+  }, [loadDataFile]);
 
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
     return ["design-mockup", "image-halftone", "pdf-from-image", "video-compress"]
@@ -265,7 +306,26 @@ export function MotionChartsStudio() {
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4">
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              const file = e.dataTransfer.files[0];
+              if (file) {
+                void loadDataFile(file);
+              }
+            }}
+            className={`rounded-[12px] border p-4 transition-colors ${
+              isDragging
+                ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
+                : "border-[var(--rule)] bg-[var(--panel)]"
+            }`}
+          >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
                 Live Chart Stage · {config.aspect}
