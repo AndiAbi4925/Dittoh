@@ -101,6 +101,20 @@ export interface CompiledManifestoChassis {
   }[];
 }
 
+export function manifestoLayerOffset(
+  layerIndex: number,
+  explode01: number,
+  cam: Projection = MANIFESTO_CAM
+): Flat {
+  const layer = MANIFESTO_LAYERS[layerIndex];
+  if (!layer) return [0, 0];
+  const clamped = Math.max(0, Math.min(1, explode01));
+  const lift = layer.explodeLiftZ * clamped;
+  const origin = iso([0, 0, 0], cam);
+  const moved = iso([0, 0, lift], cam);
+  return [moved[0] - origin[0], moved[1] - origin[1]];
+}
+
 export function buildManifestoChassis(): CompiledManifestoChassis {
   const cam = MANIFESTO_CAM;
 
