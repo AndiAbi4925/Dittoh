@@ -73,19 +73,19 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3.5 pb-2 sm:px-6">
+    <header className="dittoh-scrim-top sticky top-0 z-40 px-4 pt-3.5 pb-2 sm:px-6">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-[6px] focus:bg-[var(--ink)] focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-[var(--paper)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:whitespace-nowrap focus:rounded-[6px] focus:bg-[var(--ink)] focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-[var(--paper)]"
       >
         Skip to content
       </a>
 
       <div ref={containerRef} className="relative mx-auto max-w-2xl">
-        <div className="flex h-12 items-center justify-between gap-2 rounded-full border border-[var(--rule)] bg-[var(--pill)] px-3 shadow-[0_4px_16px_rgba(31,26,20,0.06)] backdrop-blur-md sm:px-4">
+        <div className="dittoh-shadow-sm flex h-12 items-center justify-between gap-2 rounded-full border border-[var(--rule)] bg-[var(--pill)] px-3 backdrop-blur-md sm:px-4">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-full py-1 pr-1.5 text-[var(--ink)]"
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full py-1 pr-1.5 text-[var(--ink)]"
             onClick={() => setOpenAtPath(null)}
           >
             <DittohOpMark className="h-[18px] w-[18px] shrink-0" />
@@ -103,7 +103,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpenAtPath(null)}
-                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
                       ? "text-[var(--ink)]"
                       : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -113,7 +113,7 @@ export function SiteHeader() {
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[var(--subtle)]"
+                      className="absolute -inset-x-0.5 inset-y-0 -z-10 rounded-full bg-[var(--subtle)]"
                     />
                   )}
                   {item.label}
@@ -122,12 +122,12 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <ThemeToggle />
 
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--subtle)]"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--subtle)]"
               aria-expanded={menuOpen}
               aria-controls="site-nav-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -154,7 +154,7 @@ export function SiteHeader() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute right-0 mt-2 w-full max-w-sm rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-2 shadow-[0_14px_32px_rgba(31,26,20,0.12)]"
+              className="dittoh-fade-group dittoh-shadow-md absolute right-0 mt-2 w-full max-w-sm rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-2"
             >
               <div className="flex flex-col divide-y divide-[var(--rule)]">
                 {SITE_MENU_ITEMS.map((item) => {

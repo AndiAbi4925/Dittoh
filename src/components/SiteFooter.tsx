@@ -27,49 +27,55 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
           >
             <Link
               href="/tools"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               Studios
             </Link>
             <Link
+              href="/templates"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+            >
+              Templates
+            </Link>
+            <Link
               href="/studio/pdf"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               PDF Studio
             </Link>
             <Link
               href="/studio/docs/to-markdown"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               File to MD
             </Link>
             <Link
               href="/convert"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               ASCII
             </Link>
             <Link
               href="/guide"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               Guide
             </Link>
             <Link
               href="/privacy"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               Privacy
             </Link>
             <Link
               href="/terms"
-              className="underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
+              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
             >
               Terms
             </Link>
             <a
               href={`mailto:${contactEmail}`}
-              className="underline decoration-[var(--highlight)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--ink)]"
+              className="whitespace-nowrap underline decoration-[var(--highlight)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--ink)]"
             >
               {contactEmail}
             </a>
