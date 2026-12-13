@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { ToolsDirectoryClient } from "@/components/ToolsDirectoryClient";
+import { buildRouteMetadata } from "@/lib/seo-meta";
 
-export const metadata: Metadata = {
+export const metadata = buildRouteMetadata({
   title: "All Creative Tools",
   description:
-    "Browse all local-first Dittoh creative tools: PDF suite, ASCII art studio, video, audio, and design utilities that run offline in your browser.",
-};
+    "Browse all local-first Dittoh studios: PDF suite, Whisper captions, AI cutouts, stickers, motion charts, chat stories, Markdown, and ASCII.",
+  path: "/tools",
+});
 
 export default function ToolsDirectoryPage() {
   return <ToolsDirectoryClient />;
