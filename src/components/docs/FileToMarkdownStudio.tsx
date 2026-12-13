@@ -545,7 +545,7 @@ export function FileToMarkdownStudio() {
                     e.target.value === "codeblock" ? "codeblock" : "structured",
                 })
               }
-              className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1.5 font-mono text-xs text-[#000000] focus:border-[#000000] focus:outline-none"
+              className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-1.5 font-mono text-xs text-[#000000] focus:border-[#000000]"
             >
               <option value="structured">Tables &amp; Sections</option>
               <option value="codeblock">Fenced JSON Block</option>
@@ -684,7 +684,7 @@ export function FileToMarkdownStudio() {
                       }))
                     }
                     rows={18}
-                    className="h-[460px] w-full resize-y rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] p-3.5 font-mono text-xs leading-relaxed text-[#000000] focus:border-[#000000] focus:bg-[#ffffff] focus:outline-none"
+                    className="h-[460px] w-full resize-y rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] p-3.5 font-mono text-xs leading-relaxed text-[#000000] focus:border-[#000000] focus:bg-[#ffffff]"
                   />
                 </div>
               )}

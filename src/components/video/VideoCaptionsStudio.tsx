@@ -624,7 +624,7 @@ export function VideoCaptionsStudio() {
                 value={language}
                 disabled={isTranscribing}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="flex-1 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-2 font-mono text-xs text-[#000000] focus:border-[#000000] focus:outline-none disabled:opacity-50"
+                className="flex-1 rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-2 font-mono text-xs text-[#000000] focus:border-[#000000] disabled:opacity-50"
               >
                 {WHISPER_LANGUAGE_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -935,7 +935,7 @@ export function VideoCaptionsStudio() {
               value={scriptDraft}
               onChange={(e) => setScriptDraft(e.target.value)}
               placeholder="Paste your voiceover script here to auto-split into synced captions..."
-              className="w-full border border-[#d4d4d4] p-2.5 font-mono text-xs focus:border-[#000000] focus:outline-none"
+              className="w-full border border-[#d4d4d4] p-2.5 font-mono text-xs focus:border-[#000000]"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1041,7 +1041,7 @@ export function VideoCaptionsStudio() {
                     type="text"
                     value={cue.text}
                     onChange={(e) => updateCue(cue.id, { text: e.target.value })}
-                    className="w-full border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-sans text-xs focus:border-[#000000] focus:outline-none"
+                    className="w-full border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-sans text-xs focus:border-[#000000]"
                   />
                 </div>
               ))}

@@ -188,7 +188,7 @@ function MediaFetchInner() {
                   setErrorCode(null);
                 }}
                 placeholder="https://www.youtube.com/watch?v=... or https://x.com/... or https://instagram.com/reel/..."
-                className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:bg-[#ffffff] focus:outline-none"
+                className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-3.5 py-2.5 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:bg-[#ffffff]"
               />
               {urlCheck && !urlCheck.ok && (
                 <p className="font-mono text-[11px] text-[#d71921]">
@@ -282,7 +282,7 @@ function MediaFetchInner() {
                       value={customWorkerUrl}
                       onChange={(event) => setCustomWorkerUrl(event.target.value)}
                       placeholder="https://media-worker.yourdomain.com"
-                      className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000] focus:outline-none"
+                      className="w-full rounded-[2px] border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] placeholder:text-[#737373] focus:border-[#000000]"
                     />
                     {!customWorkerValid && (
                       <p className="font-mono text-[11px] text-[#d71921]">

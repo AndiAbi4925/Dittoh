@@ -267,7 +267,7 @@ export function AsciiPreviewCanvas({
               }
             }}
             style={{ left: `${splitPercent}%` }}
-            className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[#d71921] focus:outline-none"
+            className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-[var(--highlight)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)]"
           >
             <span className="absolute top-1/2 left-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#000000] bg-[#ffffff] font-mono text-[10px] text-[#000000] shadow-xs">
               {"<>"}

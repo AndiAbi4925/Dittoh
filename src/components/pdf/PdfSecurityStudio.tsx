@@ -198,7 +198,7 @@ export function PdfSecurityStudio() {
                   value={userPassword}
                   onChange={(e) => setUserPassword(e.target.value)}
                   placeholder="Enter strong password"
-                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000] focus:outline-none"
+                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000]"
                 />
               </div>
 
@@ -215,7 +215,7 @@ export function PdfSecurityStudio() {
                   value={ownerPassword}
                   onChange={(e) => setOwnerPassword(e.target.value)}
                   placeholder="Optional admin permissions password"
-                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000] focus:outline-none"
+                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000]"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export function PdfSecurityStudio() {
                   value={unlockPassword}
                   onChange={(e) => setUnlockPassword(e.target.value)}
                   placeholder="Enter password to decrypt"
-                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000] focus:outline-none"
+                  className="w-full border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000]"
                 />
               </div>
 

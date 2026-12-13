@@ -312,7 +312,7 @@ export function ImagesToPdfStudio() {
                   type="text"
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
-                  className="w-full border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] focus:border-[#000000] focus:outline-none"
+                  className="w-full border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] focus:border-[#000000]"
                 />
                 <span className="border border-l-0 border-[#d4d4d4] bg-[#f4f4f4] px-2.5 py-2 font-mono text-xs text-[#525252]">
                   .pdf

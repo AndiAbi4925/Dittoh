@@ -126,7 +126,7 @@ export function ColourAtlasStudio() {
                       const norm = normalizeHex(e.target.value);
                       if (norm) setHex(norm);
                     }}
-                    className="w-32 border border-[#000000] px-3 py-2 font-mono text-sm uppercase focus:outline-none"
+                    className="w-32 border border-[#000000] px-3 py-2 font-mono text-sm uppercase"
                   />
                   {["#d71921", "#000000", "#2563eb", "#059669", "#f59e0b"].map(
                     (preset) => (

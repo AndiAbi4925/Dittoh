@@ -270,7 +270,7 @@ export function PdfToImagesStudio() {
                   value={rangeText}
                   onChange={(e) => setRangeText(e.target.value)}
                   placeholder="e.g. 1-3, 5"
-                  className="w-full border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] focus:border-[#000000] focus:outline-none"
+                  className="w-full border border-[#d4d4d4] bg-[#ffffff] px-3 py-2 font-mono text-xs text-[#000000] focus:border-[#000000]"
                 />
               )}
             </div>

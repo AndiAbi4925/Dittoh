@@ -349,7 +349,7 @@ export function PdfOrganizeStudio() {
                       type="text"
                       value={rangeText}
                       onChange={(e) => setRangeText(e.target.value)}
-                      className="w-full max-w-md border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000] focus:outline-none"
+                      className="w-full max-w-md border border-[#d4d4d4] px-3 py-2 font-mono text-xs focus:border-[#000000]"
                     />
                   </div>
                 )}
