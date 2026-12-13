@@ -143,10 +143,12 @@ export function StepStatusBanners() {
             </button>
           </div>
 
-          <div className="mt-3 h-1.5 w-full bg-[#f4f4f4]">
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--panel)]">
             <div
-              className="h-full bg-[#d71921] transition-all duration-150"
-              style={{ width: `${Math.max(4, Math.min(100, progress.progress))}%` }}
+              className="h-full origin-left bg-[var(--highlight)] transition-transform duration-150"
+              style={{
+                transform: `scaleX(${Math.max(0.04, Math.min(1, progress.progress / 100))})`,
+              }}
             />
           </div>
         </div>

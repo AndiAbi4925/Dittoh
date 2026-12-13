@@ -290,10 +290,12 @@ export function AsciiMotionPanel({
                       Cancel
                     </button>
                   </div>
-                  <div className="h-1.5 w-full bg-[#d4d4d4]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--rule)]">
                     <div
-                      className="h-full bg-[#d71921] transition-all"
-                      style={{ width: `${progressPct}%` }}
+                      className="h-full origin-left bg-[var(--highlight)] transition-transform duration-150"
+                      style={{
+                        transform: `scaleX(${Math.max(0, Math.min(1, progressPct / 100))})`,
+                      }}
                     />
                   </div>
                 </div>
