@@ -181,7 +181,7 @@ export default async function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f4f4]">
+    <div className="min-h-[100svh] bg-[var(--panel)] text-[var(--ink)]">
       <AdminDashboardClient
         actorGithubId={verification.githubId}
         actorUsername={verification.username}
