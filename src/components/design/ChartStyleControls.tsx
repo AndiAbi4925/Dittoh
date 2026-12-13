@@ -21,7 +21,7 @@ const ASPECTS: ReadonlyArray<{ id: ChartAspectId; label: string; note: string }>
   ];
 
 const INPUT_CLASS =
-  "w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)] focus:outline-none";
+  "w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]";
 
 export function ChartStyleControls({
   config,
