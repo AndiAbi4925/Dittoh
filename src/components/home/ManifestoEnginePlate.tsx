@@ -198,7 +198,7 @@ export function ManifestoEnginePlate({
             onSelectLayer(null);
           }
         }}
-        className="mx-auto max-w-[700px] cursor-pointer rounded-[8px]"
+        className="mx-auto max-w-[700px] cursor-pointer touch-pan-y select-none rounded-[8px]"
       >
         <svg
           className="iso-svg"
@@ -279,6 +279,28 @@ export function ManifestoEnginePlate({
             );
           })}
         </svg>
+      </div>
+
+      {/* Touch & Keyboard Layer Quick-Inspect Bar */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+        {MANIFESTO_LAYERS.map((layer, idx) => {
+          const active = activeLayerIndex === idx;
+          return (
+            <button
+              key={layer.code}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelectLayer(active ? null : idx)}
+              className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+                active
+                  ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
+                  : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              }`}
+            >
+              {layer.code} · {layer.label}
+            </button>
+          );
+        })}
       </div>
     </IsoPlate>
   );
