@@ -162,7 +162,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
       {/* Desktop Collapsible Left Suite Sidebar (62px <-> 224px) */}
       <aside
         aria-label="Dittoh studio switcher"
-        className={`hidden shrink-0 flex-col justify-between rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-2.5 transition-[width] duration-200 xl:sticky xl:top-20 xl:flex xl:max-h-[calc(100vh-96px)] ${
+        className={`hidden shrink-0 flex-col justify-between rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-2.5 transition-[width] duration-200 xl:sticky xl:top-20 xl:flex xl:max-h-[calc(100svh-96px)] ${
           collapsed ? "w-[62px] items-center" : "w-[224px]"
         }`}
       >

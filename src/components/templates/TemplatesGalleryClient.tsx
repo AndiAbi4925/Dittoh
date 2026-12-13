@@ -30,11 +30,11 @@ export function TemplatesGalleryClient() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6 sm:py-14">
+    <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+      <div className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule)] pb-7">
           <div className="max-w-2xl space-y-2.5">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--highlight)]">
               <span
                 className="h-2 w-2 rounded-full bg-[var(--highlight)]"
                 aria-hidden="true"
@@ -45,17 +45,15 @@ export function TemplatesGalleryClient() {
               Pick a recipe. Ship straight from your browser.
             </h1>
             <p className="text-sm leading-relaxed text-[var(--muted-ink)] sm:text-base">
-              Every card below opens its matching Dittoh studio already loaded
-              with typography, colours, and starter sample artwork. Edit copy or
-              drop your own photo and export 4K PNG, SVG, or WebM locally.
+              Every card opens its Dittoh studio preloaded with typography, colour tokens, and sample artwork. Edit copy or drop your photo, then export 4K PNG, SVG, or WebM locally.
             </p>
           </div>
 
           <Link
             href="/tools"
-            className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2 font-mono text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+            className="whitespace-nowrap rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2 font-mono text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
-            Browse All Studios
+            All Studios
           </Link>
         </div>
 

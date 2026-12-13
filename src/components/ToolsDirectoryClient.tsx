@@ -30,7 +30,7 @@ export function ToolsDirectoryClient() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-140px)] bg-[var(--paper)] text-[var(--ink)]">
+    <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
       <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
         <div className="space-y-5 border-b border-[var(--rule)] pb-8">
           <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--muted-ink)]">
@@ -58,11 +58,11 @@ export function ToolsDirectoryClient() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Filter studios (sticker, chart, chat, pdf, markdown)..."
                 aria-label="Filter tools directory"
-                className="w-full flex-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:outline-none"
+                className="w-full flex-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)]"
               />
               <Link
                 href="/templates"
-                className="inline-flex shrink-0 items-center justify-center rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
+                className="dittoh-shadow-accent inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-[var(--highlight)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
               >
                 24 Templates -&gt;
               </Link>
