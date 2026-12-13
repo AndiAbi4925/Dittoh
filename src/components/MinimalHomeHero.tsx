@@ -356,6 +356,7 @@ export function MinimalHomeHero() {
               <div className="flex flex-wrap items-center gap-1.5">
                 {[
                   { label: "Whisper Captions", href: "/studio/video/captions" },
+                  { label: "Isometric Lab", href: "/studio/design/isometric" },
                   { label: "File to Markdown", href: "/studio/docs/to-markdown" },
                   { label: "AI Cutout", href: "/studio/image/background" },
                   { label: "PDF Suite", href: "/studio/pdf" },
