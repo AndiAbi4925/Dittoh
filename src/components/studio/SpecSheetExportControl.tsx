@@ -71,6 +71,7 @@ export function SpecSheetExportControl({
       <button
         type="button"
         disabled={busy}
+        aria-busy={busy}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((prev) => !prev)}
