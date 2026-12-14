@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { HandoffBar, StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
@@ -17,7 +18,10 @@ import type {
 } from "@/lib/media/types";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
-import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import {
+  consumeHandoffFiles,
+  stageHandoffFiles,
+} from "@/lib/tools/artifact-handoff";
 import { getToolById } from "@/lib/tools/registry";
 
 const INITIAL_FILL: BackgroundFillOption = {
@@ -26,6 +30,7 @@ const INITIAL_FILL: BackgroundFillOption = {
 };
 
 export function BackgroundRemoverStudio() {
+  const router = useRouter();
   const processorRef = useRef<LocalWorkerProcessor | null>(null);
   const [sourceName, setSourceName] = useState("dittoh-cutout.png");
   const [decoded, setDecoded] = useState<DecodedImagePayload | null>(null);
@@ -124,8 +129,10 @@ export function BackgroundRemoverStudio() {
     }
   };
 
-  const handleExport = async () => {
-    if (!decoded) return;
+  const buildCutoutFile = async (
+    format: "png" | "webp" | "jpeg"
+  ): Promise<File | null> => {
+    if (!decoded) return null;
     const rgba =
       cutout && useCutout
         ? compositeRgbaBackground(cutout.foregroundRgba, fill)
@@ -135,10 +142,11 @@ export function BackgroundRemoverStudio() {
     canvas.width = decoded.width;
     canvas.height = decoded.height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return null;
 
-    if (exportFormat === "jpeg") {
-      ctx.fillStyle = fill.mode === "transparent" ? "#ffffff" : fill.customHex || "#ffffff";
+    if (format === "jpeg") {
+      ctx.fillStyle =
+        fill.mode === "transparent" ? "#fbf8f3" : fill.customHex || "#fbf8f3";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     const imgData = new ImageData(
@@ -149,27 +157,47 @@ export function BackgroundRemoverStudio() {
     ctx.putImageData(imgData, 0, 0);
 
     const mime =
-      exportFormat === "png"
+      format === "png"
         ? "image/png"
-        : exportFormat === "webp"
+        : format === "webp"
           ? "image/webp"
           : "image/jpeg";
-    const ext = exportFormat === "jpeg" ? "jpg" : exportFormat;
+    const ext = format === "jpeg" ? "jpg" : format;
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, mime, exportFormat === "png" ? undefined : 0.92)
+      canvas.toBlob(resolve, mime, format === "png" ? undefined : 0.92)
     );
     canvas.width = 0;
     canvas.height = 0;
-    if (!blob) return;
+    if (!blob) return null;
 
     const outName = `${sanitizePdfStem(sourceName, "dittoh")}-cutout.${ext}`;
-    triggerBlobDownload(blob, outName);
-    setLastFile(new File([blob], outName, { type: mime }));
+    return new File([blob], outName, { type: mime });
+  };
+
+  const handleExport = async () => {
+    const file = await buildCutoutFile(exportFormat);
+    if (!file) return;
+    triggerBlobDownload(file, file.name);
+    setLastFile(file);
+  };
+
+  const handlePipeToTool = async (targetToolId: string) => {
+    const target = getToolById(targetToolId);
+    if (!target) return;
+    const file = await buildCutoutFile("png");
+    if (!file) return;
+    stageHandoffFiles([file], {
+      sourceToolId: "image-bg-remove",
+      targetToolId: target.id,
+    });
+    router.push(target.href);
   };
 
   const handoffTargets = [
     "image-sticker",
+    "design-mockup",
+    "image-halftone",
     "image-compress",
     "pdf-from-image",
     "ascii-photo",
@@ -199,13 +227,13 @@ export function BackgroundRemoverStudio() {
         />
 
         {statusMessage && (
-          <div className="rounded-[2px] border border-[#d4d4d4] bg-[#f4f4f4] px-4 py-2.5 font-mono text-xs text-[#000000]">
+          <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--ink)]">
             {statusMessage}
           </div>
         )}
 
         {error && (
-          <p className="border border-[#d71921] bg-[#f4f4f4] p-3 font-mono text-xs text-[#d71921]">
+          <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
             {error}
           </p>
         )}
@@ -231,9 +259,9 @@ export function BackgroundRemoverStudio() {
               }}
             />
 
-            <div className="flex flex-col justify-between gap-4 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-4 sm:flex-row sm:items-center">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-xs text-[#000000]">
+                <span className="font-mono text-xs font-medium text-[var(--muted-ink)]">
                   Export format:
                 </span>
                 {(["png", "webp", "jpeg"] as const).map((fmt) => (
@@ -241,10 +269,10 @@ export function BackgroundRemoverStudio() {
                     key={fmt}
                     type="button"
                     onClick={() => setExportFormat(fmt)}
-                    className={`dittoh-btn border px-2.5 py-1.5 font-mono text-xs uppercase ${
+                    className={`dittoh-btn border px-2.5 py-1.5 font-mono text-xs uppercase transition-colors ${
                       exportFormat === fmt
-                        ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                        : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                        ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                        : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
                     }`}
                   >
                     {fmt === "jpeg" ? "JPG" : fmt}
@@ -252,19 +280,37 @@ export function BackgroundRemoverStudio() {
                 ))}
               </div>
 
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => void handleExport()}
-                className="dittoh-btn border border-[#000000] bg-[#000000] px-5 py-2.5 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
-              >
-                Download Cutout ({exportFormat.toUpperCase()})
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handlePipeToTool("image-sticker")}
+                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-sans text-xs font-semibold text-[var(--ink)] hover:border-[var(--highlight)] hover:text-[var(--highlight)] disabled:opacity-45"
+                >
+                  Send to Sticker Lab -&gt;
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handlePipeToTool("design-mockup")}
+                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2.5 font-sans text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-45"
+                >
+                  Send to Mockup -&gt;
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handleExport()}
+                  className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+                >
+                  Download Cutout ({exportFormat.toUpperCase()})
+                </button>
+              </div>
             </div>
 
             {lastFile && (
               <div className="space-y-3">
-                <p className="font-mono text-xs text-[#000000]">
+                <p className="font-mono text-xs font-medium text-[var(--ink)]">
                   Saved {lastFile.name} ({formatBytes(lastFile.size)})
                 </p>
                 <HandoffBar
