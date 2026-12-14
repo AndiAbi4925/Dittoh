@@ -62,13 +62,13 @@ export function StudioPlateFrame({
 
       {/* Top Corner Metadata Row */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-2.5">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 max-w-full items-center gap-2">
           <span
             className="inline-block h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: CHANNEL_DOT_VAR[channel] }}
             aria-hidden="true"
           />
-          <span className="whitespace-nowrap font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--ink)]">
+          <span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--ink)]">
             {plateCode}
           </span>
           <span className="truncate font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[var(--muted-ink)]">
@@ -77,7 +77,9 @@ export function StudioPlateFrame({
         </div>
 
         {topActions ? (
-          <div className="flex flex-wrap items-center gap-1.5">{topActions}</div>
+          <div className="flex max-w-full flex-wrap items-center gap-1.5">
+            {topActions}
+          </div>
         ) : null}
       </div>
 
