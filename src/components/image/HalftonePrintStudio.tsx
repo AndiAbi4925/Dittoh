@@ -102,6 +102,15 @@ export function HalftonePrintStudio() {
     }
   };
 
+  const handlePrepareHandoff = async (): Promise<File[]> => {
+    const canvas = canvasRef.current;
+    if (!canvas) return [];
+    const blob = await canvasToPngBlob(canvas, "2K");
+    if (!blob) return [];
+    const stem = sanitizePdfStem(sourceFile?.name ?? "dittoh-risograph");
+    return [new File([blob], `${stem}-${options.mode}.png`, { type: "image/png" })];
+  };
+
   const applyVisualPreset = (id: string) => {
     const found = getPrintFxPresetById(id);
     if (!found) return;
@@ -412,6 +421,7 @@ export function HalftonePrintStudio() {
                   quality={quality}
                   onQualityChange={setQuality}
                   handoffFiles={exportedFile ? [exportedFile] : []}
+                  onPrepareHandoff={handlePrepareHandoff}
                   sourceToolId="image-halftone"
                   handoffTargets={handoffTargets}
                 />
