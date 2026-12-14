@@ -152,7 +152,7 @@ export function MinimalHomeHero() {
             <div className="space-y-5 lg:col-span-8">
               <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted-ink)]">
                 <span
-                  className="inline-block h-2 w-2 rounded-full bg-[var(--highlight)] animate-pulse"
+                  className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--highlight)] animate-pulse"
                   aria-hidden="true"
                 />
                 <span className="font-semibold">
