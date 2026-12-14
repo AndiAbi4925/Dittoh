@@ -9,12 +9,14 @@ import { IsoStyleControls } from "@/components/design/IsoStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import {
   SpecSheetExportControl,
   type SpecSheetExportSelection,
 } from "@/components/studio/SpecSheetExportControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
@@ -126,6 +128,16 @@ export function IsometricDiagramStudio() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const res = readRecipeFromWindowHash<Partial<IsoSceneConfig>>("design-isometric");
+    if (res && res.ok) {
+      const next = sanitizeIsoSceneConfig(res.recipe.payload, DEFAULT_ISO_SCENE);
+      setConfig(next);
+      setSelectedPartId(next.parts[0]?.id ?? null);
+      setStatusMessage(`Hydrated shared recipe "${res.recipe.label}" locally.`);
+    }
   }, []);
 
   const handleDownloadSvg = useCallback(() => {
@@ -361,6 +373,17 @@ export function IsometricDiagramStudio() {
                 <SpecSheetExportControl
                   busy={isPressingPdf}
                   onExport={handleExportSpecPdf}
+                />
+                <RecipeShareControl
+                  studioId="design-isometric"
+                  label={config.title || "Isometric Assembly"}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    const next = sanitizeIsoSceneConfig(incoming, DEFAULT_ISO_SCENE);
+                    setConfig(next);
+                    setSelectedPartId(next.parts[0]?.id ?? null);
+                  }}
+                  onNotice={setStatusMessage}
                 />
               </>
             }
