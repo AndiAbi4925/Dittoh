@@ -10,6 +10,9 @@ const STUDIO_CANVAS_CHECKS = [
   { route: "/studio/design/assets", expectCanvas: true, expectPlate: true },
   { route: "/studio/design/colour", expectCanvas: false, expectPlate: true },
   { route: "/studio/print/zine", expectCanvas: false, expectPlate: true },
+  { route: "/studio/image/vectorize", expectCanvas: false, expectPlate: true },
+  { route: "/studio/audio/audiogram", expectCanvas: true, expectPlate: true },
+  { route: "/studio/pdf/ocr", expectCanvas: false, expectPlate: true },
 ];
 
 export async function runStudioCanvasesJourney(driver, baseUrl) {
