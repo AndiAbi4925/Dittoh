@@ -13,6 +13,7 @@
     "qa:capture": "node scripts/qa-capture.mjs",
     "qa:showcase": "node scripts/qa-showcase.mjs",
     "audit:storage": "node scripts/storage-audit.mjs",
+    "pack:extension": "node scripts/package-extension.mjs",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:push": "prisma db push"
