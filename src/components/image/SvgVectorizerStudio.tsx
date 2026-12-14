@@ -416,10 +416,34 @@ export function SvgVectorizerStudio() {
           >
             <div className="flex min-h-[380px] items-center justify-center overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[var(--subtle)] p-4">
               {traced ? (
-                <div
-                  className="mx-auto w-full max-w-[620px] [&_svg]:h-auto [&_svg]:w-full [&_svg]:rounded-[6px] [&_svg]:border [&_svg]:border-[var(--rule)]"
-                  dangerouslySetInnerHTML={{ __html: traced.svg }}
-                />
+                <div className="mx-auto w-full max-w-[620px]">
+                  <svg
+                    viewBox={`0 0 ${traced.width} ${traced.height}`}
+                    shapeRendering="geometricPrecision"
+                    role="img"
+                    aria-label={`Vector SVG trace of ${sourceName}`}
+                    data-theme-preserve="true"
+                    className="h-auto w-full rounded-[6px] border border-[var(--rule)]"
+                  >
+                    {traced.bgHex && (
+                      <rect
+                        width={traced.width}
+                        height={traced.height}
+                        fill={traced.bgHex}
+                      />
+                    )}
+                    {traced.layers.map((layer, idx) => (
+                      <path
+                        key={`${layer.hex}-${idx}`}
+                        fill={layer.hex}
+                        stroke={traced.strokeOutline ? layer.hex : undefined}
+                        strokeWidth={traced.strokeOutline ? 1.2 : undefined}
+                        fillOpacity={traced.strokeOutline ? 0.16 : undefined}
+                        d={layer.d}
+                      />
+                    ))}
+                  </svg>
+                </div>
               ) : (
                 <span className="font-mono text-xs text-[var(--muted-ink)]">
                   Tracing vector geometry...

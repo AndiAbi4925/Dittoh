@@ -3,10 +3,18 @@ import {
   type VectorizerConfig,
 } from "@/lib/image/svg-vectorizer-types";
 
+export interface VectorizedSvgLayer {
+  hex: string;
+  d: string;
+}
+
 export interface VectorizedSvgResult {
   svg: string;
   width: number;
   height: number;
+  bgHex: string | null;
+  strokeOutline: boolean;
+  layers: VectorizedSvgLayer[];
   paletteHex: string[];
   pathCount: number;
   byteSize: number;
@@ -184,6 +192,7 @@ export function traceRgbaToSvg(
       : 0;
 
   const layers: string[] = [];
+  const structuredLayers: VectorizedSvgLayer[] = [];
   const usedHex: string[] = [];
   let pathCount = 0;
 
@@ -232,12 +241,12 @@ export function traceRgbaToSvg(
 
     if (segments.length > 0) {
       pathCount += 1;
+      const d = segments.join("");
+      structuredLayers.push({ hex, d });
       const strokeAttr = config.strokeOutline
         ? ` stroke="${hex}" stroke-width="1.2" fill-opacity="0.16"`
         : "";
-      layers.push(
-        `  <path fill="${hex}"${strokeAttr} d="${segments.join("")}" />`
-      );
+      layers.push(`  <path fill="${hex}"${strokeAttr} d="${d}" />`);
     }
   }
 
@@ -255,6 +264,9 @@ export function traceRgbaToSvg(
     svg,
     width: outW,
     height: outH,
+    bgHex: config.transparentBg ? null : config.bgHex,
+    strokeOutline: config.strokeOutline,
+    layers: structuredLayers,
     paletteHex: usedHex,
     pathCount,
     byteSize: new TextEncoder().encode(svg).byteLength,
