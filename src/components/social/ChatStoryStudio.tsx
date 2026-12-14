@@ -8,6 +8,7 @@ import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
@@ -321,28 +322,56 @@ export function ChatStoryStudio() {
         </div>
 
         <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                Live Chat Stage · {config.aspect}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScrubMs(0);
-                    setIsPlaying(true);
-                  }}
-                  className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
-                >
-                  Replay 0.0s
-                </button>
-                <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
-                  {(timeline.totalDurationMs / 1000).toFixed(1)}s
-                </span>
-              </div>
-            </div>
+          <StudioPlateFrame
+            plateCode="CH 04 · PLATE CH"
+            title={`Live Chat Stage (${config.aspect})`}
+            channel="ochre"
+            hint="Scrub timeline or play story · Local WebM recording"
+            readout={`${config.platform.toUpperCase()} · ${config.turns.length} TURNS · ${(timeline.totalDurationMs / 1000).toFixed(1)}s`}
+            topActions={
+              <button
+                type="button"
+                onClick={() => {
+                  setScrubMs(0);
+                  setIsPlaying(true);
+                }}
+                className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+              >
+                Replay 0.0s
+              </button>
+            }
+            footer={
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <BottomExportDock
+                    primaryLabel={`Download ${exportQuality} PNG`}
+                    onDownload={handleDownloadPng}
+                    downloading={isExporting}
+                    onCopy={handleCopyPng}
+                    copyLabel="Copy Frame"
+                    copied={copiedPng}
+                    quality={exportQuality}
+                    onQualityChange={setExportQuality}
+                    handoffFiles={handoffFiles}
+                    sourceToolId="social-chat"
+                    handoffTargets={handoffTargets}
+                  />
+                  <button
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => void handleRecordStoryVideo()}
+                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  >
+                    {isRecording ? "Recording Story..." : "Export Story WebM"}
+                  </button>
+                </div>
 
+                <p className="text-center font-mono text-[11px] text-[var(--muted-ink)]">
+                  {statusMessage}
+                </p>
+              </div>
+            }
+          >
             <div className="relative mx-auto flex max-w-[400px] items-center justify-center overflow-hidden rounded-[16px] border border-[var(--rule-strong)] bg-[var(--subtle)] shadow-[0_12px_32px_rgba(31,26,20,0.14)]">
               <canvas
                 ref={previewCanvasRef}
@@ -359,7 +388,7 @@ export function ChatStoryStudio() {
             </div>
 
             <div className="mx-auto mt-3 flex max-w-[400px] items-center gap-2.5">
-              <span className="font-mono text-[10px] text-[var(--muted-ink)]">
+              <span className="font-mono text-[10.5px] font-medium text-[var(--muted-ink)]">
                 {((scrubMs ?? timeline.totalDurationMs) / 1000).toFixed(1)}s
               </span>
               <input
@@ -378,39 +407,11 @@ export function ChatStoryStudio() {
                 }}
                 className="w-full accent-[var(--highlight)]"
               />
-              <span className="font-mono text-[10px] text-[var(--quiet-ink)]">
+              <span className="font-mono text-[10.5px] font-medium text-[var(--quiet-ink)]">
                 {(timeline.totalDurationMs / 1000).toFixed(1)}s
               </span>
             </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <BottomExportDock
-                primaryLabel={`Download ${exportQuality} PNG`}
-                onDownload={handleDownloadPng}
-                downloading={isExporting}
-                onCopy={handleCopyPng}
-                copyLabel="Copy Frame"
-                copied={copiedPng}
-                quality={exportQuality}
-                onQualityChange={setExportQuality}
-                handoffFiles={handoffFiles}
-                sourceToolId="social-chat"
-                handoffTargets={handoffTargets}
-              />
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleRecordStoryVideo()}
-                className="rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {isRecording ? "Recording Story..." : "Export Story WebM"}
-              </button>
-            </div>
-
-            <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
-              {statusMessage}
-            </p>
-          </div>
+          </StudioPlateFrame>
         </div>
       </div>
     </StudioShell>
