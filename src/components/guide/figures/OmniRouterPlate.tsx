@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IsoDots,
   IsoFaceText,
@@ -55,18 +55,21 @@ export function OmniRouterPlate() {
     return best;
   };
 
-  const applyFrame = (x: number, needleAngle: number) => {
-    if (carriageRef.current) {
-      const tx = (unitX[0] * x).toFixed(2);
-      const ty = (unitX[1] * x).toFixed(2);
-      carriageRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
-    }
-    if (needleRef.current) {
-      needleRef.current.setAttribute("d", needlePathAtAngle(needleAngle, geom.cam));
-    }
-    const st = nearestStation(x);
-    writeReadout(`${st.code} · ${st.extensions}`);
-  };
+  const applyFrame = useCallback(
+    (x: number, needleAngle: number) => {
+      if (carriageRef.current) {
+        const tx = (unitX[0] * x).toFixed(2);
+        const ty = (unitX[1] * x).toFixed(2);
+        carriageRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
+      }
+      if (needleRef.current) {
+        needleRef.current.setAttribute("d", needlePathAtAngle(needleAngle, geom.cam));
+      }
+      const st = nearestStation(x);
+      writeReadout(`${st.code} · ${st.extensions}`);
+    },
+    [geom.cam, unitX, writeReadout]
+  );
 
   useEffect(() => {
     const st = ROUTER_STATIONS[activeIndex] ?? ROUTER_STATIONS[0]!;
@@ -77,7 +80,7 @@ export function OmniRouterPlate() {
       needleSpringRef.current = { at: angle, rate: 0 };
       applyFrame(st.xCenter, angle);
     }
-  }, [activeIndex]);
+  }, [activeIndex, applyFrame]);
 
   const kick = useTactileLoop((dt, reduced) => {
     posRef.current = follow(posRef.current, targetXRef.current, dt, 0.14, reduced);

@@ -98,4 +98,28 @@ export const SHOWCASE_SHOTS = [
     mobile: true,
     scrollY: 0,
   },
+  {
+    name: "09-svg-vectorizer-studio",
+    route: "/studio/image/vectorize",
+    width: 1440,
+    height: 900,
+    theme: "light",
+    scrollY: 0,
+  },
+  {
+    name: "10-audiogram-lab-studio",
+    route: "/studio/audio/audiogram",
+    width: 1440,
+    height: 900,
+    theme: "light",
+    scrollY: 0,
+  },
+  {
+    name: "11-pdf-ocr-studio",
+    route: "/studio/pdf/ocr",
+    width: 1440,
+    height: 900,
+    theme: "light",
+    scrollY: 0,
+  },
 ];

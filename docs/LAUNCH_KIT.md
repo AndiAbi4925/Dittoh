@@ -21,6 +21,9 @@ Direct, concrete launch copy following `petergyang/no-ai-slop` principles (zero 
    - `06-templates-gallery.png` (Zero-upload starter recipe gallery)
    - `07-motion-charts-studio.png` (Motion Chart & Data Card Lab)
    - `08-home-mobile-390.png` (390px mobile responsive hero & telemetry strip)
+   - `09-svg-vectorizer-studio.png` (Image-to-SVG Vectorizer & Path Tracer)
+   - `10-audiogram-lab-studio.png` (Podcast Audiogram & Waveform Maker)
+   - `11-pdf-ocr-studio.png` (Local PDF OCR & Searchable Text Layer)
 
 ---
 
@@ -81,6 +84,6 @@ Direct, concrete launch copy following `petergyang/no-ai-slop` principles (zero 
 > Highlights from the engineering side:
 > - **Zero uploads**: every engine runs in browser memory via WebAssembly, ONNX Runtime Web, Canvas, and WebAudio, backed by a Service Worker cache for offline plane use.
 > - **Zero paywalls**: 4K PNG, editable Vector SVG, animated WebM, and printable A4/Letter editorial spec sheets all render on-device.
-> - **Automated craft & QA**: 200+ Vitest unit tests plus a zero-dependency headless Chrome DevTools Protocol E2E suite verifying 0 horizontal overflow on 390px mobile and live studio pipelines on every commit.
+> - **Automated craft & QA**: 221 Vitest unit tests plus a zero-dependency headless Chrome DevTools Protocol E2E suite verifying 0 horizontal overflow on 390px mobile and live studio pipelines on every commit.
 >
 > Try it directly in your browser (no signup required): https://dittoh.vercel.app

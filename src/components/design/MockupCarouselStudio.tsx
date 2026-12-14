@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
@@ -113,14 +113,16 @@ export function MockupCarouselStudio() {
     };
   }, [shotBitmap]);
 
-  const loadScreenshot = async (files: File[]) => {
+  const loadScreenshot = useCallback(async (files: File[]) => {
     const first = files[0];
     if (!first) return;
-    shotBitmap?.close();
     const bm = await createImageBitmap(first);
     setShotFile(first);
-    setShotBitmap(bm);
-  };
+    setShotBitmap((prev) => {
+      prev?.close();
+      return bm;
+    });
+  }, []);
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
@@ -145,7 +147,7 @@ export function MockupCarouselStudio() {
       window.cancelAnimationFrame(raf);
       window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
     };
-  }, []);
+  }, [loadScreenshot]);
 
   const applyPreset = (id: string) => {
     const found = getMockupPresetById(id);

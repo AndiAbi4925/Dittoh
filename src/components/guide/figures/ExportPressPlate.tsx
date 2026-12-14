@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IsoDots,
   IsoFaceText,
@@ -43,25 +43,28 @@ export function ExportPressPlate() {
 
   const unitZ = useMemo(() => axisVector(geom.cam, [0, 0, -1]), [geom.cam]);
 
-  const applyFrame = (drop: number, angle: number) => {
-    if (platenRef.current) {
-      const tx = (unitZ[0] * drop).toFixed(2);
-      const ty = (unitZ[1] * drop).toFixed(2);
-      platenRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
-    }
-    const coils = pressCoilPaths(drop, geom.cam);
-    if (coilBackRef.current) {
-      coilBackRef.current.setAttribute("d", coils.back);
-    }
-    if (coilFrontRef.current) {
-      coilFrontRef.current.setAttribute("d", coils.front);
-    }
-    if (needleRef.current) {
-      needleRef.current.setAttribute("d", pressGaugeNeedle(angle, geom.cam));
-    }
-    const tier = PRESS_TIERS[targetIndexRef.current] ?? PRESS_TIERS[2]!;
-    writeReadout(tier.readout);
-  };
+  const applyFrame = useCallback(
+    (drop: number, angle: number) => {
+      if (platenRef.current) {
+        const tx = (unitZ[0] * drop).toFixed(2);
+        const ty = (unitZ[1] * drop).toFixed(2);
+        platenRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
+      }
+      const coils = pressCoilPaths(drop, geom.cam);
+      if (coilBackRef.current) {
+        coilBackRef.current.setAttribute("d", coils.back);
+      }
+      if (coilFrontRef.current) {
+        coilFrontRef.current.setAttribute("d", coils.front);
+      }
+      if (needleRef.current) {
+        needleRef.current.setAttribute("d", pressGaugeNeedle(angle, geom.cam));
+      }
+      const tier = PRESS_TIERS[targetIndexRef.current] ?? PRESS_TIERS[2]!;
+      writeReadout(tier.readout);
+    },
+    [geom.cam, unitZ, writeReadout]
+  );
 
   useEffect(() => {
     targetIndexRef.current = tierIndex;
@@ -71,7 +74,7 @@ export function ExportPressPlate() {
       needleSpringRef.current = { at: tier.needleAngle, rate: 0 };
       applyFrame(tier.platenDrop, tier.needleAngle);
     }
-  }, [tierIndex]);
+  }, [applyFrame, tierIndex]);
 
   const kick = useTactileLoop((dt, reduced) => {
     const tier = PRESS_TIERS[targetIndexRef.current] ?? PRESS_TIERS[2]!;
@@ -143,7 +146,7 @@ export function ExportPressPlate() {
             href="/templates"
             className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
           >
-            Try 28 Recipes
+            Try 32 Recipes
           </Link>
         </>
       }

@@ -24,7 +24,7 @@ Live app: [https://dittoh.vercel.app](https://dittoh.vercel.app)
 | **CH 03 · Design & Print** | Isometric Diagram & Exploded Plate Lab, Motion Chart & Data Card Lab, Colour Atlas (OKLCH & WCAG), Device / CamLab / FolderLab Mockups, QR & Brand Asset Suite, Print Zine & Booklet Imposer |
 | **CH 04 · Video, Audio & Social** | Whisper Auto Video Captions, Podcast Audiogram & Waveform Maker, Social Mockups & iOS Widgets, Animated Chat Story Studio, Video Compress, Trim & GIF, Audio & LUFS Studio, Media Fetch *(Network Assist)* |
 
-Plus **28+ zero-upload starter recipes** on `/templates` and **3 interactive Anatomy mechanical plates** on `/guide`.
+Plus **32 zero-upload starter recipes** on `/templates` and **3 interactive Anatomy mechanical plates** on `/guide`.
 
 ---
 

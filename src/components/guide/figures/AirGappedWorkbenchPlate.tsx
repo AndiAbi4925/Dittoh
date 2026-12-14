@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   IsoDots,
   IsoFaceText,
@@ -43,29 +43,32 @@ export function AirGappedWorkbenchPlate() {
     [geom.cam]
   );
 
-  const applyFrame = (val: number) => {
-    const clamped = Math.max(0, Math.min(1, val));
-    if (switchRef.current) {
-      const tx = (slideVec[0] * clamped).toFixed(2);
-      const ty = (slideVec[1] * clamped).toFixed(2);
-      switchRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
-    }
-    if (fileSheetRef.current) {
-      const lift = (1 - Math.abs(clamped - 0.5) * 2) * 0.6 + clamped * 0.4;
-      const sx = (sheetLiftVec[0] * lift).toFixed(2);
-      const sy = (sheetLiftVec[1] * lift).toFixed(2);
-      fileSheetRef.current.setAttribute("transform", `translate(${sx} ${sy})`);
-    }
-    if (wireRef.current) {
-      const opacity = (1 - clamped * 0.72).toFixed(2);
-      wireRef.current.setAttribute("opacity", opacity);
-    }
-    writeReadout(
-      clamped > 0.5
-        ? "air-gapped · 0 KB uploaded · offline ready"
-        : "online · 0 KB uploaded · local RAM"
-    );
-  };
+  const applyFrame = useCallback(
+    (val: number) => {
+      const clamped = Math.max(0, Math.min(1, val));
+      if (switchRef.current) {
+        const tx = (slideVec[0] * clamped).toFixed(2);
+        const ty = (slideVec[1] * clamped).toFixed(2);
+        switchRef.current.setAttribute("transform", `translate(${tx} ${ty})`);
+      }
+      if (fileSheetRef.current) {
+        const lift = (1 - Math.abs(clamped - 0.5) * 2) * 0.6 + clamped * 0.4;
+        const sx = (sheetLiftVec[0] * lift).toFixed(2);
+        const sy = (sheetLiftVec[1] * lift).toFixed(2);
+        fileSheetRef.current.setAttribute("transform", `translate(${sx} ${sy})`);
+      }
+      if (wireRef.current) {
+        const opacity = (1 - clamped * 0.72).toFixed(2);
+        wireRef.current.setAttribute("opacity", opacity);
+      }
+      writeReadout(
+        clamped > 0.5
+          ? "air-gapped · 0 KB uploaded · offline ready"
+          : "online · 0 KB uploaded · local RAM"
+      );
+    },
+    [sheetLiftVec, slideVec, writeReadout]
+  );
 
   useEffect(() => {
     targetRef.current = airGapped ? 1 : 0;
@@ -73,7 +76,7 @@ export function AirGappedWorkbenchPlate() {
       springRef.current = { at: targetRef.current, rate: 0 };
       applyFrame(targetRef.current);
     }
-  }, [airGapped]);
+  }, [airGapped, applyFrame]);
 
   const kick = useTactileLoop((dt, reduced) => {
     const settled = stepSpring(

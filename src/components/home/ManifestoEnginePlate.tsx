@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   IsoDots,
   IsoFaceText,
@@ -52,7 +52,7 @@ export function ManifestoEnginePlate({
   const activeLayerRef = useRef<number | null>(activeLayerIndex);
   const visible = useInView(stageRef);
 
-  const paintLayers = () => {
+  const paintLayers = useCallback(() => {
     let anyMoving = false;
     MANIFESTO_LAYERS.forEach((_, idx) => {
       const node = layerRefs.current[idx];
@@ -85,7 +85,7 @@ export function ManifestoEnginePlate({
           : "assembled · hover or press Space to explode"
       );
     }
-  };
+  }, [geom.cam, writeReadout]);
 
   const kick = useTactileLoop((dt, reduced) => {
     clockRef.current += dt;
@@ -124,12 +124,12 @@ export function ManifestoEnginePlate({
     } else {
       kick();
     }
-  }, [exploded, kick]);
+  }, [exploded, kick, paintLayers]);
 
   useEffect(() => {
     activeLayerRef.current = activeLayerIndex;
     paintLayers();
-  }, [activeLayerIndex]);
+  }, [activeLayerIndex, paintLayers]);
 
   const readoutText =
     activeLayerIndex !== null && MANIFESTO_LAYERS[activeLayerIndex]
@@ -207,7 +207,7 @@ export function ManifestoEnginePlate({
           className="iso-svg"
           viewBox={`0 0 ${MANIFESTO_PLATE_W} ${MANIFESTO_PLATE_H}`}
           role="img"
-          aria-label="Explodable isometric chassis showing Dittoh's 4 local-first layers: 0 KB Network Gate, 4K Canvas and WASM, 28 Starter Recipes, and Offline PWA Cache."
+          aria-label="Explodable isometric chassis showing Dittoh's 4 local-first layers: 0 KB Network Gate, 4K Canvas and WASM, 32 Starter Recipes, and Offline PWA Cache."
         >
           <path className="iso-halo" d={geom.halo} />
 
