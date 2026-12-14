@@ -27,6 +27,7 @@ export interface BottomExportDockProps {
   onQualityChange?: (tier: ExportQualityTier) => void;
   showQualitySwitch?: boolean;
   handoffFiles?: File[];
+  onPrepareHandoff?: () => Promise<File[]>;
   sourceToolId?: string;
   handoffTargets?: ToolDefinition[];
   className?: string;
@@ -44,15 +45,19 @@ export function BottomExportDock({
   onQualityChange,
   showQualitySwitch = true,
   handoffFiles = [],
+  onPrepareHandoff,
   sourceToolId = "",
   handoffTargets = [],
   className = "",
 }: BottomExportDockProps) {
   const router = useRouter();
   const [pipeOpen, setPipeOpen] = useState(false);
+  const [pipingTargetId, setPipingTargetId] = useState<string | null>(null);
   const pipeRef = useRef<HTMLDivElement>(null);
 
-  const canHandoff = handoffFiles.length > 0 && handoffTargets.length > 0;
+  const canHandoff =
+    handoffTargets.length > 0 &&
+    (handoffFiles.length > 0 || Boolean(onPrepareHandoff));
 
   useEffect(() => {
     if (!pipeOpen) {
@@ -127,17 +132,32 @@ export function BottomExportDock({
                   <button
                     key={target.id}
                     type="button"
-                    onClick={() => {
-                      stageHandoffFiles(handoffFiles, {
+                    disabled={pipingTargetId !== null}
+                    onClick={async () => {
+                      let filesToSend = handoffFiles;
+                      if (filesToSend.length === 0 && onPrepareHandoff) {
+                        setPipingTargetId(target.id);
+                        try {
+                          filesToSend = await onPrepareHandoff();
+                        } finally {
+                          setPipingTargetId(null);
+                        }
+                      }
+                      if (filesToSend.length === 0) return;
+                      stageHandoffFiles(filesToSend, {
                         sourceToolId,
                         targetToolId: target.id,
                       });
                       setPipeOpen(false);
                       router.push(target.href);
                     }}
-                    className="flex w-full items-center justify-between whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--subtle)]"
+                    className="flex w-full items-center justify-between whitespace-nowrap rounded-[6px] px-2.5 py-2 text-left text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--subtle)] disabled:opacity-50"
                   >
-                    <span>{target.shortTitle}</span>
+                    <span>
+                      {pipingTargetId === target.id
+                        ? `Piping to ${target.shortTitle}...`
+                        : target.shortTitle}
+                    </span>
                     <IconSendPipe className="h-3 w-3 text-[var(--highlight)]" />
                   </button>
                 ))}
