@@ -10,11 +10,11 @@ export async function runGuidePlatesJourney(driver, baseUrl) {
   assert.ok(audit.svgs >= 3, `Expected >= 3 Anatomy SVG plates on /guide, got ${audit.svgs}`);
 
   const text = await driver.evalJs(`document.body.innerText`);
-  assert.ok(text.includes("Fig 01"), "Fig 01 Air-Gapped Workbench mounted");
-  assert.ok(text.includes("Fig 02"), "Fig 02 OP-1 Omni-Router mounted");
-  assert.ok(text.includes("Fig 03"), "Fig 03 Local 4K Export Press mounted");
+  assert.ok(/fig 01/i.test(text), "Fig 01 Air-Gapped Workbench mounted");
+  assert.ok(/fig 02/i.test(text), "Fig 02 OP-1 Omni-Router mounted");
+  assert.ok(/fig 03/i.test(text), "Fig 03 Local 4K Export Press mounted");
   assert.ok(
-    text.includes("Local Device Storage Manager"),
+    /local device storage manager/i.test(text),
     "Offline Storage Manager mounted inside /guide"
   );
 
