@@ -289,7 +289,7 @@ export function IsoPlate({
   return (
     <figure
       id={id}
-      className="iso-scope dittoh-fade-group space-y-3"
+      className="iso-scope dittoh-fade-group scroll-mt-24 space-y-3"
       data-plate-root=""
       data-iso-theme={theme === "auto" ? undefined : theme}
     >
