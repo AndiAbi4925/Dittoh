@@ -1,0 +1,103 @@
+"use client";
+
+import type * as React from "react";
+
+export type StudioPlateChannel = "orange" | "blue" | "green" | "ochre";
+
+const CHANNEL_DOT_VAR: Record<StudioPlateChannel, string> = {
+  orange: "var(--op-orange)",
+  blue: "var(--op-blue)",
+  green: "var(--op-green)",
+  ochre: "var(--op-ochre)",
+};
+
+export interface StudioPlateFrameProps {
+  plateCode: string;
+  title: string;
+  channel?: StudioPlateChannel;
+  hint?: string;
+  readout?: React.ReactNode;
+  topActions?: React.ReactNode;
+  footer?: React.ReactNode;
+  dragging?: boolean;
+  className?: string;
+  onDragOver?: React.DragEventHandler<HTMLDivElement>;
+  onDragLeave?: React.DragEventHandler<HTMLDivElement>;
+  onDrop?: React.DragEventHandler<HTMLDivElement>;
+  children: React.ReactNode;
+}
+
+export function StudioPlateFrame({
+  plateCode,
+  title,
+  channel = "orange",
+  hint = "Local canvas · 0 KB uploaded",
+  readout,
+  topActions,
+  footer,
+  dragging = false,
+  className = "",
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  children,
+}: StudioPlateFrameProps) {
+  return (
+    <div
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      data-plate-frame=""
+      className={`studio-plate-frame dittoh-fade-group relative rounded-[12px] border p-3.5 transition-colors sm:p-4 ${
+        dragging
+          ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
+          : "border-[var(--rule-strong)] bg-[var(--panel)]"
+      } ${className}`}
+    >
+      {/* 4 Hairline Registration Corner Ticks */}
+      <span className="studio-plate-tick" data-pos="tl" aria-hidden="true" />
+      <span className="studio-plate-tick" data-pos="tr" aria-hidden="true" />
+      <span className="studio-plate-tick" data-pos="bl" aria-hidden="true" />
+      <span className="studio-plate-tick" data-pos="br" aria-hidden="true" />
+
+      {/* Top Corner Metadata Row */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="inline-block h-2 w-2 shrink-0 rounded-full"
+            style={{ backgroundColor: CHANNEL_DOT_VAR[channel] }}
+            aria-hidden="true"
+          />
+          <span className="whitespace-nowrap font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--ink)]">
+            {plateCode}
+          </span>
+          <span className="truncate font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[var(--muted-ink)]">
+            · {title}
+          </span>
+        </div>
+
+        {topActions ? (
+          <div className="flex flex-wrap items-center gap-1.5">{topActions}</div>
+        ) : null}
+      </div>
+
+      {/* Main Live Studio Artboard */}
+      <div className="relative min-w-0">{children}</div>
+
+      {/* Bottom Corner Telemetry Row */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--rule)] pt-2.5 font-mono text-[10.5px]">
+        <span className="font-medium uppercase tracking-[0.11em] text-[var(--muted-ink)]">
+          {hint}
+        </span>
+        {readout ? (
+          <span className="font-semibold text-[var(--ink)]" aria-live="polite">
+            {readout}
+          </span>
+        ) : null}
+      </div>
+
+      {/* Optional Export Dock / Status Footer */}
+      {footer ? <div className="mt-3.5">{footer}</div> : null}
+    </div>
+  );
+}
