@@ -1,4 +1,4 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v19";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v20";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
@@ -20,9 +20,11 @@ export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/studio/pdf/annotate",
   "/studio/pdf/sign",
   "/studio/pdf/security",
+  "/studio/pdf/ocr",
   "/studio/docs/to-markdown",
   "/studio/image/background",
   "/studio/image/sticker",
+  "/studio/image/vectorize",
   "/studio/image/compress",
   "/studio/image/exif",
   "/studio/image/halftone",
@@ -30,6 +32,7 @@ export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/studio/video/compress",
   "/studio/video/trim",
   "/studio/audio/studio",
+  "/studio/audio/audiogram",
   "/studio/design/colour",
   "/studio/design/mockup",
   "/studio/social/mockups",
