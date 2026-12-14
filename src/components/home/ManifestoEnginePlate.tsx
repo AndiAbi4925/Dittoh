@@ -49,6 +49,7 @@ export function ManifestoEnginePlate({
   const clockRef = useRef(0);
   const targetStartRef = useRef(0);
   const explodedRef = useRef(exploded);
+  const activeLayerRef = useRef<number | null>(activeLayerIndex);
   const visible = useInView(stageRef);
 
   const paintLayers = () => {
@@ -68,8 +69,9 @@ export function ManifestoEnginePlate({
       }
     });
 
-    if (activeLayerIndex !== null && MANIFESTO_LAYERS[activeLayerIndex]) {
-      writeReadout(MANIFESTO_LAYERS[activeLayerIndex]!.readout);
+    const activeIdx = activeLayerRef.current;
+    if (activeIdx !== null && MANIFESTO_LAYERS[activeIdx]) {
+      writeReadout(MANIFESTO_LAYERS[activeIdx]!.readout);
     } else if (anyMoving) {
       writeReadout(
         explodedRef.current
@@ -125,6 +127,7 @@ export function ManifestoEnginePlate({
   }, [exploded, kick]);
 
   useEffect(() => {
+    activeLayerRef.current = activeLayerIndex;
     paintLayers();
   }, [activeLayerIndex]);
 
