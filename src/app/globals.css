@@ -923,3 +923,45 @@ html[data-theme="dark"] .iso-scope,
     max-width: 100%;
   }
 }
+
+/* 4-Corner Editorial Studio Plate Frame (Anatomy #4) */
+.studio-plate-frame {
+  box-shadow: var(--shadow-paper-sm);
+}
+
+.studio-plate-tick {
+  pointer-events: none;
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: var(--muted-ink);
+  opacity: 0.45;
+}
+
+.studio-plate-tick[data-pos="tl"] {
+  top: 5px;
+  left: 5px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.studio-plate-tick[data-pos="tr"] {
+  top: 5px;
+  right: 5px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+
+.studio-plate-tick[data-pos="bl"] {
+  bottom: 5px;
+  left: 5px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+
+.studio-plate-tick[data-pos="br"] {
+  right: 5px;
+  bottom: 5px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
