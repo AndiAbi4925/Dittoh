@@ -81,7 +81,9 @@ export function useTactileLoop(
   running: boolean
 ): () => void {
   const latestRef = React.useRef(tick);
-  latestRef.current = tick;
+  React.useEffect(() => {
+    latestRef.current = tick;
+  }, [tick]);
   const frameRef = React.useRef(0);
   const lastRef = React.useRef(0);
 
@@ -198,20 +200,13 @@ export function settleCritically(
 export function useEasedValue(target: number, seconds = 0.1): number {
   const [shown, setShown] = React.useState(target);
   const currentRef = React.useRef(target);
-  const active = Math.abs(currentRef.current - target) > 1e-3;
+  const active = Math.abs(shown - target) > 1e-3;
 
   useTactileLoop((dt, reduced) => {
     currentRef.current = follow(currentRef.current, target, dt, seconds, reduced);
     setShown(currentRef.current);
     return currentRef.current !== target;
   }, active);
-
-  React.useEffect(() => {
-    if (prefersReducedMotion()) {
-      currentRef.current = target;
-      setShown(target);
-    }
-  }, [target]);
 
   return shown;
 }

@@ -65,9 +65,14 @@ export function IsoPartsEditor({
   const addPart = (kind: IsoPartKind) => {
     if (config.parts.length >= 20) return;
     const idx = config.parts.length + 1;
+    const existingIds = new Set(config.parts.map((p) => p.id));
+    let seq = idx;
+    while (existingIds.has(`part-${kind}-${seq}`)) {
+      seq += 1;
+    }
     const maxZ = config.parts.reduce((m, p) => Math.max(m, p.z + p.h), 0);
     const created: IsoScenePart = {
-      id: `part-${Date.now().toString(36).slice(-4)}`,
+      id: `part-${kind}-${seq}`,
       kind,
       label: `${kind.toUpperCase()} ${idx}`,
       x: -24 + (idx % 3) * 14,

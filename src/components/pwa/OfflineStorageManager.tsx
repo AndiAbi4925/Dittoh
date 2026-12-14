@@ -27,8 +27,16 @@ export function OfflineStorageManager() {
   }, []);
 
   useEffect(() => {
-    void scan();
-  }, [scan, offline.shellCached, offline.wasmCached]);
+    let active = true;
+    void inspectLocalOfflineStorage().then((next) => {
+      if (active) {
+        setSnapshot(next);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [offline.shellCached, offline.wasmCached]);
 
   const handleClear = async () => {
     if (!confirmClear) {

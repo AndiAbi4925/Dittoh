@@ -37,7 +37,6 @@ export function IsoInteractiveStage({
 
   useEffect(() => {
     if (!isAnimating || !isVisible || prefersReducedMotion()) {
-      setAnimExplode01(undefined);
       return;
     }
     let rafId = 0;
@@ -57,17 +56,19 @@ export function IsoInteractiveStage({
     rafId = window.requestAnimationFrame(tick);
     return () => {
       window.cancelAnimationFrame(rafId);
-      setAnimExplode01(undefined);
     };
   }, [isAnimating, isVisible]);
 
+  const effectiveExplode01 =
+    isAnimating && isVisible ? animExplode01 : undefined;
+
   const compiled = useMemo(
-    () => compileIsoScene(config, animExplode01),
-    [animExplode01, config]
+    () => compileIsoScene(config, effectiveExplode01),
+    [effectiveExplode01, config]
   );
 
   const liveExplodePct = Math.round(
-    (animExplode01 !== undefined ? animExplode01 : config.explodePct / 100) * 100
+    (effectiveExplode01 !== undefined ? effectiveExplode01 : config.explodePct / 100) * 100
   );
 
   const selectedLabel = config.parts.find((p) => p.id === selectedPartId)?.label;

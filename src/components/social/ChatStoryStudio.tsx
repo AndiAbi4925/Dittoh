@@ -60,6 +60,9 @@ export function ChatStoryStudio() {
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string>(
+    "Loaded 4-turn launch story. Edit messages or export an animated WebM reel."
+  );
   const railPresets = useMemo(() => toChatVisualRailItems(), []);
 
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
@@ -69,11 +72,14 @@ export function ChatStoryStudio() {
   }, []);
 
   useEffect(() => {
-    const res = readRecipeFromWindowHash<Partial<ChatStoryConfig>>("social-chat");
-    if (res && res.ok) {
-      setConfig(sanitizeChatStoryConfig(res.recipe.payload, DEFAULT_CHAT_STORY_CONFIG));
-      setStatusMessage(`Hydrated shared chat story "${res.recipe.label}".`);
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const res = readRecipeFromWindowHash<Partial<ChatStoryConfig>>("social-chat");
+      if (res && res.ok) {
+        setConfig(sanitizeChatStoryConfig(res.recipe.payload, DEFAULT_CHAT_STORY_CONFIG));
+        setStatusMessage(`Hydrated shared chat story "${res.recipe.label}".`);
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const handleSelectPreset = useCallback((presetId: string) => {
@@ -82,9 +88,6 @@ export function ChatStoryStudio() {
     setSelectedPresetId(preset.id);
     setConfig((prev) => applyChatPreset(prev, preset));
   }, []);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    "Loaded 4-turn launch story. Edit messages or export an animated WebM reel."
-  );
 
   const timeline = useMemo(() => buildChatTimeline(config), [config]);
 

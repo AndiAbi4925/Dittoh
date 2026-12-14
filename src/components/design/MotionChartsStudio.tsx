@@ -71,6 +71,9 @@ export function MotionChartsStudio() {
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string>(
+    "Ready. Edit rows inline, paste CSV/JSON, or export 4K PNG, SVG, and WebM."
+  );
   const railPresets = useMemo(() => toChartVisualRailItems(), []);
 
   const loadDataFile = useCallback(async (file: File) => {
@@ -103,19 +106,19 @@ export function MotionChartsStudio() {
   }, []);
 
   useEffect(() => {
-    const staged = consumeHandoffFiles("design-charts");
-    if (staged.length > 0 && staged[0]) {
-      void loadDataFile(staged[0]);
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const staged = consumeHandoffFiles("design-charts");
+      if (staged.length > 0 && staged[0]) {
+        void loadDataFile(staged[0]);
+      }
+      const res = readRecipeFromWindowHash<Partial<ChartConfig>>("design-charts");
+      if (res && res.ok) {
+        setConfig(sanitizeChartConfig(res.recipe.payload, DEFAULT_CHART_CONFIG));
+        setStatusMessage(`Hydrated shared chart recipe "${res.recipe.label}".`);
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [loadDataFile]);
-
-  useEffect(() => {
-    const res = readRecipeFromWindowHash<Partial<ChartConfig>>("design-charts");
-    if (res && res.ok) {
-      setConfig(sanitizeChartConfig(res.recipe.payload, DEFAULT_CHART_CONFIG));
-      setStatusMessage(`Hydrated shared chart recipe "${res.recipe.label}".`);
-    }
-  }, []);
 
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
     return ["design-mockup", "image-halftone", "pdf-from-image", "video-compress"]
@@ -129,9 +132,6 @@ export function MotionChartsStudio() {
     setSelectedPresetId(preset.id);
     setConfig((prev) => applyChartPreset(prev, preset));
   }, []);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    "Ready. Edit rows inline, paste CSV/JSON, or export 4K PNG, SVG, and WebM."
-  );
 
   const patchConfig = useCallback((partial: Partial<ChartConfig>) => {
     setConfig((prev) =>

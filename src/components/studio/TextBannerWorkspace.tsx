@@ -126,7 +126,6 @@ export function TextBannerWorkspace() {
 
   useEffect(() => {
     if (!isAnimating) {
-      setAnimStep(0);
       return;
     }
     const timer = window.setInterval(() => {

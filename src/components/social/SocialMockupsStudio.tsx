@@ -122,6 +122,9 @@ export function SocialMockupsStudio() {
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [demoPackIndex, setDemoPackIndex] = useState<number>(0);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string>(
+    "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
+  );
 
   const handleCycleDemoPack = useCallback(() => {
     const nextIdx = (demoPackIndex + 1) % DEMO_COPY_PACKS.length;
@@ -132,9 +135,6 @@ export function SocialMockupsStudio() {
       setStatusMessage(`Loaded sample creator copy pack #${nextIdx + 1}.`);
     }
   }, [demoPackIndex]);
-  const [statusMessage, setStatusMessage] = useState<string>(
-    "Ready. Switch between 7 overlay types or export transparent 4K PNGs."
-  );
 
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
     return ["design-mockup", "image-sticker", "image-halftone", "pdf-from-image"]
@@ -290,12 +290,15 @@ export function SocialMockupsStudio() {
   }, []);
 
   useEffect(() => {
-    const res =
-      readRecipeFromWindowHash<Partial<SocialMockupConfig>>("social-mockups");
-    if (res && res.ok) {
-      setConfig(sanitizeSocialMockupConfig(res.recipe.payload));
-      setStatusMessage(`Hydrated shared overlay recipe "${res.recipe.label}".`);
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const res =
+        readRecipeFromWindowHash<Partial<SocialMockupConfig>>("social-mockups");
+      if (res && res.ok) {
+        setConfig(sanitizeSocialMockupConfig(res.recipe.payload));
+        setStatusMessage(`Hydrated shared overlay recipe "${res.recipe.label}".`);
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const isCanvasVisible = useInView(previewCanvasRef);

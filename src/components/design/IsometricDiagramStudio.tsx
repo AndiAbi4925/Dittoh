@@ -131,13 +131,16 @@ export function IsometricDiagramStudio() {
   }, []);
 
   useEffect(() => {
-    const res = readRecipeFromWindowHash<Partial<IsoSceneConfig>>("design-isometric");
-    if (res && res.ok) {
-      const next = sanitizeIsoSceneConfig(res.recipe.payload, DEFAULT_ISO_SCENE);
-      setConfig(next);
-      setSelectedPartId(next.parts[0]?.id ?? null);
-      setStatusMessage(`Hydrated shared recipe "${res.recipe.label}" locally.`);
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const res = readRecipeFromWindowHash<Partial<IsoSceneConfig>>("design-isometric");
+      if (res && res.ok) {
+        const next = sanitizeIsoSceneConfig(res.recipe.payload, DEFAULT_ISO_SCENE);
+        setConfig(next);
+        setSelectedPartId(next.parts[0]?.id ?? null);
+        setStatusMessage(`Hydrated shared recipe "${res.recipe.label}" locally.`);
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   const handleDownloadSvg = useCallback(() => {

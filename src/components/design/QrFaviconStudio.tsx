@@ -69,7 +69,6 @@ export function QrFaviconStudio() {
     ...initialQrPreset.config,
   });
   const [logoBitmap, setLogoBitmap] = useState<ImageBitmap | null>(null);
-  const [qrSvg, setQrSvg] = useState<string>("");
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
   const [exportingQr, setExportingQr] = useState(false);
   const [pressingQrPdf, setPressingQrPdf] = useState(false);
@@ -133,12 +132,19 @@ export function QrFaviconStudio() {
     [styleConfig.fgHex, styleConfig.bgHex]
   );
 
+  const qrSvg = useMemo(() => {
+    try {
+      return renderStylizedQrToSvg(qrContent, styleConfig, Boolean(logoBitmap));
+    } catch {
+      return "";
+    }
+  }, [qrContent, styleConfig, logoBitmap]);
+
   useEffect(() => {
     const canvas = qrCanvasRef.current;
     if (!canvas) return;
     try {
       renderStylizedQrToCanvas(canvas, qrContent, styleConfig, 768, logoBitmap);
-      setQrSvg(renderStylizedQrToSvg(qrContent, styleConfig, Boolean(logoBitmap)));
     } catch {
       // Ignore transient invalid payload while typing
     }

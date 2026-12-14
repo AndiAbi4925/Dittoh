@@ -416,14 +416,16 @@ export function StickerCutterStudio() {
 
   // Zero-blank-canvas starter or incoming handoff file on mount
   useEffect(() => {
-    const staged = consumeHandoffFiles("image-sticker");
-    if (staged.length > 0 && staged[0]) {
-      void loadImageFile(staged[0]);
-      return;
-    }
-    if (!sourceCanvasRef.current) {
-      resetToStarter();
-    }
+    const raf = window.requestAnimationFrame(() => {
+      const staged = consumeHandoffFiles("image-sticker");
+      if (staged.length > 0 && staged[0]) {
+        void loadImageFile(staged[0]);
+        return;
+      }
+      if (!sourceCanvasRef.current) {
+        resetToStarter();
+      }
+    });
     const onExtCapture = (event: Event) => {
       const detail = (event as CustomEvent<{ file?: File }>).detail;
       if (detail?.file) {
@@ -431,8 +433,10 @@ export function StickerCutterStudio() {
       }
     };
     window.addEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
-    return () =>
+    return () => {
+      window.cancelAnimationFrame(raf);
       window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    };
   }, [loadImageFile, resetToStarter]);
 
   // Global clipboard paste support
