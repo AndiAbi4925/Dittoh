@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dittoh Local Capture</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div class="brand">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="title">DITTOH CAPTURE</span>
+        </div>
+        <span class="pill">0 KB UPLOADED</span>
+      </header>
+
+      <p class="lead">
+        Capture the visible tab straight into a local Dittoh browser studio.
+      </p>
+
+      <section class="targets" id="targets" aria-label="Target studios"></section>
+
+      <footer class="footer">
+        <label class="origin-row" for="origin-input">
+          <span>Target host</span>
+          <input
+            id="origin-input"
+            type="url"
+            value="https://dittoh.vercel.app"
+            placeholder="https://dittoh.vercel.app"
+          />
+        </label>
+        <p class="status" id="status" role="status">
+          Ready. Click a studio above or right-click any web image.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
