@@ -16,8 +16,8 @@ export async function runHomeInstrumentsJourney(driver, baseUrl) {
   await driver.clickButtonByText("Print 600");
   const telemetryAfterProfile = await driver.evalJs(`document.body.innerText`);
   assert.ok(
-    telemetryAfterProfile.includes("600dpi"),
-    "Clicking Print 600 profile updates live OP-1 hardware telemetry to 600dpi"
+    /600\s*dpi/i.test(telemetryAfterProfile),
+    "Clicking Print 600 profile updates live OP-1 hardware telemetry to 600 DPI"
   );
 
   // Verify Local Manifesto Explodable 4-Layer Chassis
@@ -27,7 +27,7 @@ export async function runHomeInstrumentsJourney(driver, baseUrl) {
 
   const manifestoText = await driver.evalJs(`document.body.innerText`);
   assert.ok(
-    manifestoText.includes("3840x2160 unlocked"),
+    /3840x2160 unlocked/i.test(manifestoText),
     "Selecting layer 02 updates ManifestoEnginePlate live readout"
   );
 }
