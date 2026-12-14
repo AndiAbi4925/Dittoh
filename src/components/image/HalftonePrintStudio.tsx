@@ -6,7 +6,16 @@ import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   canvasToPngBlob,
@@ -53,9 +62,45 @@ export function HalftonePrintStudio() {
   const [exportedFile, setExportedFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
   const [exporting, setExporting] = useState(false);
+  const [pressingPdf, setPressingPdf] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const railItems = useMemo(() => toPrintFxVisualRailItems(), []);
+
+  const handleExportRisoSpecPdf = async (prefs: SpecSheetExportSelection) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !sourcePixels) return;
+    setPressingPdf(true);
+    try {
+      const pngBytes = await canvasToSpecSheetPngBytes(canvas);
+      await downloadSpecSheetPdf(
+        {
+          ...prefs,
+          plateCode: `CH 01 | ${options.mode.toUpperCase()}`,
+          studioName: "Halftone, Pixel Art & Risograph Lab",
+          title: sourceFile
+            ? `${sanitizePdfStem(sourceFile.name)} Riso Proof`
+            : "Risograph Print Proof",
+          subtitle: `${sourcePixels.width}x${sourcePixels.height} | Pitch ${options.cellSize}px | Angle ${options.dotAngleDeg ?? 45} deg`,
+          pngBytes,
+          meta: [
+            { label: "Print Mode", value: options.mode.toUpperCase() },
+            { label: "Cell Pitch", value: `${options.cellSize}px` },
+            { label: "Dot Angle", value: `${options.dotAngleDeg ?? 45} deg` },
+            { label: "Misalignment", value: `${options.misalignPx}px / Grain ${options.grainAmount}` },
+          ],
+          swatches: [
+            { label: "Ink 01", hex: options.inkPrimaryHex },
+            { label: "Ink 02", hex: options.inkSecondaryHex },
+            { label: "Paper", hex: options.paperHex },
+          ],
+        },
+        sourceFile ? sanitizePdfStem(sourceFile.name) : "dittoh-risograph"
+      );
+    } finally {
+      setPressingPdf(false);
+    }
+  };
 
   const applyVisualPreset = (id: string) => {
     const found = getPrintFxPresetById(id);
@@ -338,17 +383,41 @@ export function HalftonePrintStudio() {
 
         {/* Center: Live Artboard + Bottom Export Dock + Upload */}
         <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
-            <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
-              <span>
-                {sourceFile ? sourceFile.name : "Editorial Starter Canvas"}
-              </span>
-              <span>
-                {sourcePixels
-                  ? `${sourcePixels.width}x${sourcePixels.height} · ${options.mode}`
-                  : "Preparing..."}
-              </span>
-            </div>
+          <StudioPlateFrame
+            plateCode="CH 01 · PLATE HF"
+            title={sourceFile ? sourceFile.name : "Editorial Starter Canvas"}
+            channel="orange"
+            hint="Real-time local pixel & risograph separation"
+            readout={
+              sourcePixels
+                ? `${sourcePixels.width}x${sourcePixels.height} · ${options.mode.toUpperCase()} · ${options.cellSize}px`
+                : "Preparing..."
+            }
+            topActions={
+              <SpecSheetExportControl
+                busy={pressingPdf}
+                label="Riso Proof PDF"
+                onExport={handleExportRisoSpecPdf}
+              />
+            }
+            footer={
+              <div className="flex justify-center">
+                <BottomExportDock
+                  primaryLabel={`Download ${quality} PNG`}
+                  onDownload={handleDownload}
+                  downloading={exporting}
+                  downloadDisabled={!sourcePixels}
+                  onCopy={handleCopy}
+                  copied={copied}
+                  quality={quality}
+                  onQualityChange={setQuality}
+                  handoffFiles={exportedFile ? [exportedFile] : []}
+                  sourceToolId="image-halftone"
+                  handoffTargets={handoffTargets}
+                />
+              </div>
+            }
+          >
             <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2">
               <canvas
                 ref={canvasRef}
@@ -356,23 +425,7 @@ export function HalftonePrintStudio() {
                 className="mx-auto max-h-[480px] max-w-full rounded-[4px]"
               />
             </div>
-          </div>
-
-          <div className="flex justify-center">
-            <BottomExportDock
-              primaryLabel={`Download ${quality} PNG`}
-              onDownload={handleDownload}
-              downloading={exporting}
-              downloadDisabled={!sourcePixels}
-              onCopy={handleCopy}
-              copied={copied}
-              quality={quality}
-              onQualityChange={setQuality}
-              handoffFiles={exportedFile ? [exportedFile] : []}
-              sourceToolId="image-halftone"
-              handoffTargets={handoffTargets}
-            />
-          </div>
+          </StudioPlateFrame>
 
           <PdfDropzone
             accept="image/png,image/jpeg,image/webp"
