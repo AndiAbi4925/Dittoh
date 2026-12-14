@@ -94,6 +94,25 @@ export function ChatStoryStudio() {
     );
   }, []);
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const out = document.createElement("canvas");
+    try {
+      renderChatStoryToCanvas(out, config, {
+        elapsedMs: scrubMs ?? timeline.totalDurationMs,
+      });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      return [
+        new File([blob], `dittoh-chat-${config.platform}.png`, {
+          type: "image/png",
+        }),
+      ];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config, scrubMs, timeline.totalDurationMs]);
+
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     const out = document.createElement("canvas");
@@ -376,6 +395,7 @@ export function ChatStoryStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="social-chat"
                     handoffTargets={handoffTargets}
                   />
