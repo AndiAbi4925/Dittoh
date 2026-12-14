@@ -18,8 +18,9 @@ export async function runGuidePlatesJourney(driver, baseUrl) {
     "Offline Storage Manager mounted inside /guide"
   );
 
-  // Toggle Fig 01 Airplane Mode switch and press Export Press 4K tier
-  await driver.clickButtonByText("Disconnect Wi-Fi");
+  // Toggle Fig 01 Air-Gap switch and press Export Press SVG tier
+  await driver.clickButtonByText("Reconnect Wire");
+  await driver.clickButtonByText("Flip Air-Gap Switch");
   await driver.clickButtonByText("SVG");
   const afterInteract = await driver.collectDomAudit();
   assert.equal(afterInteract.pageExceptions.length, 0, "Zero errors after interacting with /guide plates");
