@@ -9,7 +9,16 @@ import { IsoStyleControls } from "@/components/design/IsoStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
 import {
   recordIsoExplodeWebm,
   renderIsoSvgToCanvas,
@@ -54,6 +63,7 @@ export function IsometricDiagramStudio() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("4K");
   const [isExporting, setIsExporting] = useState(false);
+  const [isPressingPdf, setIsPressingPdf] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [copiedPng, setCopiedPng] = useState(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
@@ -189,6 +199,55 @@ export function IsometricDiagramStudio() {
     }
   }, [config, isRecording]);
 
+  const handleExportSpecPdf = useCallback(
+    async (prefs: SpecSheetExportSelection) => {
+      setIsPressingPdf(true);
+      const out = document.createElement("canvas");
+      try {
+        await renderIsoSvgToCanvas(out, config, { quality: "2K" });
+        const pngBytes = await canvasToSpecSheetPngBytes(out);
+        const bytes = await downloadSpecSheetPdf(
+          {
+            ...prefs,
+            plateCode: config.fig || "FIG 01",
+            studioName: "Isometric Diagram & Exploded Plate Lab",
+            title: config.title || "Exploded Isometric Assembly",
+            subtitle: `${config.parts.length} parts | Azimuth ${config.azimuth} deg | Elevation ${config.elevation} deg | Explode ${config.explodePct}%`,
+            pngBytes,
+            meta: [
+              { label: "Projection", value: `Az ${config.azimuth} deg / El ${config.elevation} deg` },
+              { label: "Explode State", value: `${config.explodePct}% separation` },
+              { label: "Parts Count", value: `${config.parts.length} isometric primitives` },
+              { label: "Canvas Scale", value: `${config.scalePct}% framing` },
+              { label: "Color Theme", value: config.theme.toUpperCase() },
+              { label: "Local Engine", value: "Pure SVG Math (0 KB uploaded)" },
+            ],
+            swatches: [
+              { label: "Paper", hex: "#f7f2ea" },
+              { label: "Ink", hex: "#1f1a14" },
+              { label: "Signal", hex: "#d65530" },
+              { label: "Cobalt", hex: "#2b7cd3" },
+              { label: "Mint", hex: "#2d7a4f" },
+            ],
+          },
+          config.title || "dittoh-isometric"
+        );
+        setStatusMessage(
+          `Saved ${prefs.paper.toUpperCase()} ${prefs.orientation} editorial spec sheet PDF (${formatBytes(bytes)}).`
+        );
+      } catch (err) {
+        setStatusMessage(
+          err instanceof Error ? err.message : "Could not generate Spec Sheet PDF."
+        );
+      } finally {
+        out.width = 0;
+        out.height = 0;
+        setIsPressingPdf(false);
+      }
+    },
+    [config]
+  );
+
   return (
     <StudioShell
       toolId="design-isometric"
@@ -270,63 +329,74 @@ export function IsometricDiagramStudio() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <AnimateReplayPill
-              playing={isAnimating}
-              onToggle={() => setIsAnimating((prev) => !prev)}
-              idleLabel="Explode Loop · Space"
-              playingLabel="Exploding..."
+          <StudioPlateFrame
+            plateCode={`CH 03 · ${config.fig || "FIG 01"}`}
+            title="Isometric Drafting Stage"
+            channel="green"
+            hint="Drag plate to orbit · Space toggles explode loop"
+            readout={`AZ ${config.azimuth}° · EL ${config.elevation}° · EXPL ${config.explodePct}% · ${config.parts.length} PARTS`}
+            topActions={
+              <>
+                <AnimateReplayPill
+                  playing={isAnimating}
+                  onToggle={() => setIsAnimating((prev) => !prev)}
+                  idleLabel="Explode · Space"
+                  playingLabel="Exploding..."
+                />
+                <button
+                  type="button"
+                  onClick={handleDownloadSvg}
+                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Vector SVG
+                </button>
+                <button
+                  type="button"
+                  disabled={isRecording}
+                  onClick={() => void handleRecordWebm()}
+                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
+                >
+                  {isRecording ? "Recording..." : "Explode WebM"}
+                </button>
+                <SpecSheetExportControl
+                  busy={isPressingPdf}
+                  onExport={handleExportSpecPdf}
+                />
+              </>
+            }
+            footer={
+              <div className="flex flex-col items-center gap-3">
+                <BottomExportDock
+                  primaryLabel={`Download ${exportQuality} PNG`}
+                  onDownload={handleDownloadPng}
+                  downloading={isExporting}
+                  onCopy={handleCopyPng}
+                  copied={copiedPng}
+                  copyLabel="Copy PNG"
+                  quality={exportQuality}
+                  onQualityChange={setExportQuality}
+                  showQualitySwitch
+                  sourceToolId="design-isometric"
+                  handoffFiles={handoffFiles}
+                  handoffTargets={handoffTargets}
+                />
+                <p
+                  role="status"
+                  className="text-center font-mono text-[11px] font-medium text-[var(--muted-ink)]"
+                >
+                  {statusMessage}
+                </p>
+              </div>
+            }
+          >
+            <IsoInteractiveStage
+              config={config}
+              selectedPartId={selectedPartId}
+              onSelectPart={setSelectedPartId}
+              onOrbitDelta={handleOrbitDelta}
+              isAnimating={isAnimating}
             />
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadSvg}
-                className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--ink)]"
-              >
-                Export Vector SVG
-              </button>
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleRecordWebm()}
-                className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 text-xs text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
-              >
-                {isRecording ? "Recording..." : "Record Explode WebM"}
-              </button>
-            </div>
-          </div>
-
-          <IsoInteractiveStage
-            config={config}
-            selectedPartId={selectedPartId}
-            onSelectPart={setSelectedPartId}
-            onOrbitDelta={handleOrbitDelta}
-            isAnimating={isAnimating}
-          />
-
-          <div className="flex flex-col items-center gap-3 pt-1">
-            <BottomExportDock
-              primaryLabel={`Download ${exportQuality} PNG`}
-              onDownload={handleDownloadPng}
-              downloading={isExporting}
-              onCopy={handleCopyPng}
-              copied={copiedPng}
-              copyLabel="Copy PNG"
-              quality={exportQuality}
-              onQualityChange={setExportQuality}
-              showQualitySwitch
-              sourceToolId="design-isometric"
-              handoffFiles={handoffFiles}
-              handoffTargets={handoffTargets}
-            />
-            <p
-              role="status"
-              className="text-center font-mono text-[11px] font-medium text-[var(--muted-ink)]"
-            >
-              {statusMessage}
-            </p>
-          </div>
+          </StudioPlateFrame>
         </div>
       </div>
     </StudioShell>
