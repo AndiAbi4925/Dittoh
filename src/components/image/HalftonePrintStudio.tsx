@@ -36,6 +36,7 @@ import { createEditorialStillLifePixels } from "@/lib/media/sample-canvas";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { DITTOH_EXT_CUSTOM_EVENT } from "@/lib/tools/extension-bridge";
 import { getToolById } from "@/lib/tools/registry";
 
 const INITIAL_PRESET = PRINT_FX_VISUAL_PRESETS[0]!;
@@ -222,7 +223,17 @@ export function HalftonePrintStudio() {
 
       setSourcePixels((prev) => prev ?? createEditorialStillLifePixels(720, 540));
     });
-    return () => window.cancelAnimationFrame(raf);
+    const onExtCapture = (event: Event) => {
+      const detail = (event as CustomEvent<{ file?: File }>).detail;
+      if (detail?.file) {
+        void loadPhoto([detail.file]);
+      }
+    };
+    window.addEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    };
   }, []);
 
   useEffect(() => {
