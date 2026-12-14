@@ -258,6 +258,25 @@ export function StickerCutterStudio() {
     }
   }, [isRemovingBg, uploadedFile]);
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const source = sourceCanvasRef.current;
+    if (!source) return [];
+    const out = document.createElement("canvas");
+    try {
+      renderStickerToCanvas(out, source, config, {
+        includeBackdrop: false,
+        outputSizePx: 1600,
+      });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(sourceName || "dittoh-sticker");
+      return [new File([blob], `${stem}-sticker.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config, sourceName]);
+
   const handleExportSpecPdf = useCallback(
     async (prefs: SpecSheetExportSelection) => {
       const source = sourceCanvasRef.current;
@@ -551,6 +570,7 @@ export function StickerCutterStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="image-sticker"
                     handoffTargets={handoffTargets}
                   />
