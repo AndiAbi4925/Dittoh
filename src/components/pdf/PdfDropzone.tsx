@@ -43,10 +43,10 @@ export function PdfDropzone({
         setDragging(false);
         emitFiles(event.dataTransfer.files);
       }}
-      className={`rounded-[2px] border border-dashed p-6 text-center transition-colors sm:p-8 ${
+      className={`rounded-[10px] border border-dashed p-6 text-center transition-colors sm:p-8 ${
         dragging
-          ? "border-[#d71921] bg-[#f4f4f4]"
-          : "border-[#000000] bg-[#f4f4f4]/60 hover:bg-[#f4f4f4]"
+          ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
+          : "border-[var(--rule-strong)] bg-[var(--paper)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
       }`}
     >
       <input
@@ -62,17 +62,17 @@ export function PdfDropzone({
       />
 
       <div className="mx-auto flex max-w-md flex-col items-center gap-3">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#000000] bg-[#ffffff] text-[#000000]">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]">
           <IconUploadGrid className="h-5 w-5" />
         </span>
         <div className="space-y-1">
-          <p className="font-sans text-sm font-medium text-[#000000]">{label}</p>
-          <p className="font-mono text-[11px] text-[#525252]">{hint}</p>
+          <p className="font-sans text-sm font-medium text-[var(--ink)]">{label}</p>
+          <p className="font-mono text-[11px] font-medium text-[var(--muted-ink)]">{hint}</p>
         </div>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="dittoh-btn border border-[#000000] bg-[#000000] px-4 py-2 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+          className="dittoh-btn border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-xs text-[var(--paper)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
         >
           {buttonLabel}
         </button>
