@@ -17,7 +17,7 @@ async function waitForServer(baseUrl, timeoutMs = 25000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
-      const res = await fetch(`${baseUrl}/api/health`);
+      const res = await fetch(`${baseUrl}/`);
       if (res.ok) return;
     } catch {
       // booting
