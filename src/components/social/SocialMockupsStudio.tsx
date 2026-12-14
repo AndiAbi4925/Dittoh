@@ -158,6 +158,22 @@ export function SocialMockupsStudio() {
     [config]
   );
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const canvas = buildTransparentExportCanvas("2K");
+    try {
+      const blob = await canvasToPngBlob(canvas, "2K");
+      if (!blob) return [];
+      return [
+        new File([blob], `dittoh-${config.kind}-overlay.png`, {
+          type: "image/png",
+        }),
+      ];
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }, [buildTransparentExportCanvas, config.kind]);
+
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     try {
@@ -437,6 +453,7 @@ export function SocialMockupsStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="social-mockups"
                     handoffTargets={handoffTargets}
                   />
