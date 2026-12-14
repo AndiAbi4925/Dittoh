@@ -6,7 +6,16 @@ import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderDial } from "@/components/studio/Op1EncoderDial";
+import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
 import {
   QR_VISUAL_PRESETS,
@@ -63,6 +72,7 @@ export function QrFaviconStudio() {
   const [qrSvg, setQrSvg] = useState<string>("");
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
   const [exportingQr, setExportingQr] = useState(false);
+  const [pressingQrPdf, setPressingQrPdf] = useState(false);
   const [copiedQr, setCopiedQr] = useState(false);
   const [exportedQrFile, setExportedQrFile] = useState<File | null>(null);
 
@@ -578,23 +588,88 @@ export function QrFaviconStudio() {
 
             {/* Center Artboard */}
             <div className="space-y-4 lg:col-span-5">
-              <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-4">
-                <div className="mb-3 flex items-center justify-between font-mono text-[11px]">
-                  <span className="uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                    Live Scannable Preview
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
-                      qrContrast >= 4.5
-                        ? "bg-[var(--op-green)] text-[#fbf8f3]"
-                        : "bg-[var(--highlight)] text-[#fbf8f3]"
-                    }`}
-                  >
-                    Contrast {qrContrast}:1{" "}
-                    {qrContrast >= 4.5 ? "(Scannable)" : "(Low Contrast)"}
-                  </span>
-                </div>
-
+              <StudioPlateFrame
+                plateCode="CH 03 · PLATE QR"
+                title="Live Scannable Preview"
+                channel="green"
+                hint="Local ISO QR encoder · Verified WCAG contrast"
+                readout={`ECC ${logoBitmap ? "H" : styleConfig.ecc} · ${qrContrast}:1 ${qrContrast >= 4.5 ? "SCANNABLE" : "LOW"}`}
+                topActions={
+                  <>
+                    <span
+                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                        qrContrast >= 4.5
+                          ? "bg-[var(--op-green)] text-[#fbf8f3]"
+                          : "bg-[var(--highlight)] text-[#fbf8f3]"
+                      }`}
+                    >
+                      {qrContrast}:1 {qrContrast >= 4.5 ? "Pass" : "Low"}
+                    </span>
+                    <SpecSheetExportControl
+                      busy={pressingQrPdf}
+                      label="QR Poster PDF"
+                      onExport={async (prefs: SpecSheetExportSelection) => {
+                        const canvas = qrCanvasRef.current;
+                        if (!canvas) return;
+                        setPressingQrPdf(true);
+                        try {
+                          const pngBytes = await canvasToSpecSheetPngBytes(canvas);
+                          await downloadSpecSheetPdf(
+                            {
+                              ...prefs,
+                              plateCode: `CH 03 | QR ${payloadMode.toUpperCase()}`,
+                              studioName: "QR & Brand Asset Suite",
+                              title:
+                                payloadMode === "url"
+                                  ? urlText || "Scannable QR Poster"
+                                  : `QR Code (${payloadMode.toUpperCase()})`,
+                              subtitle: `ECC ${logoBitmap ? "H" : styleConfig.ecc} | Contrast ${qrContrast}:1 | Module ${styleConfig.moduleShape}`,
+                              pngBytes,
+                              meta: [
+                                { label: "Payload Type", value: payloadMode.toUpperCase() },
+                                { label: "Error Correction", value: `Level ${logoBitmap ? "H" : styleConfig.ecc}` },
+                                { label: "Contrast Ratio", value: `${qrContrast}:1 (${qrContrast >= 4.5 ? "Scannable" : "Check ink"})` },
+                                { label: "Quiet Margin", value: `${styleConfig.marginModules} modules` },
+                              ],
+                              swatches: [
+                                { label: "Ink", hex: styleConfig.fgHex },
+                                { label: "Eye", hex: styleConfig.eyeAccentHex },
+                                { label: "Paper", hex: styleConfig.bgHex },
+                              ],
+                            },
+                            `dittoh-qr-${payloadMode}`
+                          );
+                        } finally {
+                          setPressingQrPdf(false);
+                        }
+                      }}
+                    />
+                  </>
+                }
+                footer={
+                  <div className="flex flex-col items-center gap-3">
+                    <BottomExportDock
+                      primaryLabel={`Download ${quality} PNG`}
+                      onDownload={handleDownloadQrPng}
+                      downloading={exportingQr}
+                      onCopy={handleCopyQrPng}
+                      copied={copiedQr}
+                      quality={quality}
+                      onQualityChange={setQuality}
+                      handoffFiles={exportedQrFile ? [exportedQrFile] : []}
+                      sourceToolId="design-assets"
+                      handoffTargets={qrHandoffTargets}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleDownloadQrSvg}
+                      className="font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
+                    >
+                      Download Vector SVG
+                    </button>
+                  </div>
+                }
+              >
                 <div className="flex justify-center rounded-[10px] border border-[var(--rule)] bg-[var(--card)] p-6">
                   <canvas
                     ref={qrCanvasRef}
@@ -602,29 +677,7 @@ export function QrFaviconStudio() {
                     className="h-64 w-64 rounded-[8px] border border-[var(--rule)] shadow-[0_6px_18px_rgba(31,26,20,0.08)]"
                   />
                 </div>
-
-                <div className="mt-4 flex flex-col items-center gap-3">
-                  <BottomExportDock
-                    primaryLabel={`Download ${quality} PNG`}
-                    onDownload={handleDownloadQrPng}
-                    downloading={exportingQr}
-                    onCopy={handleCopyQrPng}
-                    copied={copiedQr}
-                    quality={quality}
-                    onQualityChange={setQuality}
-                    handoffFiles={exportedQrFile ? [exportedQrFile] : []}
-                    sourceToolId="design-assets"
-                    handoffTargets={qrHandoffTargets}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleDownloadQrSvg}
-                    className="font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
-                  >
-                    Download Vector SVG
-                  </button>
-                </div>
-              </div>
+              </StudioPlateFrame>
             </div>
 
             {/* Right: 16 Visual QR Presets */}

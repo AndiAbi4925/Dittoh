@@ -8,7 +8,16 @@ import { ChartStyleControls } from "@/components/design/ChartStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   DEFAULT_CHART_CONFIG,
@@ -24,6 +33,7 @@ import { renderMotionChartToCanvas } from "@/lib/design/chart-renderer";
 import { renderChartToSvg } from "@/lib/design/chart-svg";
 import { prefersReducedMotion, useInView } from "@/lib/motion/tactile-loop";
 import {
+  CHART_THEMES,
   sanitizeChartConfig,
   type ChartConfig,
 } from "@/lib/design/chart-types";
@@ -54,6 +64,7 @@ export function MotionChartsStudio() {
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isPressingPdf, setIsPressingPdf] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -203,6 +214,60 @@ export function MotionChartsStudio() {
     }
   }, [config, isRecording]);
 
+  const handleExportSpecPdf = useCallback(
+    async (prefs: SpecSheetExportSelection) => {
+      setIsPressingPdf(true);
+      const out = document.createElement("canvas");
+      try {
+        renderMotionChartToCanvas(out, config, { phase01: 1 });
+        const pngBytes = await canvasToSpecSheetPngBytes(out);
+        const total = config.rows.reduce((sum, r) => sum + r.value, 0);
+        const maxRow = config.rows.reduce(
+          (best, r) => (r.value > best.value ? r : best),
+          config.rows[0] ?? { label: "N/A", value: 0 }
+        );
+        const bytes = await downloadSpecSheetPdf(
+          {
+            ...prefs,
+            plateCode: `CH 03 | ${config.kind.toUpperCase()}`,
+            studioName: "Motion Chart & Data Card Lab",
+            title: config.title || "Data Card Specimen",
+            subtitle: config.subtitle || `${config.rows.length} rows | ${config.aspect} ratio`,
+            pngBytes,
+            meta: [
+              { label: "Chart Kind", value: config.kind.toUpperCase() },
+              { label: "Aspect Frame", value: config.aspect },
+              { label: "Data Points", value: `${config.rows.length} rows` },
+              { label: "Peak Series", value: `${maxRow.label}: ${maxRow.value}${config.unitSuffix}` },
+              { label: "Aggregate Sum", value: `${Number(total.toFixed(2))}${config.unitSuffix}` },
+              { label: "Visual Theme", value: config.theme.toUpperCase() },
+            ],
+            swatches: [
+              { label: "Accent", hex: CHART_THEMES[config.theme].accent },
+              { label: "Series 02", hex: CHART_THEMES[config.theme].series[1] },
+              { label: "Series 03", hex: CHART_THEMES[config.theme].series[2] },
+              { label: "Paper", hex: CHART_THEMES[config.theme].bg },
+              { label: "Ink", hex: CHART_THEMES[config.theme].ink },
+            ],
+          },
+          config.title || "dittoh-chart"
+        );
+        setStatusMessage(
+          `Saved ${prefs.paper.toUpperCase()} ${prefs.orientation} data spec sheet PDF (${formatBytes(bytes)}).`
+        );
+      } catch (err) {
+        setStatusMessage(
+          err instanceof Error ? err.message : "Could not build chart spec sheet PDF."
+        );
+      } finally {
+        out.width = 0;
+        out.height = 0;
+        setIsPressingPdf(false);
+      }
+    },
+    [config]
+  );
+
   const isCanvasVisible = useInView(previewCanvasRef);
 
   useEffect(() => {
@@ -312,7 +377,13 @@ export function MotionChartsStudio() {
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div
+          <StudioPlateFrame
+            plateCode="CH 03 · PLATE MC"
+            title={`Live Chart Stage (${config.aspect})`}
+            channel="green"
+            hint="Drop CSV or JSON on plate · Edit rows live"
+            readout={`${config.kind.toUpperCase()} · ${config.theme.toUpperCase()} · ${config.rows.length} ROWS`}
+            dragging={isDragging}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -326,22 +397,52 @@ export function MotionChartsStudio() {
                 void loadDataFile(file);
               }
             }}
-            className={`rounded-[12px] border p-4 transition-colors ${
-              isDragging
-                ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
-                : "border-[var(--rule)] bg-[var(--panel)]"
-            }`}
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                Live Chart Stage · {config.aspect}
-              </span>
-              <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
-                {config.kind.toUpperCase()} · {config.theme.toUpperCase()}
-              </span>
-            </div>
+            topActions={
+              <SpecSheetExportControl
+                busy={isPressingPdf}
+                onExport={handleExportSpecPdf}
+              />
+            }
+            footer={
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <BottomExportDock
+                    primaryLabel={`Download ${exportQuality} PNG`}
+                    onDownload={handleDownloadPng}
+                    downloading={isExporting}
+                    onCopy={handleCopyPng}
+                    copyLabel="Copy PNG"
+                    copied={copiedPng}
+                    quality={exportQuality}
+                    onQualityChange={setExportQuality}
+                    handoffFiles={handoffFiles}
+                    sourceToolId="design-charts"
+                    handoffTargets={handoffTargets}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleDownloadSvg}
+                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                  >
+                    Vector SVG
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => void handleRecordWebm()}
+                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  >
+                    {isRecording ? "Recording..." : "Export WebM"}
+                  </button>
+                </div>
 
-            <div className="relative flex items-center justify-center overflow-hidden rounded-[12px] border border-[var(--rule)] bg-[var(--subtle)] p-2">
+                <p className="text-center font-mono text-[11px] text-[var(--muted-ink)]">
+                  {statusMessage}
+                </p>
+              </div>
+            }
+          >
+            <div className="relative flex items-center justify-center overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[var(--subtle)] p-2">
               <canvas
                 ref={previewCanvasRef}
                 className="h-auto max-h-[580px] w-full object-contain"
@@ -355,42 +456,7 @@ export function MotionChartsStudio() {
                 />
               </div>
             </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <BottomExportDock
-                primaryLabel={`Download ${exportQuality} PNG`}
-                onDownload={handleDownloadPng}
-                downloading={isExporting}
-                onCopy={handleCopyPng}
-                copyLabel="Copy PNG"
-                copied={copiedPng}
-                quality={exportQuality}
-                onQualityChange={setExportQuality}
-                handoffFiles={handoffFiles}
-                sourceToolId="design-charts"
-                handoffTargets={handoffTargets}
-              />
-              <button
-                type="button"
-                onClick={handleDownloadSvg}
-                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
-              >
-                Vector SVG
-              </button>
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleRecordWebm()}
-                className="rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {isRecording ? "Recording..." : "Export WebM"}
-              </button>
-            </div>
-
-            <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
-              {statusMessage}
-            </p>
-          </div>
+          </StudioPlateFrame>
         </div>
       </div>
     </StudioShell>

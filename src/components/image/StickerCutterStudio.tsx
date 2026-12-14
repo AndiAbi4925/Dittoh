@@ -7,7 +7,16 @@ import { StickerControls } from "@/components/image/StickerControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
 import {
   DEFAULT_ENABLED_RAW_FORMATS,
   DEFAULT_MAX_IMAGE_SIZE_MB,
@@ -87,6 +96,7 @@ export function StickerCutterStudio() {
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isPressingPdf, setIsPressingPdf] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
@@ -247,6 +257,58 @@ export function StickerCutterStudio() {
       setIsRemovingBg(false);
     }
   }, [isRemovingBg, uploadedFile]);
+
+  const handleExportSpecPdf = useCallback(
+    async (prefs: SpecSheetExportSelection) => {
+      const source = sourceCanvasRef.current;
+      if (!source) return;
+      setIsPressingPdf(true);
+      const out = document.createElement("canvas");
+      try {
+        renderStickerToCanvas(out, source, config, {
+          includeBackdrop: true,
+          outputSizePx: 1400,
+        });
+        const pngBytes = await canvasToSpecSheetPngBytes(out);
+        const bytes = await downloadSpecSheetPdf(
+          {
+            ...prefs,
+            plateCode: `CH 01 | ${config.mode.toUpperCase()}`,
+            studioName: "Sticker & Stamp Cutter Lab",
+            title: `Die-Cut Proof Sheet (${sourceName})`,
+            subtitle: `Border ${config.borderWidthPx}px | Peel ${config.peelAmount}% | Finish ${config.finish}`,
+            pngBytes,
+            meta: [
+              { label: "Cut Mode", value: config.mode.toUpperCase() },
+              { label: "Vinyl Border", value: `${config.borderWidthPx}px (${config.borderHex})` },
+              { label: "Surface Finish", value: config.finish.toUpperCase() },
+              { label: "Peel / Rotation", value: `${config.peelAmount}% / ${config.rotationDeg} deg` },
+              { label: "Drop Shadow", value: `${config.shadowBlur}px blur` },
+              { label: "Source Asset", value: sourceName },
+            ],
+            swatches: [
+              { label: "Border", hex: config.borderHex },
+              { label: "Inner Trim", hex: config.innerBorderHex },
+              { label: "Paper", hex: "#f7f2ea" },
+            ],
+          },
+          sanitizePdfStem(sourceName || "dittoh-sticker")
+        );
+        setStatusMessage(
+          `Pressed ${prefs.paper.toUpperCase()} die-cut sticker proof PDF (${formatBytes(bytes)}).`
+        );
+      } catch (err) {
+        setStatusMessage(
+          err instanceof Error ? err.message : "Could not press sticker proof PDF."
+        );
+      } finally {
+        out.width = 0;
+        out.height = 0;
+        setIsPressingPdf(false);
+      }
+    },
+    [config, sourceName]
+  );
 
   const patchConfig = useCallback((partial: Partial<StickerConfig>) => {
     setConfig((prev) => sanitizeStickerConfig({ ...prev, ...partial }));
@@ -421,7 +483,13 @@ export function StickerCutterStudio() {
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <div
+          <StudioPlateFrame
+            plateCode="CH 01 · PLATE ST"
+            title={`${sourceName} (${config.mode})`}
+            channel="orange"
+            hint="Drop photo or paste clipboard · Local vinyl die-cut"
+            readout={`BORDER ${config.borderWidthPx}px · PEEL ${config.peelAmount}% · ${config.finish.toUpperCase()}`}
+            dragging={isDragging}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -435,11 +503,72 @@ export function StickerCutterStudio() {
                 void loadImageFile(file);
               }
             }}
-            className={`rounded-[12px] border p-4 transition-colors ${
-              isDragging
-                ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
-                : "border-[var(--rule)] bg-[var(--panel)]"
-            }`}
+            topActions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                >
+                  Upload Image
+                </button>
+                {uploadedFile && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isRemovingBg}
+                      onClick={() => void handleRemoveBackground()}
+                      className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-3 py-1 font-sans text-xs font-semibold text-[var(--highlight)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    >
+                      {isRemovingBg ? "Cutting out..." : "AI Remove BG"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetToStarter}
+                      className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    >
+                      Use Starter
+                    </button>
+                  </>
+                )}
+                <SpecSheetExportControl
+                  busy={isPressingPdf}
+                  label="Proof PDF"
+                  onExport={handleExportSpecPdf}
+                />
+              </>
+            }
+            footer={
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <BottomExportDock
+                    primaryLabel={`Download ${exportQuality} PNG`}
+                    onDownload={handleDownloadPng}
+                    downloading={isExporting}
+                    onCopy={handleCopyPng}
+                    copyLabel="Copy PNG"
+                    copied={copiedPng}
+                    quality={exportQuality}
+                    onQualityChange={setExportQuality}
+                    handoffFiles={handoffFiles}
+                    sourceToolId="image-sticker"
+                    handoffTargets={handoffTargets}
+                  />
+                  <button
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => void handleRecordDropVideo()}
+                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+                  >
+                    {isRecording ? "Recording..." : "Export WebM"}
+                  </button>
+                </div>
+
+                <p className="text-center font-mono text-[11px] text-[var(--muted-ink)]">
+                  {statusMessage}
+                </p>
+              </div>
+            }
           >
             <input
               ref={fileInputRef}
@@ -455,40 +584,6 @@ export function StickerCutterStudio() {
               }}
             />
 
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
-                >
-                  Upload Image
-                </button>
-                {uploadedFile && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isRemovingBg}
-                      onClick={() => void handleRemoveBackground()}
-                      className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-3 py-1 font-sans text-xs font-semibold text-[var(--highlight)] transition-opacity hover:opacity-90 disabled:opacity-50"
-                    >
-                      {isRemovingBg ? "Cutting out..." : "AI Remove BG"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetToStarter}
-                      className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                    >
-                      Use Starter
-                    </button>
-                  </>
-                )}
-              </div>
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--quiet-ink)]">
-                {sourceName} · {config.mode}
-              </span>
-            </div>
-
             <div className="relative mx-auto flex aspect-square max-w-[560px] items-center justify-center overflow-hidden rounded-[10px] border border-[var(--rule)]">
               <canvas
                 ref={previewCanvasRef}
@@ -503,35 +598,7 @@ export function StickerCutterStudio() {
                 />
               </div>
             </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <BottomExportDock
-                primaryLabel={`Download ${exportQuality} PNG`}
-                onDownload={handleDownloadPng}
-                downloading={isExporting}
-                onCopy={handleCopyPng}
-                copyLabel="Copy PNG"
-                copied={copiedPng}
-                quality={exportQuality}
-                onQualityChange={setExportQuality}
-                handoffFiles={handoffFiles}
-                sourceToolId="image-sticker"
-                handoffTargets={handoffTargets}
-              />
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleRecordDropVideo()}
-                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
-              >
-                {isRecording ? "Recording..." : "Export WebM"}
-              </button>
-            </div>
-
-            <p className="mt-3 text-center font-mono text-[11px] text-[var(--muted-ink)]">
-              {statusMessage}
-            </p>
-          </div>
+          </StudioPlateFrame>
         </div>
       </div>
     </StudioShell>

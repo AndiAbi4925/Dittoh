@@ -130,6 +130,8 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
       "app/terms/page.tsx",
       "components/CommandPalette.tsx",
       "components/home/LocalManifestoSection.tsx",
+      "components/design/ColourAtlasStudio.tsx",
+      "components/print/ZineImposerStudio.tsx",
     ];
     const legacyHex = /#(?:d71921|ffffff|000000|525252)\b/i;
 

@@ -1,4 +1,4 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v16";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v17";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [

@@ -4,6 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 import {
+  SpecSheetExportControl,
+  type SpecSheetExportSelection,
+} from "@/components/studio/SpecSheetExportControl";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
+import {
+  canvasToSpecSheetPngBytes,
+  downloadSpecSheetPdf,
+} from "@/lib/export/spec-sheet-canvas";
+import {
   normalizeBrowserImageForPdf,
   triggerPdfBytesDownload,
 } from "@/lib/pdf/browser-utils";
@@ -16,6 +25,7 @@ import {
 } from "@/lib/pdf/impose-engine";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { inspectPdfDocument } from "@/lib/pdf/pdf-renderer";
+import { renderZineProofCanvas } from "@/lib/pdf/zine-proof-plate";
 
 interface ZineSlotFile {
   file: File;
@@ -32,6 +42,7 @@ export function ZineImposerStudio() {
     Array.from({ length: 8 }, () => null)
   );
   const [isWorking, setIsWorking] = useState(false);
+  const [isPressingSpec, setIsPressingSpec] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -52,6 +63,8 @@ export function ZineImposerStudio() {
       }
     };
   }, []);
+
+  const filledCount = slots.filter(Boolean).length;
 
   const handleBatchZineImages = (files: File[]) => {
     const valid = files.filter((f) => f.type.startsWith("image/")).slice(0, 8);
@@ -83,7 +96,6 @@ export function ZineImposerStudio() {
   };
 
   const handleExportZine = async () => {
-    const filledCount = slots.filter(Boolean).length;
     if (filledCount === 0) {
       setError("Add at least one page image to impose your 8-page mini-zine.");
       return;
@@ -108,6 +120,57 @@ export function ZineImposerStudio() {
       setError(err instanceof Error ? err.message : "Could not build zine PDF.");
     } finally {
       setIsWorking(false);
+    }
+  };
+
+  const handleExportFoldingProofSpec = async (
+    prefs: SpecSheetExportSelection
+  ) => {
+    setIsPressingSpec(true);
+    setError(null);
+    const canvas = document.createElement("canvas");
+    try {
+      renderZineProofCanvas(
+        canvas,
+        paper,
+        slots.map((s) => Boolean(s)),
+        drawGuides
+      );
+      const pngBytes = await canvasToSpecSheetPngBytes(canvas);
+      const bytes = await downloadSpecSheetPdf(
+        {
+          ...prefs,
+          plateCode: "CH 03 | ZINE PROOF",
+          studioName: "Print Zine & Booklet Imposer",
+          title: `8-Page Single-Sheet Imposition Guide (${paper.toUpperCase()})`,
+          subtitle: "Top row auto-rotates 180 deg | Center slit cuts between Pages 4/3 & 7/8",
+          pngBytes,
+          meta: [
+            { label: "Stock Format", value: `${paper.toUpperCase()} Landscape Single Sheet` },
+            { label: "Pages Staged", value: `${filledCount} / 8 artwork slots` },
+            { label: "Fold Guides", value: drawGuides ? "Enabled (dashed fold + slit)" : "Disabled" },
+            { label: "Binding Method", value: "No-staple single-sheet slit fold" },
+          ],
+          swatches: [
+            { label: "Paper", hex: "#f7f2ea" },
+            { label: "Slit Cut", hex: "#d65530" },
+            { label: "Fold Ink", hex: "#867b6a" },
+            { label: "Trim", hex: "#1f1a14" },
+          ],
+        },
+        `dittoh-zine-folding-spec-${paper}`
+      );
+      setNotice(
+        `Pressed ${prefs.paper.toUpperCase()} folding diagram spec sheet PDF (${formatBytes(bytes)}).`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not export folding spec sheet."
+      );
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+      setIsPressingSpec(false);
     }
   };
 
@@ -161,7 +224,7 @@ export function ZineImposerStudio() {
     <StudioShell
       toolId="print-zine"
       sectionLabel="Print Lab"
-      sectionHref="/tools"
+      sectionHref="/tools#design"
       title="Print Zine & Booklet Imposer"
       description="Impose 8-page single-sheet mini-zines with folding cut marks, or arrange any PDF into 2-up saddle-stitch duplex booklets locally."
     >
@@ -175,10 +238,10 @@ export function ZineImposerStudio() {
                 setError(null);
                 setNotice(null);
               }}
-              className={`dittoh-btn border px-4 py-2.5 font-mono text-xs ${
+              className={`dittoh-btn border px-4 py-2.5 font-mono text-xs transition-colors ${
                 tab === "zine"
-                  ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                  : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                  : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
               }`}
             >
               8-Page Mini-Zine
@@ -190,10 +253,10 @@ export function ZineImposerStudio() {
                 setError(null);
                 setNotice(null);
               }}
-              className={`dittoh-btn border px-4 py-2.5 font-mono text-xs ${
+              className={`dittoh-btn border px-4 py-2.5 font-mono text-xs transition-colors ${
                 tab === "booklet"
-                  ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                  : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                  : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
               }`}
             >
               2-Up Booklet Imposer
@@ -207,22 +270,22 @@ export function ZineImposerStudio() {
                   key={p}
                   type="button"
                   onClick={() => setPaper(p)}
-                  className={`border px-2.5 py-1.5 uppercase ${
+                  className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-medium uppercase transition-colors ${
                     paper === p
-                      ? "border-[#000000] bg-[#000000] text-[#ffffff]"
-                      : "border-[#d4d4d4] bg-[#ffffff] text-[#000000]"
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                      : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {p}
                 </button>
               ))}
             </div>
-            <label className="flex cursor-pointer items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 text-[var(--ink)]">
               <input
                 type="checkbox"
                 checked={drawGuides}
                 onChange={(e) => setDrawGuides(e.target.checked)}
-                className="h-4 w-4 accent-[#d71921]"
+                className="h-4 w-4 accent-[var(--highlight)]"
               />
               <span>Fold &amp; cut marks</span>
             </label>
@@ -240,34 +303,58 @@ export function ZineImposerStudio() {
               onFiles={handleBatchZineImages}
             />
 
-            {/* Visual Imposed Sheet Map */}
-            <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                <span>
-                  Single-Sheet Layout ({paper.toUpperCase()} Landscape · Top row
-                  auto-rotates 180 deg)
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    for (const s of slots) if (s) URL.revokeObjectURL(s.previewUrl);
-                    setSlots(Array.from({ length: 8 }, () => null));
-                  }}
-                  className="text-[#d71921] underline"
-                >
-                  Clear all slots
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <StudioPlateFrame
+              plateCode="CH 03 · PLATE ZN"
+              title={`Single-Sheet Imposition (${paper.toUpperCase()} Landscape)`}
+              channel="green"
+              hint="Top row auto-rotates 180 deg · Cut center slit between P4/P3 & P7/P8"
+              readout={`${filledCount}/8 PAGES STAGED · ${drawGuides ? "GUIDES ON" : "GUIDES OFF"}`}
+              topActions={
+                <>
+                  <SpecSheetExportControl
+                    busy={isPressingSpec}
+                    label="Folding Proof PDF"
+                    onExport={handleExportFoldingProofSpec}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      for (const s of slots) if (s) URL.revokeObjectURL(s.previewUrl);
+                      setSlots(Array.from({ length: 8 }, () => null));
+                    }}
+                    className="whitespace-nowrap font-mono text-[11px] font-semibold text-[var(--highlight)] underline underline-offset-4"
+                  >
+                    Clear slots
+                  </button>
+                </>
+              }
+              footer={
+                <div className="flex flex-col justify-between gap-4 border-t border-[var(--rule)] pt-4 sm:flex-row sm:items-center">
+                  <p className="font-mono text-[11px] font-medium text-[var(--muted-ink)]">
+                    Folding guide: Fold in half lengthwise, fold into 8ths, cut the
+                    center slit between Pages 4/3 &amp; 7/8, then collapse into an
+                    8-page booklet.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isWorking}
+                    onClick={() => void handleExportZine()}
+                    className="dittoh-btn dittoh-shadow-accent shrink-0 border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+                  >
+                    {isWorking ? "Building Zine PDF..." : "Export Zine PDF"}
+                  </button>
+                </div>
+              }
+            >
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {MINI_ZINE_SLOTS.map((slotDef) => {
                   const item = slots[slotDef.pageNumber - 1];
                   return (
                     <label
                       key={slotDef.pageNumber}
-                      className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-between overflow-hidden border border-[#000000] bg-[#ffffff] p-2 text-center hover:border-[#d71921]"
+                      className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] p-2.5 text-center transition-colors hover:border-[var(--highlight)]"
                     >
-                      <span className="font-mono text-[10px] font-medium text-[#000000]">
+                      <span className="font-mono text-[10.5px] font-semibold text-[var(--ink)]">
                         {slotDef.label}
                         {slotDef.upsideDown ? " (180)" : ""}
                       </span>
@@ -284,11 +371,11 @@ export function ZineImposerStudio() {
                           className="max-h-28 max-w-full object-contain"
                         />
                       ) : (
-                        <span className="font-mono text-[10px] text-[#737373]">
+                        <span className="font-mono text-[10.5px] text-[var(--quiet-ink)]">
                           Click to add
                         </span>
                       )}
-                      <span className="font-mono text-[9px] uppercase text-[#525252]">
+                      <span className="font-mono text-[10px] font-medium uppercase text-[var(--muted-ink)]">
                         {item ? "Replace" : "Empty"}
                       </span>
                       <input
@@ -307,23 +394,7 @@ export function ZineImposerStudio() {
                   );
                 })}
               </div>
-
-              <div className="flex flex-col justify-between gap-4 border-t border-[#d4d4d4] pt-4 sm:flex-row sm:items-center">
-                <p className="font-mono text-[11px] text-[#525252]">
-                  Folding guide: Fold in half lengthwise, fold into 8ths, cut the
-                  center red slit between Pages 4/3 &amp; 7/8, then collapse into
-                  an 8-page booklet!
-                </p>
-                <button
-                  type="button"
-                  disabled={isWorking}
-                  onClick={() => void handleExportZine()}
-                  className="dittoh-btn shrink-0 border border-[#000000] bg-[#000000] px-5 py-2.5 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
-                >
-                  {isWorking ? "Building Zine PDF..." : "Export Zine PDF"}
-                </button>
-              </div>
-            </div>
+            </StudioPlateFrame>
           </div>
         ) : (
           <div className="space-y-6">
@@ -340,51 +411,51 @@ export function ZineImposerStudio() {
             />
 
             {spreadsPreview.length > 0 && (
-              <div className="space-y-4 rounded-[2px] border border-[#000000] bg-[#ffffff] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="font-mono text-xs">
-                    <strong>{spreadsPreview.length / 2} physical sheet(s)</strong>{" "}
-                    ({spreadsPreview.length} sides · Print double-sided, flip on
-                    short edge)
-                  </div>
+              <StudioPlateFrame
+                plateCode="CH 03 · BOOKLET"
+                title="2-Up Saddle-Stitch Imposition Map"
+                channel="green"
+                hint="Print double-sided, flip on short edge"
+                readout={`${spreadsPreview.length / 2} SHEETS · ${spreadsPreview.length} SIDES · ${paper.toUpperCase()}`}
+                topActions={
                   <button
                     type="button"
                     disabled={isWorking}
                     onClick={() => void handleExportBooklet()}
-                    className="dittoh-btn border border-[#000000] bg-[#000000] px-5 py-2.5 font-mono text-xs text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921] disabled:opacity-45"
+                    className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-1.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
                   >
                     {isWorking ? "Imposing..." : "Export Booklet PDF"}
                   </button>
-                </div>
-
+                }
+              >
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {spreadsPreview.map((sp, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-2 font-mono text-xs"
+                      className="flex items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 font-mono text-xs text-[var(--ink)]"
                     >
-                      <span className="uppercase text-[#525252]">
+                      <span className="font-medium uppercase text-[var(--muted-ink)]">
                         Sheet {sp.sheet} · {sp.side}
                       </span>
-                      <span>
+                      <span className="font-semibold">
                         [ {sp.left !== null ? `P${sp.left + 1}` : "Blank"} |{" "}
                         {sp.right !== null ? `P${sp.right + 1}` : "Blank"} ]
                       </span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </StudioPlateFrame>
             )}
           </div>
         )}
 
         {error && (
-          <p className="border border-[#d71921] bg-[#f4f4f4] p-3 font-mono text-xs text-[#d71921]">
+          <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
             {error}
           </p>
         )}
         {notice && (
-          <p className="border border-[#000000] bg-[#f4f4f4] p-3 font-mono text-xs text-[#000000]">
+          <p className="rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] p-3 font-mono text-xs font-medium text-[var(--ink)]">
             {notice}
           </p>
         )}
