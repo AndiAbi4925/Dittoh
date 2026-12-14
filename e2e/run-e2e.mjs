@@ -48,6 +48,7 @@ async function main() {
     await chrome.close();
     await server.stop();
   }
+  process.exit(failures.length > 0 ? 1 : 0);
 }
 
 main().catch((err) => {

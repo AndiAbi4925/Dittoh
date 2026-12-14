@@ -62,7 +62,8 @@ export async function launchHeadlessChrome() {
   chromeArgs.push("about:blank");
 
   const proc = spawn(chromeBin, chromeArgs, {
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: "ignore",
+    detached: process.platform !== "win32",
   });
 
   let ws;
@@ -134,10 +135,26 @@ export async function launchHeadlessChrome() {
     } catch {
       // ignore
     }
-    proc.kill("SIGTERM");
+    try {
+      if (process.platform !== "win32" && proc.pid) {
+        process.kill(-proc.pid, "SIGTERM");
+      } else {
+        proc.kill("SIGTERM");
+      }
+    } catch {
+      // process already exited
+    }
     await new Promise((r) => setTimeout(r, 150));
-    if (!proc.killed) {
-      proc.kill("SIGKILL");
+    try {
+      if (!proc.killed) {
+        if (process.platform !== "win32" && proc.pid) {
+          process.kill(-proc.pid, "SIGKILL");
+        } else {
+          proc.kill("SIGKILL");
+        }
+      }
+    } catch {
+      // ignore
     }
     fs.rmSync(profileDir, { recursive: true, force: true });
   }
