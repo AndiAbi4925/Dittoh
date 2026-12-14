@@ -149,6 +149,20 @@ export function IsometricDiagramStudio() {
     setStatusMessage(`Saved standalone Vector SVG (${formatBytes(blob.size)}).`);
   }, [config]);
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const out = document.createElement("canvas");
+    try {
+      await renderIsoSvgToCanvas(out, config, { quality: "2K" });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(config.title || "dittoh-isometric");
+      return [new File([blob], `${stem}-2k.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config]);
+
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     const out = document.createElement("canvas");
@@ -401,6 +415,7 @@ export function IsometricDiagramStudio() {
                   showQualitySwitch
                   sourceToolId="design-isometric"
                   handoffFiles={handoffFiles}
+                  onPrepareHandoff={handlePrepareHandoff}
                   handoffTargets={handoffTargets}
                 />
                 <p
