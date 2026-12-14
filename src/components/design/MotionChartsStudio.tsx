@@ -8,12 +8,14 @@ import { ChartStyleControls } from "@/components/design/ChartStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import {
   SpecSheetExportControl,
   type SpecSheetExportSelection,
 } from "@/components/studio/SpecSheetExportControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
@@ -106,6 +108,14 @@ export function MotionChartsStudio() {
       void loadDataFile(staged[0]);
     }
   }, [loadDataFile]);
+
+  useEffect(() => {
+    const res = readRecipeFromWindowHash<Partial<ChartConfig>>("design-charts");
+    if (res && res.ok) {
+      setConfig(sanitizeChartConfig(res.recipe.payload, DEFAULT_CHART_CONFIG));
+      setStatusMessage(`Hydrated shared chart recipe "${res.recipe.label}".`);
+    }
+  }, []);
 
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
     return ["design-mockup", "image-halftone", "pdf-from-image", "video-compress"]
@@ -398,10 +408,21 @@ export function MotionChartsStudio() {
               }
             }}
             topActions={
-              <SpecSheetExportControl
-                busy={isPressingPdf}
-                onExport={handleExportSpecPdf}
-              />
+              <>
+                <SpecSheetExportControl
+                  busy={isPressingPdf}
+                  onExport={handleExportSpecPdf}
+                />
+                <RecipeShareControl
+                  studioId="design-charts"
+                  label={config.title || "Motion Chart"}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    setConfig(sanitizeChartConfig(incoming, DEFAULT_CHART_CONFIG));
+                  }}
+                  onNotice={setStatusMessage}
+                />
+              </>
             }
             footer={
               <div className="space-y-3">
