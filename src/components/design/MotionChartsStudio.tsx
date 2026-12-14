@@ -139,6 +139,20 @@ export function MotionChartsStudio() {
     );
   }, []);
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const out = document.createElement("canvas");
+    try {
+      renderMotionChartToCanvas(out, config, { phase01: 1 });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(config.title || "dittoh-chart");
+      return [new File([blob], `${stem}-${config.kind}.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config]);
+
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     const out = document.createElement("canvas");
@@ -437,6 +451,7 @@ export function MotionChartsStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="design-charts"
                     handoffTargets={handoffTargets}
                   />
