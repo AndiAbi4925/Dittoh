@@ -25,7 +25,9 @@ export type TemplatePreviewKind =
   | "halftone"
   | "qr"
   | "banner"
-  | "isometric";
+  | "isometric"
+  | "vector"
+  | "audiogram";
 
 export interface TemplateRecipe {
   id: string;
