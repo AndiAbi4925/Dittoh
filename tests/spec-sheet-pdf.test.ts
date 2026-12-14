@@ -1,8 +1,13 @@
+import { PDFDocument } from "@cantoo/pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
   computeSpecSheetLayout,
   fitAspectRect,
 } from "@/lib/export/spec-sheet-layout";
+import {
+  buildSpecSheetPdfBytes,
+  sanitizePdfText,
+} from "@/lib/export/spec-sheet-pdf";
 import {
   parseHexToRgb01,
   resolveSpecSheetPageBox,
@@ -66,5 +71,69 @@ describe("Editorial Spec Sheet types and layout geometry", () => {
     expect(fitted.width / fitted.height).toBeCloseTo(16 / 9, 2);
     expect(fitted.x).toBeGreaterThanOrEqual(layout.plateBox.x);
     expect(fitted.y).toBeGreaterThanOrEqual(layout.plateBox.y);
+  });
+});
+
+// Minimal valid 1x1 solid orange PNG for embedding tests
+const TINY_PNG_BYTES = Uint8Array.from(
+  Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64"
+  )
+);
+
+describe("Editorial Spec Sheet PDF generator (@cantoo/pdf-lib)", () => {
+  it("sanitizes Unicode punctuation cleanly into WinAnsi-safe text", () => {
+    expect(sanitizePdfText("Plate 01 · 1920×1080 → “4K”")).toBe(
+      'Plate 01 | 1920x1080 -> "4K"'
+    );
+  });
+
+  it("generates valid A4 portrait and US Letter landscape PDF documents with embedded PNG and swatches", async () => {
+    const a4Bytes = await buildSpecSheetPdfBytes({
+      paper: "a4",
+      orientation: "portrait",
+      theme: "paper",
+      plateCode: "CH 03 | FIG 01",
+      studioName: "Isometric Diagram Lab",
+      title: "Exploded System Stack · 4K",
+      subtitle: "4 parts | Azimuth 44 deg",
+      pngBytes: TINY_PNG_BYTES,
+      meta: [
+        { label: "Projection", value: "44 deg / 29 deg" },
+        { label: "Explode", value: "36%" },
+      ],
+      swatches: [
+        { label: "Paper", hex: "#f7f2ea" },
+        { label: "Signal", hex: "#d65530" },
+      ],
+      issuedDate: "2026-12-14",
+    });
+
+    expect(a4Bytes.byteLength).toBeGreaterThan(1000);
+    const a4Header = Buffer.from(a4Bytes.slice(0, 5)).toString("ascii");
+    expect(a4Header).toBe("%PDF-");
+
+    const loadedA4 = await PDFDocument.load(a4Bytes);
+    expect(loadedA4.getPageCount()).toBe(1);
+    const a4Size = loadedA4.getPage(0).getSize();
+    expect(a4Size.width).toBeCloseTo(595.28, 1);
+    expect(a4Size.height).toBeCloseTo(841.89, 1);
+
+    const letterBytes = await buildSpecSheetPdfBytes({
+      paper: "letter",
+      orientation: "landscape",
+      theme: "archival",
+      plateCode: "CH 03 | CA",
+      studioName: "Colour Atlas",
+      title: "Brand Palette #D65530",
+      meta: [{ label: "OKLCH", value: "oklch(0.61 0.16 36)" }],
+    });
+
+    const loadedLetter = await PDFDocument.load(letterBytes);
+    expect(loadedLetter.getPageCount()).toBe(1);
+    const letterSize = loadedLetter.getPage(0).getSize();
+    expect(letterSize.width).toBeCloseTo(792, 1);
+    expect(letterSize.height).toBeCloseTo(612, 1);
   });
 });
