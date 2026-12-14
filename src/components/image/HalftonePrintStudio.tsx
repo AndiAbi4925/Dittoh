@@ -21,6 +21,7 @@ import {
   canvasToPngBlob,
   copyCanvasToClipboard,
 } from "@/lib/media/canvas-export";
+import { runBatchImageZip } from "@/lib/image/batch-zip-export";
 import {
   renderPrintFxRgba,
   type PrintFxMode,
@@ -47,6 +48,7 @@ export function HalftonePrintStudio() {
   }, [searchParams]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const batchInputRef = useRef<HTMLInputElement | null>(null);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [sourcePixels, setSourcePixels] = useState<{
     rgba: Uint8ClampedArray;
@@ -63,6 +65,7 @@ export function HalftonePrintStudio() {
   const [quality, setQuality] = useState<ExportQualityTier>("4K");
   const [exporting, setExporting] = useState(false);
   const [pressingPdf, setPressingPdf] = useState(false);
+  const [batchStatus, setBatchStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const railItems = useMemo(() => toPrintFxVisualRailItems(), []);
@@ -100,6 +103,64 @@ export function HalftonePrintStudio() {
     } finally {
       setPressingPdf(false);
     }
+  };
+
+  const handleBatchRisoZip = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setBatchStatus("Starting batch risograph pass...");
+    try {
+      const result = await runBatchImageZip(
+        Array.from(fileList),
+        options.mode,
+        async (file) => {
+          const bitmap = await createImageBitmap(file);
+          const maxDim = 1200;
+          const scale = Math.min(1, maxDim / Math.max(1, bitmap.width, bitmap.height));
+          const w = Math.max(1, Math.round(bitmap.width * scale));
+          const h = Math.max(1, Math.round(bitmap.height * scale));
+          const temp = document.createElement("canvas");
+          temp.width = w;
+          temp.height = h;
+          try {
+            const ctx = temp.getContext("2d");
+            if (!ctx) return null;
+            ctx.drawImage(bitmap, 0, 0, w, h);
+            const raw = ctx.getImageData(0, 0, w, h);
+            const styled = renderPrintFxRgba(raw.data, w, h, options);
+            ctx.putImageData(
+              new ImageData(new Uint8ClampedArray(styled), w, h),
+              0,
+              0
+            );
+            return await canvasToPngBlob(temp, quality);
+          } finally {
+            bitmap.close();
+            temp.width = 0;
+            temp.height = 0;
+          }
+        },
+        (prog) => {
+          setBatchStatus(`Batch ${prog.completed}/${prog.total}: ${prog.currentName}`);
+        }
+      );
+      triggerBlobDownload(result.zipBlob, `dittoh-${options.mode}-batch.zip`);
+      setBatchStatus(
+        `Packed ${result.processedCount} prints into ZIP locally.`
+      );
+    } catch (err) {
+      setBatchStatus(
+        err instanceof Error ? err.message : "Batch print export failed."
+      );
+    }
+  };
+
+  const handlePrepareHandoff = async (): Promise<File[]> => {
+    const canvas = canvasRef.current;
+    if (!canvas) return [];
+    const blob = await canvasToPngBlob(canvas, "2K");
+    if (!blob) return [];
+    const stem = sanitizePdfStem(sourceFile?.name ?? "dittoh-risograph");
+    return [new File([blob], `${stem}-${options.mode}.png`, { type: "image/png" })];
   };
 
   const applyVisualPreset = (id: string) => {
@@ -394,11 +455,20 @@ export function HalftonePrintStudio() {
                 : "Preparing..."
             }
             topActions={
-              <SpecSheetExportControl
-                busy={pressingPdf}
-                label="Riso Proof PDF"
-                onExport={handleExportRisoSpecPdf}
-              />
+              <>
+                <button
+                  type="button"
+                  onClick={() => batchInputRef.current?.click()}
+                  className="dittoh-btn border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Batch ZIP
+                </button>
+                <SpecSheetExportControl
+                  busy={pressingPdf}
+                  label="Riso Proof PDF"
+                  onExport={handleExportRisoSpecPdf}
+                />
+              </>
             }
             footer={
               <div className="flex justify-center">
@@ -412,6 +482,7 @@ export function HalftonePrintStudio() {
                   quality={quality}
                   onQualityChange={setQuality}
                   handoffFiles={exportedFile ? [exportedFile] : []}
+                  onPrepareHandoff={handlePrepareHandoff}
                   sourceToolId="image-halftone"
                   handoffTargets={handoffTargets}
                 />
@@ -419,12 +490,31 @@ export function HalftonePrintStudio() {
             }
           >
             <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2">
+              <input
+                ref={batchInputRef}
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  void handleBatchRisoZip(e.target.files);
+                  e.currentTarget.value = "";
+                }}
+              />
               <canvas
                 ref={canvasRef}
                 data-theme-preserve="true"
                 className="mx-auto max-h-[480px] max-w-full rounded-[4px]"
               />
             </div>
+            {batchStatus && (
+              <p
+                role="status"
+                className="mt-2 text-center font-mono text-[11px] font-medium text-[var(--muted-ink)]"
+              >
+                {batchStatus}
+              </p>
+            )}
           </StudioPlateFrame>
 
           <PdfDropzone

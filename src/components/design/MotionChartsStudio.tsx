@@ -8,12 +8,14 @@ import { ChartStyleControls } from "@/components/design/ChartStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import {
   SpecSheetExportControl,
   type SpecSheetExportSelection,
 } from "@/components/studio/SpecSheetExportControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
@@ -107,6 +109,14 @@ export function MotionChartsStudio() {
     }
   }, [loadDataFile]);
 
+  useEffect(() => {
+    const res = readRecipeFromWindowHash<Partial<ChartConfig>>("design-charts");
+    if (res && res.ok) {
+      setConfig(sanitizeChartConfig(res.recipe.payload, DEFAULT_CHART_CONFIG));
+      setStatusMessage(`Hydrated shared chart recipe "${res.recipe.label}".`);
+    }
+  }, []);
+
   const handoffTargets = useMemo<ToolDefinition[]>(() => {
     return ["design-mockup", "image-halftone", "pdf-from-image", "video-compress"]
       .map((id) => getToolById(id))
@@ -128,6 +138,20 @@ export function MotionChartsStudio() {
       sanitizeChartConfig({ ...prev, ...partial }, DEFAULT_CHART_CONFIG)
     );
   }, []);
+
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const out = document.createElement("canvas");
+    try {
+      renderMotionChartToCanvas(out, config, { phase01: 1 });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(config.title || "dittoh-chart");
+      return [new File([blob], `${stem}-${config.kind}.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config]);
 
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
@@ -398,10 +422,21 @@ export function MotionChartsStudio() {
               }
             }}
             topActions={
-              <SpecSheetExportControl
-                busy={isPressingPdf}
-                onExport={handleExportSpecPdf}
-              />
+              <>
+                <SpecSheetExportControl
+                  busy={isPressingPdf}
+                  onExport={handleExportSpecPdf}
+                />
+                <RecipeShareControl
+                  studioId="design-charts"
+                  label={config.title || "Motion Chart"}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    setConfig(sanitizeChartConfig(incoming, DEFAULT_CHART_CONFIG));
+                  }}
+                  onNotice={setStatusMessage}
+                />
+              </>
             }
             footer={
               <div className="space-y-3">
@@ -416,6 +451,7 @@ export function MotionChartsStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="design-charts"
                     handoffTargets={handoffTargets}
                   />

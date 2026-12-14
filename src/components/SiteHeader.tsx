@@ -281,6 +281,14 @@ export function SiteHeader() {
                         Install App
                       </button>
                     )}
+
+                    <Link
+                      href="/guide#offline-storage"
+                      onClick={() => setOpenAtPath(null)}
+                      className="dittoh-btn border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-mono text-[11px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                    >
+                      Manage Cache -&gt;
+                    </Link>
                   </div>
                 </div>
               )}

@@ -7,8 +7,10 @@ import { SocialMockupControls } from "@/components/social/SocialMockupControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   canvasToPngBlob,
@@ -156,6 +158,22 @@ export function SocialMockupsStudio() {
     [config]
   );
 
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const canvas = buildTransparentExportCanvas("2K");
+    try {
+      const blob = await canvasToPngBlob(canvas, "2K");
+      if (!blob) return [];
+      return [
+        new File([blob], `dittoh-${config.kind}-overlay.png`, {
+          type: "image/png",
+        }),
+      ];
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }, [buildTransparentExportCanvas, config.kind]);
+
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     try {
@@ -269,6 +287,15 @@ export function SocialMockupsStudio() {
     setHasAvatar(false);
     setAvatarEpoch((prev) => prev + 1);
     setStatusMessage("Switched back to monogram avatar.");
+  }, []);
+
+  useEffect(() => {
+    const res =
+      readRecipeFromWindowHash<Partial<SocialMockupConfig>>("social-mockups");
+    if (res && res.ok) {
+      setConfig(sanitizeSocialMockupConfig(res.recipe.payload));
+      setStatusMessage(`Hydrated shared overlay recipe "${res.recipe.label}".`);
+    }
   }, []);
 
   const isCanvasVisible = useInView(previewCanvasRef);
@@ -394,13 +421,24 @@ export function SocialMockupsStudio() {
             hint="Transparent 4K PNG or animated WebM · Local render"
             readout={`${config.kind.toUpperCase()} · ${config.theme.toUpperCase()} · ${config.scalePct}%`}
             topActions={
-              <button
-                type="button"
-                onClick={handleCycleDemoPack}
-                className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
-              >
-                Swap Sample Copy
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleCycleDemoPack}
+                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Swap Sample Copy
+                </button>
+                <RecipeShareControl
+                  studioId="social-mockups"
+                  label={`${config.kind}-${config.displayName}`}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    setConfig(sanitizeSocialMockupConfig(incoming));
+                  }}
+                  onNotice={setStatusMessage}
+                />
+              </>
             }
             footer={
               <div className="space-y-3">
@@ -415,6 +453,7 @@ export function SocialMockupsStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="social-mockups"
                     handoffTargets={handoffTargets}
                   />

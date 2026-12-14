@@ -29,6 +29,7 @@ import {
   toStickerVisualRailItems,
 } from "@/lib/image/sticker-presets";
 import { renderStickerToCanvas } from "@/lib/image/sticker-renderer";
+import { runBatchImageZip } from "@/lib/image/batch-zip-export";
 import {
   DEFAULT_STICKER_CONFIG,
   sanitizeStickerConfig,
@@ -72,6 +73,7 @@ export function StickerCutterStudio() {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const sourceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const batchInputRef = useRef<HTMLInputElement | null>(null);
   const processorRef = useRef<LocalWorkerProcessor | null>(null);
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
@@ -97,6 +99,7 @@ export function StickerCutterStudio() {
   const [exportQuality, setExportQuality] = useState<ExportQualityTier>("2K");
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isPressingPdf, setIsPressingPdf] = useState<boolean>(false);
+  const [isBatching, setIsBatching] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [copiedPng, setCopiedPng] = useState<boolean>(false);
   const [handoffFiles, setHandoffFiles] = useState<File[]>([]);
@@ -257,6 +260,72 @@ export function StickerCutterStudio() {
       setIsRemovingBg(false);
     }
   }, [isRemovingBg, uploadedFile]);
+
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const source = sourceCanvasRef.current;
+    if (!source) return [];
+    const out = document.createElement("canvas");
+    try {
+      renderStickerToCanvas(out, source, config, {
+        includeBackdrop: false,
+        outputSizePx: 1600,
+      });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(sourceName || "dittoh-sticker");
+      return [new File([blob], `${stem}-sticker.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
+  }, [config, sourceName]);
+
+  const handleBatchCutZip = useCallback(
+    async (fileList: FileList | null) => {
+      if (!fileList || fileList.length === 0) return;
+      setIsBatching(true);
+      try {
+        const result = await runBatchImageZip(
+          Array.from(fileList),
+          `sticker-${config.mode}`,
+          async (file) => {
+            const bitmap = await createImageBitmap(file);
+            const srcCanvas = drawBitmapToCanvas(bitmap);
+            bitmap.close();
+            const outCanvas = document.createElement("canvas");
+            try {
+              renderStickerToCanvas(outCanvas, srcCanvas, config, {
+                includeBackdrop: false,
+                outputSizePx: qualityTierToMaxEdge(exportQuality),
+              });
+              return await canvasToPngBlob(outCanvas, exportQuality);
+            } finally {
+              srcCanvas.width = 0;
+              srcCanvas.height = 0;
+              outCanvas.width = 0;
+              outCanvas.height = 0;
+            }
+          },
+          (prog) => {
+            setStatusMessage(
+              `Batch cutting ${prog.completed}/${prog.total}: ${prog.currentName}`
+            );
+          }
+        );
+        triggerBlobDownload(result.zipBlob, `dittoh-stickers-${config.mode}.zip`);
+        setStatusMessage(
+          `Packed ${result.processedCount} cut stickers into ZIP (${formatBytes(result.zipBlob.size)}).`
+        );
+      } catch (err) {
+        setStatusMessage(
+          err instanceof Error ? err.message : "Batch sticker export failed."
+        );
+      } finally {
+        setIsBatching(false);
+      }
+    },
+    [config, exportQuality]
+  );
 
   const handleExportSpecPdf = useCallback(
     async (prefs: SpecSheetExportSelection) => {
@@ -512,6 +581,14 @@ export function StickerCutterStudio() {
                 >
                   Upload Image
                 </button>
+                <button
+                  type="button"
+                  disabled={isBatching}
+                  onClick={() => batchInputRef.current?.click()}
+                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+                >
+                  {isBatching ? "Batching ZIP..." : "Batch Cut ZIP"}
+                </button>
                 {uploadedFile && (
                   <>
                     <button
@@ -551,6 +628,7 @@ export function StickerCutterStudio() {
                     quality={exportQuality}
                     onQualityChange={setExportQuality}
                     handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
                     sourceToolId="image-sticker"
                     handoffTargets={handoffTargets}
                   />
@@ -580,6 +658,17 @@ export function StickerCutterStudio() {
                 if (file) {
                   void loadImageFile(file);
                 }
+                e.currentTarget.value = "";
+              }}
+            />
+            <input
+              ref={batchInputRef}
+              type="file"
+              multiple
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              className="hidden"
+              onChange={(e) => {
+                void handleBatchCutZip(e.target.files);
                 e.currentTarget.value = "";
               }}
             />

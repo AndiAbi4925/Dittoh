@@ -9,12 +9,14 @@ import { IsoStyleControls } from "@/components/design/IsoStyleControls";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import {
   SpecSheetExportControl,
   type SpecSheetExportSelection,
 } from "@/components/studio/SpecSheetExportControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
@@ -128,6 +130,16 @@ export function IsometricDiagramStudio() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const res = readRecipeFromWindowHash<Partial<IsoSceneConfig>>("design-isometric");
+    if (res && res.ok) {
+      const next = sanitizeIsoSceneConfig(res.recipe.payload, DEFAULT_ISO_SCENE);
+      setConfig(next);
+      setSelectedPartId(next.parts[0]?.id ?? null);
+      setStatusMessage(`Hydrated shared recipe "${res.recipe.label}" locally.`);
+    }
+  }, []);
+
   const handleDownloadSvg = useCallback(() => {
     const svg = renderIsoSceneToSvg(config);
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
@@ -135,6 +147,20 @@ export function IsometricDiagramStudio() {
     const name = `${stem}.svg`;
     triggerBlobDownload(blob, name);
     setStatusMessage(`Saved standalone Vector SVG (${formatBytes(blob.size)}).`);
+  }, [config]);
+
+  const handlePrepareHandoff = useCallback(async (): Promise<File[]> => {
+    const out = document.createElement("canvas");
+    try {
+      await renderIsoSvgToCanvas(out, config, { quality: "2K" });
+      const blob = await canvasToPngBlob(out, "2K");
+      if (!blob) return [];
+      const stem = sanitizePdfStem(config.title || "dittoh-isometric");
+      return [new File([blob], `${stem}-2k.png`, { type: "image/png" })];
+    } finally {
+      out.width = 0;
+      out.height = 0;
+    }
   }, [config]);
 
   const handleDownloadPng = useCallback(async () => {
@@ -362,6 +388,17 @@ export function IsometricDiagramStudio() {
                   busy={isPressingPdf}
                   onExport={handleExportSpecPdf}
                 />
+                <RecipeShareControl
+                  studioId="design-isometric"
+                  label={config.title || "Isometric Assembly"}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    const next = sanitizeIsoSceneConfig(incoming, DEFAULT_ISO_SCENE);
+                    setConfig(next);
+                    setSelectedPartId(next.parts[0]?.id ?? null);
+                  }}
+                  onNotice={setStatusMessage}
+                />
               </>
             }
             footer={
@@ -378,6 +415,7 @@ export function IsometricDiagramStudio() {
                   showQualitySwitch
                   sourceToolId="design-isometric"
                   handoffFiles={handoffFiles}
+                  onPrepareHandoff={handlePrepareHandoff}
                   handoffTargets={handoffTargets}
                 />
                 <p
