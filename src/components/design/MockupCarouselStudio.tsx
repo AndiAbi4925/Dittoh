@@ -34,6 +34,7 @@ import {
   sanitizePdfStem,
 } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { DITTOH_EXT_CUSTOM_EVENT } from "@/lib/tools/extension-bridge";
 import { getToolById } from "@/lib/tools/registry";
 
 interface CarouselSlide {
@@ -133,7 +134,17 @@ export function MockupCarouselStudio() {
       }
       setDemoReady(true);
     });
-    return () => window.cancelAnimationFrame(raf);
+    const onExtCapture = (event: Event) => {
+      const detail = (event as CustomEvent<{ file?: File }>).detail;
+      if (detail?.file) {
+        void loadScreenshot([detail.file]);
+      }
+    };
+    window.addEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    };
   }, []);
 
   const applyPreset = (id: string) => {
