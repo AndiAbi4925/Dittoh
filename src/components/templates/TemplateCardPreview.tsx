@@ -354,6 +354,60 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
         </div>
       )}
 
+      {previewKind === "vector" && (
+        <svg
+          viewBox="0 0 180 96"
+          className="h-24 w-44 overflow-visible"
+          aria-hidden="true"
+        >
+          <path
+            d="M24 72 C46 22, 86 20, 108 56 C122 76, 142 66, 156 30"
+            fill="none"
+            stroke={accentHex}
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M24 72 C46 22, 86 20, 108 56"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.25"
+            strokeWidth="1.2"
+            strokeDasharray="3 3"
+          />
+          <rect x="20" y="68" width="8" height="8" rx="1.5" fill={accentHex} />
+          <rect x="104" y="52" width="8" height="8" rx="1.5" fill="currentColor" />
+          <rect x="152" y="26" width="8" height="8" rx="1.5" fill={accentHex} />
+          <circle cx="56" cy="24" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <line x1="24" y1="72" x2="56" y2="24" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
+        </svg>
+      )}
+
+      {previewKind === "audiogram" && (
+        <div className="w-full max-w-[210px] space-y-2.5 rounded-[10px] border border-current/15 bg-current/[0.04] p-3">
+          <div className="flex items-center justify-between font-mono text-[8.5px] uppercase tracking-[0.14em] opacity-70">
+            <span>{glyph} PODCAST</span>
+            <span>00:06</span>
+          </div>
+          <div className="flex h-12 items-center justify-between gap-1" aria-hidden="true">
+            {[18, 34, 24, 44, 38, 20, 42, 30, 16, 36, 26, 14].map((h, idx) => (
+              <span
+                key={`${h}-${idx}`}
+                className="flex-1 rounded-full"
+                style={{
+                  height: `${h}px`,
+                  backgroundColor: idx < 7 ? accentHex : "currentColor",
+                  opacity: idx < 7 ? 1 : 0.25,
+                }}
+              />
+            ))}
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded-full bg-current/15">
+            <div className="h-full w-3/5 rounded-full" style={{ backgroundColor: accentHex }} />
+          </div>
+        </div>
+      )}
+
       {recipe.animated && (
         <span className="dittoh-fade-group absolute right-2 top-2 whitespace-nowrap rounded-full bg-[#1f1a14]/70 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#fbf8f3] backdrop-blur-sm">
           Motion

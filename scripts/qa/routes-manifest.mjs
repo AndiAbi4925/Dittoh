@@ -14,14 +14,17 @@ export const FLAGSHIP_STUDIO_ROUTES = [
   "/studio/design/mockup",
   "/studio/design/assets",
   "/studio/image/sticker",
+  "/studio/image/vectorize",
   "/studio/image/halftone",
   "/studio/image/background",
+  "/studio/audio/audiogram",
   "/studio/social/mockups",
   "/studio/social/chat",
   "/studio/print/zine",
   "/studio/docs/to-markdown",
   "/studio/video/captions",
   "/studio/pdf",
+  "/studio/pdf/ocr",
 ];
 
 export const ALL_QA_ROUTES = [

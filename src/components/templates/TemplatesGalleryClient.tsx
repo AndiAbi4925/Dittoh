@@ -39,7 +39,7 @@ export function TemplatesGalleryClient() {
                 className="h-2 w-2 rounded-full bg-[var(--highlight)]"
                 aria-hidden="true"
               />
-              <span>28 Zero-Upload Starter Recipes</span>
+              <span>{TEMPLATE_CATALOG.length} Zero-Upload Starter Recipes</span>
             </span>
             <h1 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] sm:text-5xl">
               Pick a recipe. Ship straight from your browser.
@@ -80,7 +80,7 @@ export function TemplatesGalleryClient() {
               No recipes match &ldquo;{query}&rdquo;
             </p>
             <p className="text-sm text-[var(--muted-ink)]">
-              Clear your search filter or switch back to all 24 studio starters.
+              Clear your search filter or switch back to all {TEMPLATE_CATALOG.length} studio starters.
             </p>
             <button
               type="button"
