@@ -107,8 +107,10 @@ export function createPageDriver(cdp) {
   async function clickButtonByText(textSubstring) {
     const clicked = await evalJs(`(() => {
       const needle = ${JSON.stringify(textSubstring.toLowerCase())};
-      const nodes = Array.from(document.querySelectorAll("button, a, [role='button']"));
-      const match = nodes.find((el) => (el.textContent || "").toLowerCase().includes(needle));
+      const nodes = Array.from(document.querySelectorAll("button, a, [role='button']"))
+        .filter((el) => (el.textContent || "").toLowerCase().includes(needle))
+        .sort((a, b) => (a.textContent || "").length - (b.textContent || "").length);
+      const match = nodes[0];
       if (!match) return false;
       match.scrollIntoView({ block: "center", behavior: "instant" });
       match.click();
