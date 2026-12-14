@@ -6,6 +6,7 @@ import { StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
 import {
   MOCKUP_FRAME_OPTIONS,
@@ -511,34 +512,35 @@ export function MockupCarouselStudio() {
 
             {/* Center Artboard + Bottom Export Dock */}
             <div className="space-y-4 lg:col-span-6">
-              <div className="rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
-                <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-                  <span>{shotFile ? shotFile.name : "Starter UI Mockup"}</span>
-                  <span>
-                    {frame} · {aspect}
-                  </span>
-                </div>
+              <StudioPlateFrame
+                plateCode="CH 03 · PLATE MK"
+                title={shotFile ? shotFile.name : "Starter UI Mockup"}
+                channel="green"
+                hint="Switch across 10 Device, CamLab, and FolderLab frames"
+                readout={`${frame.toUpperCase()} · ${aspect} · PAD ${paddingPx}px`}
+                footer={
+                  <div className="flex justify-center">
+                    <BottomExportDock
+                      primaryLabel={`Download ${quality} PNG`}
+                      onDownload={handleDownloadMockup}
+                      downloading={exporting}
+                      onCopy={handleCopyMockup}
+                      copied={copied}
+                      quality={quality}
+                      onQualityChange={setQuality}
+                      handoffFiles={exportedShot ? [exportedShot] : []}
+                      sourceToolId="design-mockup"
+                      handoffTargets={handoffTargets}
+                    />
+                  </div>
+                }
+              >
                 <canvas
                   ref={canvasRef}
                   data-theme-preserve="true"
                   className="w-full rounded-[8px] border border-[var(--rule)]"
                 />
-              </div>
-
-              <div className="flex justify-center">
-                <BottomExportDock
-                  primaryLabel={`Download ${quality} PNG`}
-                  onDownload={handleDownloadMockup}
-                  downloading={exporting}
-                  onCopy={handleCopyMockup}
-                  copied={copied}
-                  quality={quality}
-                  onQualityChange={setQuality}
-                  handoffFiles={exportedShot ? [exportedShot] : []}
-                  sourceToolId="design-mockup"
-                  handoffTargets={handoffTargets}
-                />
-              </div>
+              </StudioPlateFrame>
 
               <PdfDropzone
                 accept="image/png,image/jpeg,image/webp"
