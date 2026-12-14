@@ -22,6 +22,7 @@ import {
   consumeHandoffFiles,
   stageHandoffFiles,
 } from "@/lib/tools/artifact-handoff";
+import { DITTOH_EXT_CUSTOM_EVENT } from "@/lib/tools/extension-bridge";
 import { getToolById } from "@/lib/tools/registry";
 
 const INITIAL_FILL: BackgroundFillOption = {
@@ -100,8 +101,16 @@ export function BackgroundRemoverStudio() {
       }
     };
     void check();
+    const onExtCapture = (event: Event) => {
+      const detail = (event as CustomEvent<{ file?: File }>).detail;
+      if (detail?.file) {
+        void loadImageFile([detail.file]);
+      }
+    };
+    window.addEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
     return () => {
       active = false;
+      window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

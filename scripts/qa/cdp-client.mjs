@@ -44,23 +44,26 @@ export async function launchHeadlessChrome() {
   const port = await findFreePort();
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "dittoh-cdp-"));
 
-  const proc = spawn(
-    chromeBin,
-    [
-      "--headless=new",
-      "--disable-gpu",
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-background-networking",
-      "--disable-extensions",
-      "--mute-audio",
-      "--window-size=1440,900",
-      `--remote-debugging-port=${port}`,
-      `--user-data-dir=${profileDir}`,
-      "about:blank",
-    ],
-    { stdio: ["ignore", "pipe", "pipe"] }
-  );
+  const chromeArgs = [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-extensions",
+    "--mute-audio",
+    "--window-size=1440,900",
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${profileDir}`,
+  ];
+  if (process.env.CI) {
+    chromeArgs.push("--no-sandbox", "--disable-dev-shm-usage");
+  }
+  chromeArgs.push("about:blank");
+
+  const proc = spawn(chromeBin, chromeArgs, {
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 
   let ws;
   try {

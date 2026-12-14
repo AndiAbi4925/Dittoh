@@ -13,6 +13,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
 import { CommandPaletteProvider } from "@/components/CommandPalette";
+import { ExtensionBridgeListener } from "@/components/ExtensionBridgeListener";
 import { MotionProvider } from "@/components/MotionProvider";
 import { OfflineProvider } from "@/components/OfflineProvider";
 import { PageScrollChrome } from "@/components/PageScrollChrome";
@@ -110,6 +111,7 @@ export default function RootLayout({
         <Script src="/theme-init.js" strategy="beforeInteractive" />
         <MotionProvider>
           <OfflineProvider>
+            <ExtensionBridgeListener />
             <CommandPaletteProvider>
               <PageScrollChrome />
               <SiteHeader />
