@@ -8,8 +8,10 @@ import { ChatScriptEditor } from "@/components/social/ChatScriptEditor";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
 import { BottomExportDock } from "@/components/studio/BottomExportDock";
 import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
+import { RecipeShareControl } from "@/components/studio/RecipeShareControl";
 import { StudioPlateFrame } from "@/components/studio/StudioPlateFrame";
 import { VisualPresetRail } from "@/components/studio/VisualPresetRail";
+import { readRecipeFromWindowHash } from "@/lib/tools/recipe-browser";
 import type { ExportQualityTier } from "@/lib/design/tokens-v4";
 import {
   canvasToPngBlob,
@@ -64,6 +66,14 @@ export function ChatStoryStudio() {
     return ["design-mockup", "video-trim", "video-compress", "pdf-from-image"]
       .map((id) => getToolById(id))
       .filter((t): t is ToolDefinition => Boolean(t));
+  }, []);
+
+  useEffect(() => {
+    const res = readRecipeFromWindowHash<Partial<ChatStoryConfig>>("social-chat");
+    if (res && res.ok) {
+      setConfig(sanitizeChatStoryConfig(res.recipe.payload, DEFAULT_CHAT_STORY_CONFIG));
+      setStatusMessage(`Hydrated shared chat story "${res.recipe.label}".`);
+    }
   }, []);
 
   const handleSelectPreset = useCallback((presetId: string) => {
@@ -329,16 +339,29 @@ export function ChatStoryStudio() {
             hint="Scrub timeline or play story · Local WebM recording"
             readout={`${config.platform.toUpperCase()} · ${config.turns.length} TURNS · ${(timeline.totalDurationMs / 1000).toFixed(1)}s`}
             topActions={
-              <button
-                type="button"
-                onClick={() => {
-                  setScrubMs(0);
-                  setIsPlaying(true);
-                }}
-                className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
-              >
-                Replay 0.0s
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScrubMs(0);
+                    setIsPlaying(true);
+                  }}
+                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                >
+                  Replay 0.0s
+                </button>
+                <RecipeShareControl
+                  studioId="social-chat"
+                  label={`${config.platform}-${config.contactName}`}
+                  payload={config}
+                  onImportPayload={(incoming) => {
+                    setConfig(
+                      sanitizeChatStoryConfig(incoming, DEFAULT_CHAT_STORY_CONFIG)
+                    );
+                  }}
+                  onNotice={setStatusMessage}
+                />
+              </>
             }
             footer={
               <div className="space-y-3">
