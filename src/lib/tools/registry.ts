@@ -83,7 +83,7 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     id: "pdf-hub",
     title: "PDF Studio Hub",
     shortTitle: "PDF Hub",
-    description: "All 7 local PDF tools in one workspace with instant file routing.",
+    description: "All 8 local PDF tools in one workspace with instant file routing.",
     href: "/studio/pdf",
     category: "pdf",
     execution: "local-offline",

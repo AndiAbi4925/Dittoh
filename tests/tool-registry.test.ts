@@ -18,12 +18,12 @@ import {
 } from "@/lib/tools/registry";
 
 describe("Dittoh Creative Studio tool registry and omni-detector", () => {
-  it("registers unique tool IDs and exposes all 7 live PDF studio tools plus ASCII tools", () => {
+  it("registers unique tool IDs and exposes all 8 live PDF studio tools plus ASCII and v5 labs", () => {
     const ids = TOOL_REGISTRY.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
 
     const pdfTools = getPdfTools();
-    expect(pdfTools.length).toBe(7);
+    expect(pdfTools.length).toBe(8);
 
     const liveIds = getLiveTools().map((t) => t.id);
     expect(liveIds).toContain("pdf-from-image");
@@ -33,10 +33,13 @@ describe("Dittoh Creative Studio tool registry and omni-detector", () => {
     expect(liveIds).toContain("pdf-annotate");
     expect(liveIds).toContain("pdf-sign");
     expect(liveIds).toContain("pdf-security");
+    expect(liveIds).toContain("pdf-ocr");
     expect(liveIds).toContain("ascii-photo");
     expect(liveIds).toContain("ascii-video");
     expect(liveIds).toContain("ascii-text");
     expect(liveIds).toContain("image-sticker");
+    expect(liveIds).toContain("image-vectorize");
+    expect(liveIds).toContain("audio-audiogram");
     expect(liveIds).toContain("social-mockups");
     expect(liveIds).toContain("social-chat");
     expect(liveIds).toContain("design-charts");
