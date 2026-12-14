@@ -46,6 +46,7 @@ import { createDemoStickerCanvas } from "@/lib/media/sample-canvas";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
+import { DITTOH_EXT_CUSTOM_EVENT } from "@/lib/tools/extension-bridge";
 import { getToolById, type ToolDefinition } from "@/lib/tools/registry";
 
 function drawBitmapToCanvas(bitmap: ImageBitmap): HTMLCanvasElement {
@@ -423,6 +424,15 @@ export function StickerCutterStudio() {
     if (!sourceCanvasRef.current) {
       resetToStarter();
     }
+    const onExtCapture = (event: Event) => {
+      const detail = (event as CustomEvent<{ file?: File }>).detail;
+      if (detail?.file) {
+        void loadImageFile(detail.file);
+      }
+    };
+    window.addEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+    return () =>
+      window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
   }, [loadImageFile, resetToStarter]);
 
   // Global clipboard paste support
