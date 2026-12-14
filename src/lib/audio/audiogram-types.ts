@@ -90,7 +90,7 @@ export const DEFAULT_AUDIOGRAM_CONFIG: AudiogramConfig = {
   episodeTitle: "Building zero-upload creative tools on the open web",
   speakerLabel: "Nadia Hartono",
   captionText:
-    "When your audio runs locally in WebAudio, you export clean 60fps clips in seconds.",
+    "When audio runs locally in WebAudio, you ship crisp 60fps clips in seconds.",
   barCount: 48,
   gainPct: 115,
   barRadiusPx: 6,

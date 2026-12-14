@@ -267,7 +267,7 @@ export function renderAudiogramToCanvas(
 
   // Caption & Progress Footer
   const captionY = waveBottom + Math.round(height * 0.028);
-  const capSize = Math.round(Math.min(width, height) * 0.025);
+  const capSize = Math.round(Math.min(width, height) * 0.022);
   ctx.fillStyle = palette.ink;
   ctx.font = `500 ${capSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
   ctx.textBaseline = "top";
