@@ -359,31 +359,10 @@ export function IsometricDiagramStudio() {
             plateCode={`CH 03 · ${config.fig || "FIG 01"}`}
             title="Isometric Drafting Stage"
             channel="green"
-            hint="Drag plate to orbit · Space toggles explode loop"
+            hint="4-tone local vector press · 0 KB uploaded"
             readout={`AZ ${config.azimuth}° · EL ${config.elevation}° · EXPL ${config.explodePct}% · ${config.parts.length} PARTS`}
             topActions={
               <>
-                <AnimateReplayPill
-                  playing={isAnimating}
-                  onToggle={() => setIsAnimating((prev) => !prev)}
-                  idleLabel="Explode · Space"
-                  playingLabel="Exploding..."
-                />
-                <button
-                  type="button"
-                  onClick={handleDownloadSvg}
-                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
-                >
-                  Vector SVG
-                </button>
-                <button
-                  type="button"
-                  disabled={isRecording}
-                  onClick={() => void handleRecordWebm()}
-                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
-                >
-                  {isRecording ? "Recording..." : "Explode WebM"}
-                </button>
                 <SpecSheetExportControl
                   busy={isPressingPdf}
                   onExport={handleExportSpecPdf}
@@ -403,21 +382,44 @@ export function IsometricDiagramStudio() {
             }
             footer={
               <div className="flex flex-col items-center gap-3">
-                <BottomExportDock
-                  primaryLabel={`Download ${exportQuality} PNG`}
-                  onDownload={handleDownloadPng}
-                  downloading={isExporting}
-                  onCopy={handleCopyPng}
-                  copied={copiedPng}
-                  copyLabel="Copy PNG"
-                  quality={exportQuality}
-                  onQualityChange={setExportQuality}
-                  showQualitySwitch
-                  sourceToolId="design-isometric"
-                  handoffFiles={handoffFiles}
-                  onPrepareHandoff={handlePrepareHandoff}
-                  handoffTargets={handoffTargets}
-                />
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <BottomExportDock
+                    primaryLabel={`Download ${exportQuality} PNG`}
+                    onDownload={handleDownloadPng}
+                    downloading={isExporting}
+                    onCopy={handleCopyPng}
+                    copied={copiedPng}
+                    copyLabel="Copy PNG"
+                    quality={exportQuality}
+                    onQualityChange={setExportQuality}
+                    showQualitySwitch
+                    sourceToolId="design-isometric"
+                    handoffFiles={handoffFiles}
+                    onPrepareHandoff={handlePrepareHandoff}
+                    handoffTargets={handoffTargets}
+                  />
+                  <AnimateReplayPill
+                    playing={isAnimating}
+                    onToggle={() => setIsAnimating((prev) => !prev)}
+                    idleLabel="Explode · Space"
+                    playingLabel="Exploding..."
+                  />
+                  <button
+                    type="button"
+                    onClick={handleDownloadSvg}
+                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                  >
+                    Vector SVG
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => void handleRecordWebm()}
+                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                  >
+                    {isRecording ? "Recording..." : "Explode WebM"}
+                  </button>
+                </div>
                 <p
                   role="status"
                   className="text-center font-mono text-[11px] font-medium text-[var(--muted-ink)]"
