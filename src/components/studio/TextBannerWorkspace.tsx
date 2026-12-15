@@ -281,13 +281,13 @@ export function TextBannerWorkspace() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/convert/photo"
-            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+            className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
             Photo Studio
           </Link>
           <Link
             href="/video"
-            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+            className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
             Video Studio
           </Link>
@@ -355,7 +355,7 @@ export function TextBannerWorkspace() {
               },
             ]}
           />
-          <div className="space-y-5 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
+          <div className="space-y-5 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label

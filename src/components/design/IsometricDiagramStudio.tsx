@@ -410,7 +410,7 @@ export function IsometricDiagramStudio() {
                   <button
                     type="button"
                     onClick={handleDownloadSvg}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                    className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     Vector SVG
                   </button>
@@ -418,7 +418,7 @@ export function IsometricDiagramStudio() {
                     type="button"
                     disabled={isRecording}
                     onClick={() => void handleRecordWebm()}
-                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--ink)] px-3.5 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     {isRecording ? "Recording..." : "Explode WebM"}
                   </button>

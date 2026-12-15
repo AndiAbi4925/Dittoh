@@ -132,7 +132,7 @@ export function ExportPressPlate() {
                 type="button"
                 aria-pressed={idx === tierIndex}
                 onClick={() => selectTier(idx)}
-                className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                   idx === tierIndex
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -144,7 +144,7 @@ export function ExportPressPlate() {
           </div>
           <Link
             href="/templates"
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             Try 32 Recipes
           </Link>
@@ -179,7 +179,7 @@ export function ExportPressPlate() {
             selectTier(PRESS_TIERS.length - 1);
           }
         }}
-        className="mx-auto max-w-[740px] cursor-pointer rounded-[8px]"
+        className="mx-auto max-w-[740px] cursor-pointer rounded-[4px]"
       >
         <svg
           className="iso-svg"

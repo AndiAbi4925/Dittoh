@@ -428,7 +428,7 @@ export function SocialMockupsStudio() {
                 <button
                   type="button"
                   onClick={handleCycleDemoPack}
-                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                  className="dittoh-btn rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
                 >
                   Swap Sample Copy
                 </button>
@@ -464,7 +464,7 @@ export function SocialMockupsStudio() {
                     type="button"
                     disabled={isRecording}
                     onClick={() => void handleRecordOverlayVideo()}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+                    className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
                   >
                     {isRecording ? "Recording..." : "Export WebM"}
                   </button>
@@ -476,7 +476,7 @@ export function SocialMockupsStudio() {
               </div>
             }
           >
-            <div className="relative overflow-hidden rounded-[10px] border border-[var(--rule)]">
+            <div className="relative overflow-hidden rounded-[4px] border border-[var(--rule)]">
               <canvas
                 ref={previewCanvasRef}
                 className="aspect-[3/2] h-auto w-full object-contain"

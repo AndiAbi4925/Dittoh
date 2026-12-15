@@ -203,7 +203,7 @@ export function PdfOcrStudio() {
             />
           </div>
 
-          <div className="flex flex-col justify-between gap-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4 lg:col-span-4">
+          <div className="flex flex-col justify-between gap-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4 lg:col-span-4">
             <div className="space-y-1">
               <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--highlight)]">
                 Quick Actions
@@ -247,7 +247,7 @@ export function PdfOcrStudio() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search extracted PDF text"
                 placeholder="Search in PDF..."
-                className="w-40 rounded-[6px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink)]"
+                className="w-40 rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[11px] text-[var(--ink)]"
               />
               <button
                 type="button"
@@ -269,7 +269,7 @@ export function PdfOcrStudio() {
                 type="button"
                 disabled={!pdfBytes || isExportingPdf || pages.length === 0}
                 onClick={() => void handleExportSearchablePdf()}
-                className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-1 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-50"
+                className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-1 font-sans text-xs font-semibold text-[var(--pure-white)] hover:opacity-90 disabled:opacity-50"
               >
                 {isExportingPdf ? "Embedding..." : "Download Searchable PDF"}
               </button>
@@ -297,7 +297,7 @@ export function PdfOcrStudio() {
                       key={p.pageNumber}
                       type="button"
                       onClick={() => setSelectedPageIdx(idx)}
-                      className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                      className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                         idx === selectedPageIdx
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)]"
@@ -309,7 +309,7 @@ export function PdfOcrStudio() {
                 </div>
 
                 {activePage.previewDataUrl && (
-                  <div className="overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2">
+                  <div className="overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activePage.previewDataUrl}
@@ -335,7 +335,7 @@ export function PdfOcrStudio() {
                     handlePageTextChange(selectedPageIdx, e.target.value)
                   }
                   placeholder="No text found on this page yet. Type or paste text here to embed a searchable Cmd+F text layer."
-                  className="w-full rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] p-3.5 font-mono text-xs leading-relaxed text-[var(--ink)]"
+                  className="w-full rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-3.5 font-mono text-xs leading-relaxed text-[var(--ink)]"
                 />
               </div>
             </div>

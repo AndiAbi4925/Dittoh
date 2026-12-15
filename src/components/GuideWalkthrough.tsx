@@ -96,7 +96,7 @@ export function GuideWalkthrough() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveIdx(index)}
-              className={`relative flex items-center gap-2 rounded-[8px] border px-3 py-2.5 text-left transition-colors ${
+              className={`relative flex items-center gap-2 rounded-[4px] border px-3 py-2.5 text-left transition-colors ${
                 active
                   ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                   : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
@@ -105,7 +105,7 @@ export function GuideWalkthrough() {
               <span
                 className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] font-mono text-[11px] font-semibold ${
                   active
-                    ? "bg-[var(--highlight)] text-[#fbf8f3]"
+                    ? "bg-[var(--highlight)] text-[var(--pure-white)]"
                     : "bg-[var(--panel)] text-[var(--muted-ink)]"
                 }`}
               >
@@ -136,10 +136,10 @@ export function GuideWalkthrough() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-          className="dittoh-fade-group overflow-hidden rounded-[10px] border border-[var(--rule-strong)] bg-[var(--card)]"
+          className="dittoh-fade-group overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)]"
         >
           <div className="border-b border-[var(--rule)] bg-[var(--panel)] p-2 sm:p-3">
-            <div className="overflow-hidden rounded-[6px] border border-[var(--rule)] bg-[var(--card)]">
+            <div className="overflow-hidden rounded-[2px] border border-[var(--rule)] bg-[var(--card)]">
               <Image
                 src={current.gifSrc}
                 alt={current.gifAlt}
@@ -186,7 +186,7 @@ export function GuideWalkthrough() {
               </button>
               <Link
                 href={current.ctaHref}
-                className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2.5 text-xs text-[#fbf8f3] hover:opacity-90"
+                className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2.5 text-xs text-[var(--pure-white)] hover:opacity-90"
               >
                 {current.ctaLabel}
               </Link>

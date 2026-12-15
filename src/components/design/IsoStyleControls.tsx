@@ -8,11 +8,11 @@ interface IsoStyleControlsProps {
 }
 
 const INPUT_CLASS =
-  "w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]";
+  "w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]";
 
 export function IsoStyleControls({ config, onPatch }: IsoStyleControlsProps) {
   return (
-    <div className="space-y-3.5 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-3.5 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-ink)]">
           Plate Framing &amp; Paper
@@ -20,7 +20,7 @@ export function IsoStyleControls({ config, onPatch }: IsoStyleControlsProps) {
         <div
           role="group"
           aria-label="Isometric plate paper theme"
-          className="inline-flex rounded-[8px] border border-[var(--rule)] bg-[var(--panel)] p-0.5"
+          className="inline-flex rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-0.5"
         >
           {(["light", "dark"] as const).map((t) => {
             const active = config.theme === t;
@@ -30,7 +30,7 @@ export function IsoStyleControls({ config, onPatch }: IsoStyleControlsProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ theme: t })}
-                className={`whitespace-nowrap rounded-[6px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-[2px] px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                   active
                     ? "bg-[var(--ink)] text-[var(--paper)]"
                     : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -105,7 +105,7 @@ export function IsoStyleControls({ config, onPatch }: IsoStyleControlsProps) {
               type="button"
               aria-pressed={active}
               onClick={() => onPatch({ [key]: !active })}
-              className={`whitespace-nowrap rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-[2px] border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${
                 active
                   ? "border-[var(--highlight)] bg-[var(--highlight-soft)] text-[var(--highlight)]"
                   : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)]"

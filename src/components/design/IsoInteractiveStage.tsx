@@ -109,7 +109,7 @@ export function IsoInteractiveStage({
         onPointerCancel={() => {
           dragRef.current = null;
         }}
-        className="mx-auto max-w-[820px] cursor-grab select-none rounded-[8px] active:cursor-grabbing"
+        className="mx-auto max-w-[820px] cursor-grab select-none rounded-[4px] active:cursor-grabbing"
       >
         <svg
           className="iso-svg"

@@ -20,7 +20,7 @@ export function ChatPlatformControls({
   onPatch,
 }: ChatPlatformControlsProps) {
   return (
-    <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="space-y-2">
         <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Platform Theme
@@ -34,7 +34,7 @@ export function ChatPlatformControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ platform: plat.id })}
-                className={`flex items-center gap-2 rounded-[8px] border px-2.5 py-2 text-left transition-colors ${
+                className={`flex items-center gap-2 rounded-[4px] border px-2.5 py-2 text-left transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -68,7 +68,7 @@ export function ChatPlatformControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ aspect: item.id })}
-                className={`rounded-[8px] border px-2 py-1.5 text-center transition-colors ${
+                className={`rounded-[4px] border px-2 py-1.5 text-center transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -100,7 +100,7 @@ export function ChatPlatformControls({
             maxLength={28}
             value={config.contactName}
             onChange={(e) => onPatch({ contactName: e.target.value })}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+            className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
         </label>
         <label className="space-y-1">
@@ -112,7 +112,7 @@ export function ChatPlatformControls({
             maxLength={36}
             value={config.contactSubtitle}
             onChange={(e) => onPatch({ contactSubtitle: e.target.value })}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+            className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
         </label>
       </div>
@@ -128,7 +128,7 @@ export function ChatPlatformControls({
         ).map((opt) => (
           <label
             key={opt.key}
-            className="flex cursor-pointer items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink)]"
+            className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink)]"
           >
             <span>{opt.label}</span>
             <input

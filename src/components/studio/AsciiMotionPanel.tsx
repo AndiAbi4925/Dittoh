@@ -290,7 +290,7 @@ export function AsciiMotionPanel({
                       Cancel
                     </button>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--rule)]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--rule)]">
                     <div
                       className="h-full origin-left bg-[var(--highlight)] transition-transform duration-150"
                       style={{

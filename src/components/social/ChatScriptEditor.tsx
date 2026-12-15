@@ -68,7 +68,7 @@ export function ChatScriptEditor({
   };
 
   return (
-    <div className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Dialogue Script ({turns.length} / 16 turns)
@@ -77,7 +77,7 @@ export function ChatScriptEditor({
           <button
             type="button"
             onClick={handleOpenBulk}
-            className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+            className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
           >
             {bulkOpen ? "Close Paste" : "Bulk Paste"}
           </button>
@@ -85,7 +85,7 @@ export function ChatScriptEditor({
             type="button"
             disabled={turns.length >= 16}
             onClick={() => addTurn("them")}
-            className="rounded-full border border-[var(--rule-strong)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
+            className="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
           >
             + Them
           </button>
@@ -93,7 +93,7 @@ export function ChatScriptEditor({
             type="button"
             disabled={turns.length >= 16}
             onClick={() => addTurn("me")}
-            className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
+            className="rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
           >
             + Me
           </button>
@@ -101,7 +101,7 @@ export function ChatScriptEditor({
       </div>
 
       {bulkOpen && (
-        <div className="space-y-2 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+        <div className="space-y-2 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
           <p className="font-mono text-[10px] text-[var(--muted-ink)]">
             One turn per line prefixed with THEM: or ME:
           </p>
@@ -110,20 +110,20 @@ export function ChatScriptEditor({
             value={bulkText}
             onChange={(e) => setBulkText(e.target.value)}
             placeholder={"THEM: Did it ship?\nME: Live in production."}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+            className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setBulkOpen(false)}
-              className="rounded-full border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
+              className="rounded-[2px] border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleApplyBulk}
-              className="rounded-full bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[#fbf8f3]"
+              className="rounded-[2px] bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[var(--pure-white)]"
             >
               Apply Script
             </button>
@@ -137,7 +137,7 @@ export function ChatScriptEditor({
           return (
             <div
               key={turn.id}
-              className="space-y-2 rounded-[10px] border border-[var(--rule)] bg-[var(--paper)] p-3"
+              className="space-y-2 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
@@ -151,7 +151,7 @@ export function ChatScriptEditor({
                         sender: isMe ? "them" : "me",
                       })
                     }
-                    className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
+                    className={`rounded-[2px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
                       isMe
                         ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]"
@@ -175,7 +175,7 @@ export function ChatScriptEditor({
                           delaySec: Number(e.target.value) || 0.8,
                         })
                       }
-                      className="w-12 rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 text-center font-mono text-[10px] text-[var(--ink)]"
+                      className="w-12 rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 text-center font-mono text-[10px] text-[var(--ink)]"
                     />
                     <span>s</span>
                   </label>
@@ -184,7 +184,7 @@ export function ChatScriptEditor({
                     disabled={idx === 0}
                     aria-label={`Move message ${idx + 1} up`}
                     onClick={() => moveTurn(idx, -1)}
-                    className="rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)] disabled:opacity-35"
+                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)] disabled:opacity-35"
                   >
                     Up
                   </button>
@@ -193,7 +193,7 @@ export function ChatScriptEditor({
                     disabled={idx === turns.length - 1}
                     aria-label={`Move message ${idx + 1} down`}
                     onClick={() => moveTurn(idx, 1)}
-                    className="rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)] disabled:opacity-35"
+                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink)] disabled:opacity-35"
                   >
                     Dn
                   </button>
@@ -202,7 +202,7 @@ export function ChatScriptEditor({
                     disabled={turns.length <= 1}
                     aria-label={`Delete message ${idx + 1}`}
                     onClick={() => removeTurn(turn.id)}
-                    className="rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--highlight)] disabled:opacity-35"
+                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--highlight)] disabled:opacity-35"
                   >
                     Del
                   </button>
@@ -215,7 +215,7 @@ export function ChatScriptEditor({
                 aria-label={`Message ${idx + 1} text`}
                 value={turn.text}
                 onChange={(e) => updateTurn(turn.id, { text: e.target.value })}
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
 
               <div className="flex flex-wrap items-center gap-1">
@@ -230,7 +230,7 @@ export function ChatScriptEditor({
                       type="button"
                       aria-pressed={active}
                       onClick={() => updateTurn(turn.id, { reaction: rx.id })}
-                      className={`rounded-full border px-2 py-0.5 font-mono text-[9.5px] font-semibold transition-colors ${
+                      className={`rounded-[2px] border px-2 py-0.5 font-mono text-[9.5px] font-semibold transition-colors ${
                         active
                           ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:text-[var(--ink)]"

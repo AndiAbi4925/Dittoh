@@ -151,7 +151,7 @@ export function CommandPaletteProvider({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="dittoh-fade-group fixed inset-0 z-50 flex items-start justify-center bg-[#1f1a14]/45 px-4 pt-16 backdrop-blur-[2px] sm:pt-24"
+            className="dittoh-fade-group fixed inset-0 z-50 flex items-start justify-center bg-[#18191b]/50 px-4 pt-16 backdrop-blur-[2px] sm:pt-24"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) {
                 closePalette();
@@ -164,10 +164,10 @@ export function CommandPaletteProvider({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.99 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="dittoh-shadow-lg w-full max-w-2xl overflow-hidden rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]"
+              className="dittoh-shadow-lg w-full max-w-2xl overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]"
             >
               <div className="flex items-center gap-3 border-b border-[var(--rule)] px-4 py-3">
-                <span className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-[var(--highlight)]">
+                <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold text-[var(--highlight)]">
                   CMD+K
                 </span>
                 <input
@@ -180,13 +180,13 @@ export function CommandPaletteProvider({
                   }}
                   placeholder="Jump to a studio (sticker, chart, chat, pdf, markdown) or paste #hex..."
                   aria-label="Search tools or paste hex colour"
-                  className="w-full rounded-[4px] bg-transparent font-sans text-sm text-[var(--ink)] placeholder:text-[var(--quiet-ink)]"
+                  className="w-full rounded-[2px] bg-transparent font-sans text-sm text-[var(--ink)] placeholder:text-[var(--quiet-ink)]"
                 />
                 <button
                   type="button"
                   onClick={closePalette}
                   aria-label="Close search"
-                  className="shrink-0 rounded-[6px] p-1 text-[var(--muted-ink)] transition-colors hover:bg-[var(--subtle)] hover:text-[var(--ink)]"
+                  className="shrink-0 rounded-[2px] p-1 text-[var(--muted-ink)] transition-colors hover:bg-[var(--subtle)] hover:text-[var(--ink)]"
                 >
                   <IconCloseCross className="h-4 w-4" />
                 </button>
@@ -199,9 +199,9 @@ export function CommandPaletteProvider({
                     setCategory("all");
                     setSelectedIndex(0);
                   }}
-                  className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                     category === "all"
-                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                      ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                       : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
                 >
@@ -215,9 +215,9 @@ export function CommandPaletteProvider({
                       setCategory(cat.id);
                       setSelectedIndex(0);
                     }}
-                    className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
                       category === cat.id
-                        ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                        ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                         : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -231,13 +231,13 @@ export function CommandPaletteProvider({
                   <div className="flex items-center gap-3">
                     <span
                       data-theme-preserve="true"
-                      className="inline-block h-10 w-10 shrink-0 rounded-[6px] border border-[var(--rule-strong)]"
+                      className="inline-block h-10 w-10 shrink-0 rounded-[2px] border border-[var(--rule-strong)]"
                       style={{ backgroundColor: detection.colour.hex }}
                       aria-hidden="true"
                     />
                     <div className="space-y-0.5 font-mono text-xs">
                       <div className="font-semibold text-[var(--ink)]">
-                        {detection.colour.hex.toUpperCase()} · {detection.colour.rgb}
+                        {detection.colour.hex.toUpperCase()} / {detection.colour.rgb}
                       </div>
                       <div className="text-[11px] text-[var(--muted-ink)]">
                         {detection.colour.hsl}
@@ -245,11 +245,11 @@ export function CommandPaletteProvider({
                     </div>
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11px]">
-                    <span className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-[var(--ink)]">
+                    <span className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-[var(--ink)]">
                       vs White: {detection.colour.contrastOnWhite}:1{" "}
                       {detection.colour.aaWhite ? "AA" : "Low"}
                     </span>
-                    <span className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-[var(--ink)]">
+                    <span className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-[var(--ink)]">
                       vs Black: {detection.colour.contrastOnBlack}:1{" "}
                       {detection.colour.aaBlack ? "AA" : "Low"}
                     </span>
@@ -262,7 +262,7 @@ export function CommandPaletteProvider({
                   <div className="px-4 py-10 text-center font-mono text-xs text-[var(--muted-ink)]">
                     No studios matched &quot;{query}&quot;. Try &quot;sticker&quot;,
                     &quot;chart&quot;, &quot;pdf&quot;, &quot;markdown&quot;, or
-                    &quot;#d65530&quot;.
+                    &quot;#ff5722&quot;.
                   </div>
                 ) : (
                   results.map((tool, index) => {
@@ -279,11 +279,11 @@ export function CommandPaletteProvider({
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-sans text-sm font-medium text-[var(--ink)]">
+                            <span className="font-sans text-sm font-semibold text-[var(--ink)]">
                               {tool.title}
                             </span>
                             {tool.status === "coming-soon" && (
-                              <span className="whitespace-nowrap rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-[var(--muted-ink)]">
+                              <span className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-[var(--muted-ink)]">
                                 Phase {tool.phase}
                               </span>
                             )}
@@ -292,21 +292,17 @@ export function CommandPaletteProvider({
                             {tool.description}
                           </p>
                         </div>
-                        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap pt-0.5 font-mono text-[10px] font-medium uppercase text-[var(--muted-ink)]">
-                          <span
-                            className={`inline-block h-1.5 w-1.5 rounded-full ${
-                              tool.execution === "local-offline"
-                                ? "bg-[var(--op-green)]"
-                                : "bg-[var(--highlight)]"
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {tool.execution === "local-offline"
-                              ? "Local"
-                              : "Network"}
-                          </span>
-                        </div>
+                        <span
+                          className={`shrink-0 whitespace-nowrap pt-0.5 font-mono text-[10px] font-semibold uppercase ${
+                            tool.execution === "local-offline"
+                              ? "text-[var(--op-green)]"
+                              : "text-[var(--highlight)]"
+                          }`}
+                        >
+                          {tool.execution === "local-offline"
+                            ? "Local"
+                            : "Network"}
+                        </span>
                       </button>
                     );
                   })

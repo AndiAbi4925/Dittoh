@@ -270,7 +270,7 @@ export function ZineImposerStudio() {
                   key={p}
                   type="button"
                   onClick={() => setPaper(p)}
-                  className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-medium uppercase transition-colors ${
+                  className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-medium uppercase transition-colors ${
                     paper === p
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -339,7 +339,7 @@ export function ZineImposerStudio() {
                     type="button"
                     disabled={isWorking}
                     onClick={() => void handleExportZine()}
-                    className="dittoh-btn dittoh-shadow-accent shrink-0 border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+                    className="dittoh-btn dittoh-shadow-accent shrink-0 border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] hover:opacity-90 disabled:opacity-45"
                   >
                     {isWorking ? "Building Zine PDF..." : "Export Zine PDF"}
                   </button>
@@ -352,7 +352,7 @@ export function ZineImposerStudio() {
                   return (
                     <label
                       key={slotDef.pageNumber}
-                      className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] p-2.5 text-center transition-colors hover:border-[var(--highlight)]"
+                      className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-2.5 text-center transition-colors hover:border-[var(--highlight)]"
                     >
                       <span className="font-mono text-[10.5px] font-semibold text-[var(--ink)]">
                         {slotDef.label}
@@ -422,7 +422,7 @@ export function ZineImposerStudio() {
                     type="button"
                     disabled={isWorking}
                     onClick={() => void handleExportBooklet()}
-                    className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-1.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+                    className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-1.5 font-sans text-xs font-semibold text-[var(--pure-white)] hover:opacity-90 disabled:opacity-45"
                   >
                     {isWorking ? "Imposing..." : "Export Booklet PDF"}
                   </button>
@@ -432,7 +432,7 @@ export function ZineImposerStudio() {
                   {spreadsPreview.map((sp, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 font-mono text-xs text-[var(--ink)]"
+                      className="flex items-center justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 font-mono text-xs text-[var(--ink)]"
                     >
                       <span className="font-medium uppercase text-[var(--muted-ink)]">
                         Sheet {sp.sheet} · {sp.side}
@@ -450,12 +450,12 @@ export function ZineImposerStudio() {
         )}
 
         {error && (
-          <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
+          <p className="rounded-[4px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
             {error}
           </p>
         )}
         {notice && (
-          <p className="rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] p-3 font-mono text-xs font-medium text-[var(--ink)]">
+          <p className="rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-3 font-mono text-xs font-medium text-[var(--ink)]">
             {notice}
           </p>
         )}

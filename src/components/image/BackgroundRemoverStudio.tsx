@@ -236,13 +236,13 @@ export function BackgroundRemoverStudio() {
         />
 
         {statusMessage && (
-          <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--ink)]">
+          <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--ink)]">
             {statusMessage}
           </div>
         )}
 
         {error && (
-          <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
+          <p className="rounded-[4px] border border-[var(--highlight)] bg-[var(--highlight-soft)] p-3 font-mono text-xs font-medium text-[var(--highlight)]">
             {error}
           </p>
         )}
@@ -268,7 +268,7 @@ export function BackgroundRemoverStudio() {
               }}
             />
 
-            <div className="flex flex-col justify-between gap-4 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--panel)] p-4 sm:flex-row sm:items-center">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-medium text-[var(--muted-ink)]">
                   Export format:
@@ -310,7 +310,7 @@ export function BackgroundRemoverStudio() {
                   type="button"
                   disabled={isBusy}
                   onClick={() => void handleExport()}
-                  className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90 disabled:opacity-45"
+                  className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] hover:opacity-90 disabled:opacity-45"
                 >
                   Download Cutout ({exportFormat.toUpperCase()})
                 </button>

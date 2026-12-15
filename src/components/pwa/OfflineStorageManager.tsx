@@ -49,7 +49,7 @@ export function OfflineStorageManager() {
       const removed = await clearDittohLocalCaches();
       setNotice(
         removed > 0
-          ? `Cleared ${removed} local cache bucket${removed > 1 ? "s" : ""}. Reload to re-warm offline shell.`
+          ? `Cleared ${removed} local cache bucket${removed > 1 ? "s" : ""}. Reload to re-warm local runtimes.`
           : "No Dittoh caches were stored on this browser."
       );
       await scan();
@@ -61,15 +61,15 @@ export function OfflineStorageManager() {
   return (
     <div
       id="offline-storage"
-      className="scroll-mt-24 space-y-4 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-5"
+      className="scroll-mt-24 space-y-4 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--panel)] p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
         <div className="space-y-0.5">
           <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
             Local Device Storage Manager
           </span>
-          <h3 className="font-editorial text-xl font-normal text-[var(--ink)]">
-            Cached PWA Routes &amp; On-Device AI Models
+          <h3 className="font-display text-xl font-bold tracking-tight text-[var(--ink)]">
+            Cached Local Routes &amp; On-Device AI Models
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -77,13 +77,13 @@ export function OfflineStorageManager() {
             type="button"
             disabled={offline.isDownloadingPack}
             onClick={() => void offline.downloadOfflinePack()}
-            className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
+            className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
           >
             {offline.isDownloadingPack
               ? `Caching ${offline.packCompleted}/${offline.packTotal}...`
               : offline.fullOfflineReady
-                ? "Re-Verify Offline Pack"
-                : "Download Offline Pack"}
+                ? "Re-Verify Runtime Pack"
+                : "Cache Local Runtime Pack"}
           </button>
           <button
             type="button"
@@ -99,7 +99,7 @@ export function OfflineStorageManager() {
             onClick={() => void handleClear()}
             className={`dittoh-btn border px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
               confirmClear
-                ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
+                ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                 : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--highlight)] hover:border-[var(--highlight)]"
             }`}
           >
@@ -113,8 +113,8 @@ export function OfflineStorageManager() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
-          <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+        <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
+          <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
             Browser Storage Used
           </span>
           <p className="mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
@@ -127,27 +127,27 @@ export function OfflineStorageManager() {
           </span>
         </div>
 
-        <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
-          <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+        <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
+          <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
             App Shell Routes
           </span>
           <p className="mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
             {offline.shellCached} / {offline.shellTotal}
           </p>
           <span className="font-mono text-[10.5px] text-[var(--muted-ink)]">
-            {offline.shellReady ? "Instant offline navigation" : "Warming route cache"}
+            {offline.shellReady ? "Instant local navigation" : "Warming route cache"}
           </span>
         </div>
 
-        <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
-          <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--muted-ink)]">
+        <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-3.5">
+          <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
             WASM &amp; ONNX Runtimes
           </span>
           <p className="mt-1 font-mono text-lg font-semibold text-[var(--ink)]">
             {offline.wasmCached} / {offline.wasmTotal}
           </p>
           <span className="font-mono text-[10.5px] text-[var(--muted-ink)]">
-            FFmpeg · U-2-Net · LibRAW · PDF.js
+            FFmpeg / U-2-Net / LibRAW / PDF.js
           </span>
         </div>
       </div>
@@ -157,9 +157,9 @@ export function OfflineStorageManager() {
           {snapshot.buckets.map((bucket) => (
             <span
               key={bucket.name}
-              className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 text-[var(--muted-ink)]"
+              className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 text-[var(--muted-ink)]"
             >
-              <strong className="text-[var(--ink)]">{bucket.name}</strong> ·{" "}
+              <strong className="text-[var(--ink)]">{bucket.name}</strong> /{" "}
               {bucket.entryCount} assets
             </span>
           ))}
@@ -169,7 +169,7 @@ export function OfflineStorageManager() {
       {notice && (
         <p
           role="status"
-          className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink)]"
+          className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink)]"
         >
           {notice}
         </p>

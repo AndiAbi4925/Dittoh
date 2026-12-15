@@ -14,27 +14,25 @@ export function TemplateRecipeCard({ recipe }: { recipe: TemplateRecipe }) {
   return (
     <Link
       href={launchHref}
-      className="dittoh-fade-group group flex flex-col justify-between rounded-[14px] border border-[var(--rule)] bg-[var(--card)] p-3.5 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[var(--ink)] hover:shadow-[var(--shadow-paper-md)]"
+      className="dittoh-fade-group dittoh-shadow-sm group flex flex-col justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[var(--highlight)] hover:shadow-[var(--shadow-paper-md)]"
     >
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         <TemplateCardPreview recipe={recipe} />
 
         <div className="space-y-1.5 px-0.5">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: channelSpec.cssVar }}
-              />
-              <span>{recipe.studioLabel}</span>
+            <span
+              className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
+              style={{ color: channelSpec.cssVar }}
+            >
+              {recipe.studioLabel}
             </span>
-            <span className="whitespace-nowrap rounded-full border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--muted-ink)]">
+            <span className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--muted-ink)]">
               {recipe.aspectBadge}
             </span>
           </div>
 
-          <h2 className="font-sans text-[15px] font-semibold leading-snug text-[var(--ink)] group-hover:text-[var(--highlight)]">
+          <h2 className="font-sticker text-xl font-normal leading-snug text-[var(--highlight)] sm:text-[22px]">
             {recipe.title}
           </h2>
 
@@ -45,11 +43,11 @@ export function TemplateRecipeCard({ recipe }: { recipe: TemplateRecipe }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--rule)] pt-2.5 px-0.5">
-        <span className="whitespace-nowrap font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[var(--op-green)]">
-          {recipe.zeroUpload ? "Zero-upload · Ready" : "Local Studio"}
+        <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--op-green)]">
+          {recipe.zeroUpload ? "Zero-upload / Ready" : "Local Studio"}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[11px] font-semibold text-[var(--ink)] transition-colors group-hover:text-[var(--highlight)]">
-          <span>Use Recipe</span>
+        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1 font-sans text-[11px] font-semibold text-[var(--ink)] transition-colors group-hover:border-[var(--highlight)] group-hover:bg-[var(--highlight)] group-hover:text-[var(--pure-white)]">
+          <span>Use Template</span>
           <IconSendPipe className="h-3 w-3" />
         </span>
       </div>

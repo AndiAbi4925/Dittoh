@@ -84,7 +84,7 @@ export function SpecSheetExportControl({
         <div
           role="dialog"
           aria-label="Printable editorial spec sheet options"
-          className={`dittoh-fade-group dittoh-shadow-md absolute top-full z-40 mt-2 w-64 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--card)] p-3.5 text-left ${
+          className={`dittoh-fade-group dittoh-shadow-md absolute top-full z-40 mt-2 w-64 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-3.5 text-left ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -114,7 +114,7 @@ export function SpecSheetExportControl({
                     type="button"
                     aria-pressed={paper === item.id}
                     onClick={() => setPaper(item.id)}
-                    className={`whitespace-nowrap rounded-[6px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-[2px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                       paper === item.id
                         ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -142,7 +142,7 @@ export function SpecSheetExportControl({
                     type="button"
                     aria-pressed={orientation === item.id}
                     onClick={() => setOrientation(item.id)}
-                    className={`whitespace-nowrap rounded-[6px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-[2px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                       orientation === item.id
                         ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -170,7 +170,7 @@ export function SpecSheetExportControl({
                     type="button"
                     aria-pressed={theme === item.id}
                     onClick={() => setTheme(item.id)}
-                    className={`whitespace-nowrap rounded-[6px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-[2px] border px-2 py-1.5 font-mono text-[11px] font-medium transition-colors ${
                       theme === item.id
                         ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -185,7 +185,7 @@ export function SpecSheetExportControl({
             <button
               type="button"
               onClick={() => void handleRun()}
-              className="dittoh-btn dittoh-shadow-accent w-full border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-2 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
+              className="dittoh-btn dittoh-shadow-accent w-full border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] hover:opacity-90"
             >
               Download {paper.toUpperCase()} Spec PDF
             </button>

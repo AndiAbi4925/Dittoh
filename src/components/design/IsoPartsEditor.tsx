@@ -26,7 +26,7 @@ const PART_KINDS: ReadonlyArray<{ id: IsoPartKind; label: string }> = [
 ];
 
 const INPUT_CLASS =
-  "w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]";
+  "w-full rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]";
 
 export function IsoPartsEditor({
   config,
@@ -107,7 +107,7 @@ export function IsoPartsEditor({
   };
 
   return (
-    <div className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-ink)]">
           Parts List ({config.parts.length})
@@ -119,7 +119,7 @@ export function IsoPartsEditor({
                 key={k.id}
                 type="button"
                 onClick={() => addPart(k.id)}
-                className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
               >
                 + {k.label}
               </button>
@@ -127,7 +127,7 @@ export function IsoPartsEditor({
           <button
             type="button"
             onClick={() => (jsonMode ? setJsonMode(false) : openJsonMode())}
-            className="whitespace-nowrap rounded-[6px] border border-[var(--rule-strong)] bg-[var(--panel)] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+            className="whitespace-nowrap rounded-[2px] border border-[var(--rule-strong)] bg-[var(--panel)] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
           >
             {jsonMode ? "Visual Editor" : "JSON Spec"}
           </button>
@@ -141,7 +141,7 @@ export function IsoPartsEditor({
             rows={12}
             value={jsonText}
             onChange={(e) => setJsonText(e.target.value)}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-2.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+            className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-2.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
           {jsonError && (
             <p role="alert" className="font-mono text-xs text-[var(--highlight)]">
@@ -152,7 +152,7 @@ export function IsoPartsEditor({
             <button
               type="button"
               onClick={applyJson}
-              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-1.5 text-xs text-[#fbf8f3]"
+              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-1.5 text-xs text-[var(--pure-white)]"
             >
               Apply JSON
             </button>
@@ -172,7 +172,7 @@ export function IsoPartsEditor({
             return (
               <div
                 key={part.id}
-                className={`space-y-2 rounded-[8px] border p-2.5 transition-colors ${
+                className={`space-y-2 rounded-[4px] border p-2.5 transition-colors ${
                   selected
                     ? "border-[var(--highlight)] bg-[var(--panel)]"
                     : "border-[var(--rule)] bg-[var(--paper)]"
@@ -195,7 +195,7 @@ export function IsoPartsEditor({
                     onClick={() => updatePart(part.id, { lit: !part.lit })}
                     className={`whitespace-nowrap rounded-[4px] border px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
                       part.lit
-                        ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
+                        ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                         : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)]"
                     }`}
                   >

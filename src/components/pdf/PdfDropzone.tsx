@@ -43,7 +43,7 @@ export function PdfDropzone({
         setDragging(false);
         emitFiles(event.dataTransfer.files);
       }}
-      className={`rounded-[10px] border border-dashed p-6 text-center transition-colors sm:p-8 ${
+      className={`rounded-[4px] border border-dashed p-6 text-center transition-colors sm:p-8 ${
         dragging
           ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
           : "border-[var(--rule-strong)] bg-[var(--paper)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
@@ -62,7 +62,7 @@ export function PdfDropzone({
       />
 
       <div className="mx-auto flex max-w-md flex-col items-center gap-3">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)]">
           <IconUploadGrid className="h-5 w-5" />
         </span>
         <div className="space-y-1">
@@ -72,7 +72,7 @@ export function PdfDropzone({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="dittoh-btn border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-xs text-[var(--paper)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
+          className="dittoh-btn border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 font-mono text-xs text-[var(--paper)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[var(--pure-white)]"
         >
           {buttonLabel}
         </button>

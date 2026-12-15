@@ -143,7 +143,7 @@ export function StepStatusBanners() {
             </button>
           </div>
 
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--panel)]">
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--panel)]">
             <div
               className="h-full origin-left bg-[var(--highlight)] transition-transform duration-150"
               style={{

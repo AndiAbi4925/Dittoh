@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { IconSendPipe } from "@/components/BrandMark";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { SuiteSidebar } from "@/components/studio/SuiteSidebar";
 import { getChannelSpecForCategory } from "@/lib/design/tokens-v4";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
@@ -40,7 +41,7 @@ export function StudioShell({
 
   return (
     <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 py-5 sm:py-7 xl:flex-row xl:items-start">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-5 py-5 sm:px-6 sm:py-7 xl:flex-row xl:items-start">
         <SuiteSidebar activeToolId={toolId} activeTitle={title} />
 
         <div className="min-w-0 flex-1">
@@ -48,13 +49,8 @@ export function StudioShell({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <nav
                 aria-label="Breadcrumb"
-                className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--muted-ink)]"
+                className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]"
               >
-                <span
-                  className="inline-block h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: channelSpec.cssVar }}
-                  aria-hidden="true"
-                />
                 <span className="whitespace-nowrap" style={{ color: channelSpec.cssVar }}>
                   {channelSpec.code}
                 </span>
@@ -69,20 +65,21 @@ export function StudioShell({
               </nav>
 
               {isNetworkAssist && (
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--highlight)]">
-                  <span
-                    className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--highlight)]"
-                    aria-hidden="true"
-                  />
-                  <span>Network Assist</span>
+                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--highlight)]">
+                  Network Assist
                 </span>
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <h1 className="font-editorial text-3xl font-light tracking-tight text-[var(--ink)] sm:text-4xl">
+            <div className="space-y-3 pt-1">
+              <StickerRibbon
+                as="h1"
+                channel={channelSpec.id}
+                size="sm"
+                tiltDeg={-1.2}
+              >
                 {title}
-              </h1>
+              </StickerRibbon>
               <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted-ink)]">
                 {description}
               </p>
@@ -99,9 +96,9 @@ export function StudioShell({
                     <Link
                       key={tool.id}
                       href={tool.href}
-                      className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                      className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                         active
-                          ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                          ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                       }`}
                     >
@@ -138,10 +135,10 @@ export function HandoffBar({
   }
 
   return (
-    <div className="rounded-[10px] border border-[var(--rule)] bg-[var(--panel)] p-4">
+    <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
-          <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--muted-ink)]">
+          <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-ink)]">
             Zero-upload handoff
           </span>
           <p className="text-xs text-[var(--ink)]">{label}</p>
@@ -158,7 +155,7 @@ export function HandoffBar({
                 });
                 router.push(target.href);
               }}
-              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[var(--pure-white)]"
             >
               <span>{target.shortTitle}</span>
               <IconSendPipe className="h-3 w-3" />

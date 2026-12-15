@@ -17,10 +17,10 @@ export const GUIDE_FAQ_ITEMS: readonly FaqEntry[] = [
       "No. Photo decoding, U-2-Net background removal, die-cut sticker generation, Whisper speech transcription, PDF editing, 13-format Markdown conversion, motion charts, chat stories, and 4K exports run directly inside your browser. Your media bytes never leave your device.",
   },
   {
-    id: "offline-pwa",
-    question: "Does Dittoh actually work offline on a plane?",
+    id: "local-runtime",
+    question: "How does Dittoh run heavy tools locally without cloud GPUs?",
     answer:
-      "Yes. Once you visit Dittoh or install it as a PWA, the Service Worker caches all core studios and WASM engines locally. You can switch off Wi-Fi and keep editing PDFs, cutting stickers, building charts, or generating ASCII art.",
+      "Dittoh bundles WebAssembly, ONNX Runtime Web, and hardware-accelerated Canvas directly inside your browser tab, caching the core runtimes on-device so repeat sessions launch immediately with zero server round-trips.",
   },
   {
     id: "export-4k",
@@ -54,7 +54,7 @@ export function GuideFaq() {
   );
 
   return (
-    <div className="divide-y divide-[var(--rule)] overflow-hidden rounded-[10px] border border-[var(--rule-strong)] bg-[var(--card)]">
+    <div className="divide-y divide-[var(--rule)] overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)]">
       {GUIDE_FAQ_ITEMS.map((item) => {
         const isOpen = openId === item.id;
         const panelId = `faq-panel-${item.id}`;
@@ -70,14 +70,14 @@ export function GuideFaq() {
               }
               className="flex min-h-[54px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--panel)]"
             >
-              <span className="font-sans text-sm font-medium text-[var(--ink)] sm:text-base">
+              <span className="font-sans text-sm font-semibold text-[var(--ink)] sm:text-base">
                 {item.question}
               </span>
               <span
                 aria-hidden="true"
-                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border font-mono text-xs font-semibold transition-colors ${
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[2px] border font-mono text-xs font-semibold transition-colors ${
                   isOpen
-                    ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
+                    ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                     : "border-[var(--rule-strong)] bg-[var(--paper)] text-[var(--ink)]"
                 }`}
               >

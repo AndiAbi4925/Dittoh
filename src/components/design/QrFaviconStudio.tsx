@@ -273,11 +273,11 @@ export function QrFaviconStudio() {
       description="Create scannable QR codes across 16 high-contrast visual presets with square, rounded, or dot modules, live contrast verification, and full PWA favicon packs."
     >
       <div className="space-y-6">
-        <div className="inline-flex rounded-full border border-[var(--rule)] bg-[var(--panel)] p-1">
+        <div className="inline-flex rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] p-1">
           <button
             type="button"
             onClick={() => setTab("qr")}
-            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
+            className={`rounded-[2px] px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "qr"
                 ? "bg-[var(--ink)] text-[var(--paper)]"
                 : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -288,7 +288,7 @@ export function QrFaviconStudio() {
           <button
             type="button"
             onClick={() => setTab("favicon")}
-            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
+            className={`rounded-[2px] px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "favicon"
                 ? "bg-[var(--ink)] text-[var(--paper)]"
                 : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -301,7 +301,7 @@ export function QrFaviconStudio() {
         {tab === "qr" ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left Inspector */}
-            <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-4">
+            <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-4">
               <div className="grid grid-cols-4 gap-1">
                 {(
                   [
@@ -315,7 +315,7 @@ export function QrFaviconStudio() {
                     key={m.id}
                     type="button"
                     onClick={() => setPayloadMode(m.id)}
-                    className={`rounded-[6px] border py-1.5 font-mono text-[11px] transition-colors ${
+                    className={`rounded-[2px] border py-1.5 font-mono text-[11px] transition-colors ${
                       payloadMode === m.id
                         ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -332,7 +332,7 @@ export function QrFaviconStudio() {
                   value={urlText}
                   onChange={(e) => setUrlText(e.target.value)}
                   placeholder="https://dittoh.vercel.app"
-                  className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]"
+                  className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]"
                 />
               )}
 
@@ -343,21 +343,21 @@ export function QrFaviconStudio() {
                     value={wifiSsid}
                     onChange={(e) => setWifiSsid(e.target.value)}
                     placeholder="Wi-Fi SSID"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="text"
                     value={wifiPass}
                     onChange={(e) => setWifiPass(e.target.value)}
                     placeholder="Password"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <select
                     value={wifiSec}
                     onChange={(e) =>
                       setWifiSec(e.target.value as "WPA" | "WEP" | "nopass")
                     }
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   >
                     <option value="WPA">WPA / WPA2 / WPA3</option>
                     <option value="WEP">WEP</option>
@@ -373,14 +373,14 @@ export function QrFaviconStudio() {
                     value={emailTo}
                     onChange={(e) => setEmailTo(e.target.value)}
                     placeholder="Recipient email"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="text"
                     value={emailSubj}
                     onChange={(e) => setEmailSubj(e.target.value)}
                     placeholder="Subject"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                 </div>
               )}
@@ -392,21 +392,21 @@ export function QrFaviconStudio() {
                     value={vcardName}
                     onChange={(e) => setVcardName(e.target.value)}
                     placeholder="Full Name"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="tel"
                     value={vcardPhone}
                     onChange={(e) => setVcardPhone(e.target.value)}
                     placeholder="Phone"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                   <input
                     type="email"
                     value={vcardEmail}
                     onChange={(e) => setVcardEmail(e.target.value)}
                     placeholder="Email"
-                    className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
+                    className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] px-3 py-2 text-[var(--ink)]"
                   />
                 </div>
               )}
@@ -429,7 +429,7 @@ export function QrFaviconStudio() {
                               moduleShape: shape,
                             }))
                           }
-                          className={`rounded-[6px] border py-1 font-mono text-[10px] capitalize ${
+                          className={`rounded-[2px] border py-1 font-mono text-[10px] capitalize ${
                             styleConfig.moduleShape === shape
                               ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                               : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -457,7 +457,7 @@ export function QrFaviconStudio() {
                             eyeShape: eye,
                           }))
                         }
-                        className={`rounded-[6px] border py-1 font-mono text-[10px] capitalize ${
+                        className={`rounded-[2px] border py-1 font-mono text-[10px] capitalize ${
                           styleConfig.eyeShape === eye
                             ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                             : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -484,7 +484,7 @@ export function QrFaviconStudio() {
                           fgHex: e.target.value,
                         }))
                       }
-                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                      className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
                     />
                   </label>
                   <label className="flex flex-col gap-1">
@@ -498,7 +498,7 @@ export function QrFaviconStudio() {
                           eyeAccentHex: e.target.value,
                         }))
                       }
-                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                      className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
                     />
                   </label>
                   <label className="flex flex-col gap-1">
@@ -512,7 +512,7 @@ export function QrFaviconStudio() {
                           bgHex: e.target.value,
                         }))
                       }
-                      className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                      className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
                     />
                   </label>
                 </div>
@@ -546,7 +546,7 @@ export function QrFaviconStudio() {
                       onClick={() =>
                         setStyleConfig((prev) => ({ ...prev, ecc: lvl }))
                       }
-                      className={`rounded-[6px] border px-2.5 py-1 text-[11px] ${
+                      className={`rounded-[2px] border px-2.5 py-1 text-[11px] ${
                         (logoBitmap ? "H" : styleConfig.ecc) === lvl
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -561,7 +561,7 @@ export function QrFaviconStudio() {
               <div className="flex items-center justify-between border-t border-[var(--rule)] pt-3 font-mono text-xs">
                 <span className="text-[var(--muted-ink)]">Center logo</span>
                 <div className="flex items-center gap-2">
-                  <label className="cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 text-[11px] hover:border-[var(--ink)]">
+                  <label className="cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 text-[11px] hover:border-[var(--ink)]">
                     <span>Upload PNG</span>
                     <input
                       type="file"
@@ -603,10 +603,10 @@ export function QrFaviconStudio() {
                 topActions={
                   <>
                     <span
-                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                      className={`whitespace-nowrap rounded-[2px] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
                         qrContrast >= 4.5
-                          ? "bg-[var(--op-green)] text-[#fbf8f3]"
-                          : "bg-[var(--highlight)] text-[#fbf8f3]"
+                          ? "bg-[var(--op-green)] text-[var(--pure-white)]"
+                          : "bg-[var(--highlight)] text-[var(--pure-white)]"
                       }`}
                     >
                       {qrContrast}:1 {qrContrast >= 4.5 ? "Pass" : "Low"}
@@ -676,11 +676,11 @@ export function QrFaviconStudio() {
                   </div>
                 }
               >
-                <div className="flex justify-center rounded-[10px] border border-[var(--rule)] bg-[var(--card)] p-6">
+                <div className="flex justify-center rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-6">
                   <canvas
                     ref={qrCanvasRef}
                     data-theme-preserve="true"
-                    className="h-64 w-64 rounded-[8px] border border-[var(--rule)] shadow-[0_6px_18px_rgba(31,26,20,0.08)]"
+                    className="h-64 w-64 rounded-[4px] border border-[var(--rule)] shadow-[0_6px_18px_rgba(31,26,20,0.08)]"
                   />
                 </div>
               </StudioPlateFrame>
@@ -712,7 +712,7 @@ export function QrFaviconStudio() {
             />
 
             {faviconPreviews.length > 0 && (
-              <div className="space-y-5 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-5">
+              <div className="space-y-5 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-mono text-xs font-medium uppercase text-[var(--ink)]">
                     Generated 6 Sizes + manifest.webmanifest
@@ -720,7 +720,7 @@ export function QrFaviconStudio() {
                   <button
                     type="button"
                     onClick={() => void handleDownloadFaviconZip()}
-                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-mono text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
+                    className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-mono text-xs font-semibold text-[var(--pure-white)] hover:opacity-90"
                   >
                     Download Complete ZIP Bundle
                   </button>
@@ -730,7 +730,7 @@ export function QrFaviconStudio() {
                   {faviconPreviews.map((item) => (
                     <div
                       key={item.size}
-                      className="flex flex-col items-center gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--panel)] p-3"
+                      className="flex flex-col items-center gap-2 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-3"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -760,7 +760,7 @@ export function QrFaviconStudio() {
                       {copiedHtml ? "Copied" : "Copy HTML"}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto rounded-[8px] border border-[var(--rule)] bg-[var(--panel)] p-3 font-mono text-[11px] text-[var(--ink)]">
+                  <pre className="overflow-x-auto rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-3 font-mono text-[11px] text-[var(--ink)]">
                     {htmlSnippet}
                   </pre>
                 </div>

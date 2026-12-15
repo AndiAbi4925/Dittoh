@@ -298,7 +298,7 @@ export function SvgVectorizerStudio() {
             ]}
           />
 
-          <div className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+          <div className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
             <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
               Output Options
             </span>
@@ -336,7 +336,7 @@ export function SvgVectorizerStudio() {
                   {traced.paletteHex.map((hex) => (
                     <span
                       key={hex}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-[10.5px] uppercase text-[var(--ink)]"
+                      className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-[10.5px] uppercase text-[var(--ink)]"
                     >
                       <span
                         data-theme-preserve="true"
@@ -400,7 +400,7 @@ export function SvgVectorizerStudio() {
                     type="button"
                     disabled={!traced || isExportingPng}
                     onClick={() => void handleDownloadPng()}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
+                    className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-50"
                   >
                     {isExportingPng ? "Rendering..." : `Export ${exportQuality} PNG`}
                   </button>
@@ -414,7 +414,7 @@ export function SvgVectorizerStudio() {
               </div>
             }
           >
-            <div className="flex min-h-[380px] items-center justify-center overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[var(--subtle)] p-4">
+            <div className="flex min-h-[380px] items-center justify-center overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--subtle)] p-4">
               {traced ? (
                 <div className="mx-auto w-full max-w-[620px]">
                   <svg
@@ -423,7 +423,7 @@ export function SvgVectorizerStudio() {
                     role="img"
                     aria-label={`Vector SVG trace of ${sourceName}`}
                     data-theme-preserve="true"
-                    className="h-auto w-full rounded-[6px] border border-[var(--rule)]"
+                    className="h-auto w-full rounded-[2px] border border-[var(--rule)]"
                   >
                     {traced.bgHex && (
                       <rect

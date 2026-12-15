@@ -678,7 +678,7 @@ export function VideoCaptionsStudio() {
           </div>
 
           {videoUrl && (
-            <div className="space-y-3 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+            <div className="space-y-3 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
                   Live Kinetic Preview · {currentTime.toFixed(1)}s
@@ -692,7 +692,7 @@ export function VideoCaptionsStudio() {
               </div>
               <div
                 data-theme-preserve="true"
-                className="relative overflow-hidden rounded-[8px] bg-[#000000]"
+                className="relative overflow-hidden rounded-[4px] bg-[#000000]"
               >
                 <video
                   ref={videoRef}
@@ -731,7 +731,7 @@ export function VideoCaptionsStudio() {
           />
 
           {/* Style Controls */}
-          <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-5">
+          <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-5">
             <span className="block font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink)]">
               Caption Tuning &amp; Burn-In Export
             </span>
@@ -744,7 +744,7 @@ export function VideoCaptionsStudio() {
                   onClick={() =>
                     setStyle((prev) => ({ ...prev, preset: preset.id }))
                   }
-                  className={`rounded-[6px] border px-2 py-2 font-mono text-[10px] transition-colors ${
+                  className={`rounded-[2px] border px-2 py-2 font-mono text-[10px] transition-colors ${
                     style.preset === preset.id
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -769,7 +769,7 @@ export function VideoCaptionsStudio() {
                         onClick={() =>
                           setStyle((prev) => ({ ...prev, position: pos }))
                         }
-                        className={`rounded-[6px] border py-1.5 font-mono text-[10px] capitalize ${
+                        className={`rounded-[2px] border py-1.5 font-mono text-[10px] capitalize ${
                           style.position === pos
                             ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                             : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -850,7 +850,7 @@ export function VideoCaptionsStudio() {
                 <button
                   type="button"
                   onClick={() => abortRef.current?.abort()}
-                  className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-mono text-xs text-[#fbf8f3]"
+                  className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-mono text-xs text-[var(--pure-white)]"
                 >
                   Cancel MP4 Burn
                 </button>
@@ -877,7 +877,7 @@ export function VideoCaptionsStudio() {
                   onChange={(e) =>
                     setBurnFps(Number(e.target.value) === 24 ? 24 : 15)
                   }
-                  className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[11px] text-[var(--ink)]"
+                  className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[11px] text-[var(--ink)]"
                 >
                   <option value={15}>15 FPS (Fast)</option>
                   <option value={24}>24 FPS (Smooth)</option>
@@ -888,7 +888,7 @@ export function VideoCaptionsStudio() {
                     type="button"
                     disabled={cues.length === 0}
                     onClick={() => exportTextSubtitles(fmt)}
-                    className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[10.5px] uppercase text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
+                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-3 py-1 font-mono text-[10.5px] uppercase text-[var(--ink)] hover:border-[var(--ink)] disabled:opacity-40"
                   >
                     .{fmt}
                   </button>
@@ -897,12 +897,12 @@ export function VideoCaptionsStudio() {
             </div>
 
             {statusText && (
-              <p className="rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]">
+              <p className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--ink)]">
                 {statusText}
               </p>
             )}
             {error && (
-              <p className="rounded-[8px] border border-[var(--highlight)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--highlight)]">
+              <p className="rounded-[4px] border border-[var(--highlight)] bg-[var(--card)] p-2.5 font-mono text-xs text-[var(--highlight)]">
                 {error}
               </p>
             )}

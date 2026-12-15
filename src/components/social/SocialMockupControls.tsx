@@ -50,7 +50,7 @@ const BACKDROPS: ReadonlyArray<{ id: SocialBackdropMode; label: string }> = [
 ];
 
 const INPUT_CLASS =
-  "w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]";
+  "w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]";
 
 export function SocialMockupControls({
   config,
@@ -65,7 +65,7 @@ export function SocialMockupControls({
     config.kind === "follow-pill" ||
     config.kind === "rating-card";
   return (
-    <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="space-y-2">
         <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Overlay Card Type
@@ -79,7 +79,7 @@ export function SocialMockupControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ kind: item.id })}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-[2px] border px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -106,7 +106,7 @@ export function SocialMockupControls({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onPatch({ theme: theme.id })}
-                  className={`rounded-[8px] border px-2 py-1.5 font-mono text-[10.5px] font-medium transition-colors ${
+                  className={`rounded-[4px] border px-2 py-1.5 font-mono text-[10.5px] font-medium transition-colors ${
                     active
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -132,7 +132,7 @@ export function SocialMockupControls({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onPatch({ motionStyle: m.id })}
-                  className={`rounded-[8px] border px-1.5 py-1.5 font-mono text-[10px] font-medium transition-colors ${
+                  className={`rounded-[4px] border px-1.5 py-1.5 font-mono text-[10px] font-medium transition-colors ${
                     active
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -160,7 +160,7 @@ export function SocialMockupControls({
                   type="button"
                   aria-pressed={config.widgetSize === sz}
                   onClick={() => onPatch({ widgetSize: sz })}
-                  className={`rounded-[8px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold ${
+                  className={`rounded-[4px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold ${
                     config.widgetSize === sz
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)]"
@@ -282,7 +282,7 @@ export function SocialMockupControls({
                   type="button"
                   aria-pressed={config.bubblePlatform === plat}
                   onClick={() => onPatch({ bubblePlatform: plat })}
-                  className={`rounded-[8px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold ${
+                  className={`rounded-[4px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold ${
                     config.bubblePlatform === plat
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)]"
@@ -292,7 +292,7 @@ export function SocialMockupControls({
                 </button>
               ))}
             </div>
-            <label className="flex cursor-pointer items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1.5 text-xs">
+            <label className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1.5 text-xs">
               <span>Incoming bubble (left tail)</span>
               <input
                 type="checkbox"
@@ -379,7 +379,7 @@ export function SocialMockupControls({
                     type="button"
                     aria-pressed={config.ratingScore === score}
                     onClick={() => onPatch({ ratingScore: score })}
-                    className={`h-7 w-7 rounded-[6px] border font-mono text-xs font-bold ${
+                    className={`h-7 w-7 rounded-[2px] border font-mono text-xs font-bold ${
                       config.ratingScore === score
                         ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                         : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)]"
@@ -506,7 +506,7 @@ export function SocialMockupControls({
               />
             );
           })}
-          <label className="inline-flex h-7 cursor-pointer items-center rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2 font-mono text-[10px] text-[var(--ink)]">
+          <label className="inline-flex h-7 cursor-pointer items-center rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 font-mono text-[10px] text-[var(--ink)]">
             <input
               type="color"
               aria-label="Custom accent color"
@@ -519,7 +519,7 @@ export function SocialMockupControls({
         </div>
 
         {supportsAvatar && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink)]">
               <input
                 type="checkbox"
@@ -546,7 +546,7 @@ export function SocialMockupControls({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                className="rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
               >
                 {hasAvatar ? "Replace Avatar" : "Avatar Photo"}
               </button>
@@ -554,7 +554,7 @@ export function SocialMockupControls({
                 <button
                   type="button"
                   onClick={onClearAvatar}
-                  className="rounded-full border border-[var(--rule)] px-2 py-1 font-mono text-[10px] text-[var(--muted-ink)] hover:text-[var(--ink)]"
+                  className="rounded-[2px] border border-[var(--rule)] px-2 py-1 font-mono text-[10px] text-[var(--muted-ink)] hover:text-[var(--ink)]"
                 >
                   Clear
                 </button>
@@ -577,7 +577,7 @@ export function SocialMockupControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ backdrop: b.id })}
-                className={`rounded-full border px-2 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+                className={`rounded-[2px] border px-2 py-1 font-mono text-[10.5px] font-medium transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"

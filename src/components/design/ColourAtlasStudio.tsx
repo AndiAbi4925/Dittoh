@@ -186,7 +186,7 @@ export function ColourAtlasStudio() {
           >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-4">
-                <label className="relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[8px] border border-[var(--rule-strong)]">
+                <label className="relative h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-[4px] border border-[var(--rule-strong)]">
                   <span
                     data-theme-preserve="true"
                     className="block h-full w-full"
@@ -212,7 +212,7 @@ export function ColourAtlasStudio() {
                         const norm = normalizeHex(e.target.value);
                         if (norm) setHex(norm);
                       }}
-                      className="w-32 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--paper)] px-3 py-2 font-mono text-sm uppercase text-[var(--ink)]"
+                      className="w-32 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--paper)] px-3 py-2 font-mono text-sm uppercase text-[var(--ink)]"
                     />
                     {STARTER_SWATCHES.map((preset) => (
                       <button
@@ -222,7 +222,7 @@ export function ColourAtlasStudio() {
                         onClick={() => selectHex(preset)}
                         data-theme-preserve="true"
                         style={{ backgroundColor: preset }}
-                        className="h-7 w-7 rounded-[6px] border border-[var(--rule-strong)]"
+                        className="h-7 w-7 rounded-[2px] border border-[var(--rule-strong)]"
                       />
                     ))}
                   </div>
@@ -244,7 +244,7 @@ export function ColourAtlasStudio() {
                     key={entry.label}
                     type="button"
                     onClick={() => copyText(entry.value, entry.label)}
-                    className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-left font-mono text-xs transition-colors hover:border-[var(--ink)] hover:bg-[var(--card)]"
+                    className="flex items-center justify-between gap-2 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-left font-mono text-xs transition-colors hover:border-[var(--ink)] hover:bg-[var(--card)]"
                   >
                     <span className="text-[10.5px] font-medium uppercase text-[var(--muted-ink)]">
                       {entry.label}
@@ -260,7 +260,7 @@ export function ColourAtlasStudio() {
                 <div
                   data-theme-preserve="true"
                   style={{ backgroundColor: "#fbf8f3", color: report.hex }}
-                  className="flex items-center justify-between rounded-[8px] border border-[var(--rule)] p-3"
+                  className="flex items-center justify-between rounded-[4px] border border-[var(--rule)] p-3"
                 >
                   <span className="font-bold">On Paper</span>
                   <span>
@@ -271,7 +271,7 @@ export function ColourAtlasStudio() {
                 <div
                   data-theme-preserve="true"
                   style={{ backgroundColor: "#1f1a14", color: report.hex }}
-                  className="flex items-center justify-between rounded-[8px] border border-[var(--rule-strong)] p-3"
+                  className="flex items-center justify-between rounded-[4px] border border-[var(--rule-strong)] p-3"
                 >
                   <span className="font-bold">On Ink</span>
                   <span>
@@ -284,7 +284,7 @@ export function ColourAtlasStudio() {
               {pdfNotice && (
                 <p
                   role="status"
-                  className="rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink)]"
+                  className="rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 font-mono text-[11px] font-medium text-[var(--ink)]"
                 >
                   {pdfNotice}
                 </p>
@@ -293,7 +293,7 @@ export function ColourAtlasStudio() {
           </StudioPlateFrame>
 
           {/* Image Palette Extractor */}
-          <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5 lg:col-span-5">
+          <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-5 lg:col-span-5">
             <span className="block font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
               Extract Palette from Photo
             </span>
@@ -311,7 +311,7 @@ export function ColourAtlasStudio() {
                     key={swatch}
                     type="button"
                     onClick={() => selectHex(swatch)}
-                    className="flex flex-col overflow-hidden rounded-[8px] border border-[var(--rule-strong)] text-left"
+                    className="flex flex-col overflow-hidden rounded-[4px] border border-[var(--rule-strong)] text-left"
                   >
                     <span
                       data-theme-preserve="true"
@@ -329,7 +329,7 @@ export function ColourAtlasStudio() {
         </div>
 
         {/* OKLCH Harmonies */}
-        <section className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
+        <section className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
               OKLCH Colour Harmonies
@@ -340,7 +340,7 @@ export function ColourAtlasStudio() {
                   key={opt.id}
                   type="button"
                   onClick={() => setScheme(opt.id)}
-                  className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                     scheme === opt.id
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -358,7 +358,7 @@ export function ColourAtlasStudio() {
                 key={`${swatch}-${idx}`}
                 type="button"
                 onClick={() => copyText(swatch, `harm-${idx}`)}
-                className="overflow-hidden rounded-[8px] border border-[var(--rule-strong)] text-left transition-colors hover:border-[var(--ink)]"
+                className="overflow-hidden rounded-[4px] border border-[var(--rule-strong)] text-left transition-colors hover:border-[var(--ink)]"
               >
                 <span
                   data-theme-preserve="true"
@@ -377,7 +377,7 @@ export function ColourAtlasStudio() {
         </section>
 
         {/* Tailwind 50-950 Scale */}
-        <section className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
+        <section className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
               Tailwind v4 Scale (50-950 in OKLCH)
@@ -397,7 +397,7 @@ export function ColourAtlasStudio() {
                 key={entry.step}
                 type="button"
                 onClick={() => copyText(entry.hex, `tw-${entry.step}`)}
-                className="overflow-hidden rounded-[8px] border border-[var(--rule)] text-left transition-colors hover:border-[var(--ink)]"
+                className="overflow-hidden rounded-[4px] border border-[var(--rule)] text-left transition-colors hover:border-[var(--ink)]"
               >
                 <span
                   data-theme-preserve="true"
@@ -416,7 +416,7 @@ export function ColourAtlasStudio() {
         </section>
 
         {/* WCAG Contrast Matrix */}
-        <section className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-5">
+        <section className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-5">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink)]">
             WCAG 2.1 Contrast Matrix (Text / Background Pairs)
           </h2>

@@ -262,7 +262,7 @@ export function ChatStoryStudio() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-6">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] px-3 py-2.5">
             <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--quiet-ink)]">
               Starter Stories
             </span>
@@ -280,7 +280,7 @@ export function ChatStoryStudio() {
                   });
                   setStatusMessage(`Loaded "${script.label}" starter script.`);
                 }}
-                className="rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                className="rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
               >
                 {script.label}
               </button>
@@ -368,7 +368,7 @@ export function ChatStoryStudio() {
                     setScrubMs(0);
                     setIsPlaying(true);
                   }}
-                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
+                  className="dittoh-btn rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] hover:border-[var(--ink)]"
                 >
                   Replay 0.0s
                 </button>
@@ -406,7 +406,7 @@ export function ChatStoryStudio() {
                     type="button"
                     disabled={isRecording}
                     onClick={() => void handleRecordStoryVideo()}
-                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--ink)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--ink)] px-4 py-2 font-mono text-[11px] font-semibold text-[var(--paper)] transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     {isRecording ? "Recording Story..." : "Export Story WebM"}
                   </button>
@@ -418,7 +418,7 @@ export function ChatStoryStudio() {
               </div>
             }
           >
-            <div className="relative mx-auto flex max-w-[400px] items-center justify-center overflow-hidden rounded-[16px] border border-[var(--rule-strong)] bg-[var(--subtle)] shadow-[0_12px_32px_rgba(31,26,20,0.14)]">
+            <div className="relative mx-auto flex max-w-[400px] items-center justify-center overflow-hidden rounded-[4px] border border-[var(--rule-strong)] bg-[var(--subtle)] shadow-[0_12px_32px_rgba(31,26,20,0.14)]">
               <canvas
                 ref={previewCanvasRef}
                 className="h-auto max-h-[600px] w-full object-contain"

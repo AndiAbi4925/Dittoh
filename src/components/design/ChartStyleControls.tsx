@@ -21,14 +21,14 @@ const ASPECTS: ReadonlyArray<{ id: ChartAspectId; label: string; note: string }>
   ];
 
 const INPUT_CLASS =
-  "w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]";
+  "w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[var(--ink)]";
 
 export function ChartStyleControls({
   config,
   onPatch,
 }: ChartStyleControlsProps) {
   return (
-    <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="space-y-2">
         <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Chart Visualization (8 types)
@@ -42,7 +42,7 @@ export function ChartStyleControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ kind: opt.id })}
-                className={`rounded-[8px] border px-2 py-1.5 text-center transition-colors ${
+                className={`rounded-[4px] border px-2 py-1.5 text-center transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -73,7 +73,7 @@ export function ChartStyleControls({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onPatch({ theme: tid })}
-                  className={`flex items-center gap-1.5 rounded-[8px] border px-2 py-1.5 font-mono text-[10.5px] font-medium transition-colors ${
+                  className={`flex items-center gap-1.5 rounded-[4px] border px-2 py-1.5 font-mono text-[10.5px] font-medium transition-colors ${
                     active
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -105,7 +105,7 @@ export function ChartStyleControls({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onPatch({ aspect: asp.id })}
-                  className={`rounded-[8px] border px-1.5 py-1.5 text-center transition-colors ${
+                  className={`rounded-[4px] border px-1.5 py-1.5 text-center transition-colors ${
                     active
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -191,7 +191,7 @@ export function ChartStyleControls({
         ).map((item) => (
           <label
             key={item.key}
-            className="flex cursor-pointer items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1.5 text-[10.5px] font-medium text-[var(--ink)]"
+            className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1.5 text-[10.5px] font-medium text-[var(--ink)]"
           >
             <span>{item.label}</span>
             <input

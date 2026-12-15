@@ -6,7 +6,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
   return (
     <div
       data-theme-preserve="true"
-      className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-[8px] border border-[var(--rule)] p-4 transition-transform duration-200 group-hover:scale-[1.015]"
+      className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-[2px] border border-[var(--rule)] p-4 transition-transform duration-200 group-hover:scale-[1.015]"
       style={{ backgroundColor: bgHex, color: fgHex }}
     >
       {previewKind === "widget" && (
@@ -409,7 +409,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
       )}
 
       {recipe.animated && (
-        <span className="dittoh-fade-group absolute right-2 top-2 whitespace-nowrap rounded-full bg-[#1f1a14]/70 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#fbf8f3] backdrop-blur-sm">
+        <span className="dittoh-fade-group absolute right-2 top-2 whitespace-nowrap rounded-[2px] bg-[#18191b]/80 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--pure-white)] backdrop-blur-sm">
           Motion
         </span>
       )}

@@ -111,7 +111,7 @@ export function RecipeShareControl<T>({
         <div
           role="dialog"
           aria-label="Shareable link and .dittoh recipe actions"
-          className={`dittoh-fade-group dittoh-shadow-md absolute top-full z-40 mt-2 w-60 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--card)] p-2.5 text-left ${
+          className={`dittoh-fade-group dittoh-shadow-md absolute top-full z-40 mt-2 w-60 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-2.5 text-left ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -122,7 +122,7 @@ export function RecipeShareControl<T>({
             <button
               type="button"
               onClick={() => void handleCopyLink()}
-              className="flex w-full items-center justify-between whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--highlight)] hover:text-[var(--highlight)]"
+              className="flex w-full items-center justify-between whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--highlight)] hover:text-[var(--highlight)]"
             >
               <span>Copy Share Link</span>
               <span className="font-mono text-[10px] text-[var(--muted-ink)]">
@@ -132,7 +132,7 @@ export function RecipeShareControl<T>({
             <button
               type="button"
               onClick={handleSaveFile}
-              className="flex w-full items-center justify-between whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              className="flex w-full items-center justify-between whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
             >
               <span>Save Recipe File</span>
               <span className="font-mono text-[10px] text-[var(--muted-ink)]">
@@ -142,7 +142,7 @@ export function RecipeShareControl<T>({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex w-full items-center justify-between whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+              className="flex w-full items-center justify-between whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-2 font-sans text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
             >
               <span>Load Recipe File</span>
               <span className="font-mono text-[10px] text-[var(--muted-ink)]">

@@ -150,7 +150,7 @@ function MediaFetchInner() {
                   Explicit Network-Assist Tool
                 </p>
                 <p className="text-[#525252]">
-                  Unlike Dittoh&apos;s offline local studios, fetching a remote
+                  Unlike Dittoh&apos;s zero-upload local studios, fetching a remote
                   social link requires an outbound network call to an isolated
                   media worker. Dittoh never logs URLs and never stores media on
                   disk.
@@ -450,14 +450,14 @@ function MediaFetchInner() {
             </h2>
             <p className="text-xs leading-relaxed text-[#525252]">
               Once saved to your device, drop your MP4 or MP3 straight into
-              Dittoh&apos;s 100% offline local studios:
+              Dittoh&apos;s 100% local studios:
             </p>
             <div className="grid grid-cols-1 gap-2">
               {[
                 {
                   href: "/studio/video/captions",
                   title: "Video Captions & Burn-In",
-                  sub: "Auto-time subtitles and burn kinetic captions offline",
+                  sub: "Auto-time subtitles and burn kinetic captions locally",
                 },
                 {
                   href: "/studio/video/compress",

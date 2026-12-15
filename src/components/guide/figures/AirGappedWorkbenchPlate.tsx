@@ -63,8 +63,8 @@ export function AirGappedWorkbenchPlate() {
       }
       writeReadout(
         clamped > 0.5
-          ? "air-gapped · 0 KB uploaded · offline ready"
-          : "online · 0 KB uploaded · local RAM"
+          ? "air-gapped / 0 KB uploaded / local ready"
+          : "online / 0 KB uploaded / local RAM"
       );
     },
     [sheetLiftVec, slideVec, writeReadout]
@@ -108,8 +108,8 @@ export function AirGappedWorkbenchPlate() {
       hint="Click or press Space to flip air-gap switch"
       readout={
         airGapped
-          ? "air-gapped · 0 KB uploaded · offline ready"
-          : "online · 0 KB uploaded · local RAM"
+          ? "air-gapped / 0 KB uploaded / local ready"
+          : "online / 0 KB uploaded / local RAM"
       }
       keys={[
         { mark: "lit", label: "Active local engine (WASM / ONNX)" },
@@ -128,7 +128,7 @@ export function AirGappedWorkbenchPlate() {
           </button>
           <Link
             href="/studio/docs/to-markdown"
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             Test File to MD
           </Link>
@@ -151,7 +151,7 @@ export function AirGappedWorkbenchPlate() {
             toggleAirGap();
           }
         }}
-        className="mx-auto max-w-[740px] cursor-pointer rounded-[8px]"
+        className="mx-auto max-w-[740px] cursor-pointer rounded-[4px]"
       >
         <svg
           className="iso-svg"

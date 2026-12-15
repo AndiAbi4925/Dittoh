@@ -591,7 +591,7 @@ export function StickerCutterStudio() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                  className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                 >
                   Upload Image
                 </button>
@@ -599,7 +599,7 @@ export function StickerCutterStudio() {
                   type="button"
                   disabled={isBatching}
                   onClick={() => batchInputRef.current?.click()}
-                  className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+                  className="dittoh-btn rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
                 >
                   {isBatching ? "Batching ZIP..." : "Batch Cut ZIP"}
                 </button>
@@ -609,14 +609,14 @@ export function StickerCutterStudio() {
                       type="button"
                       disabled={isRemovingBg}
                       onClick={() => void handleRemoveBackground()}
-                      className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-3 py-1 font-sans text-xs font-semibold text-[var(--highlight)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-3 py-1 font-sans text-xs font-semibold text-[var(--highlight)] transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       {isRemovingBg ? "Cutting out..." : "AI Remove BG"}
                     </button>
                     <button
                       type="button"
                       onClick={resetToStarter}
-                      className="dittoh-btn rounded-full border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                      className="dittoh-btn rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 font-mono text-[10.5px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                     >
                       Use Starter
                     </button>
@@ -650,7 +650,7 @@ export function StickerCutterStudio() {
                     type="button"
                     disabled={isRecording}
                     onClick={() => void handleRecordDropVideo()}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
+                    className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)] disabled:opacity-50"
                   >
                     {isRecording ? "Recording..." : "Export WebM"}
                   </button>
@@ -687,7 +687,7 @@ export function StickerCutterStudio() {
               }}
             />
 
-            <div className="relative mx-auto flex aspect-square max-w-[560px] items-center justify-center overflow-hidden rounded-[10px] border border-[var(--rule)]">
+            <div className="relative mx-auto flex aspect-square max-w-[560px] items-center justify-center overflow-hidden rounded-[4px] border border-[var(--rule)]">
               <canvas
                 ref={previewCanvasRef}
                 className="h-full w-full object-contain"

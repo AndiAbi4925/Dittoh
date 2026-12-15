@@ -69,7 +69,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
   };
 
   return (
-    <div className="space-y-3 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Dataset Rows ({config.rows.length} / 12)
@@ -78,7 +78,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
           <button
             type="button"
             onClick={handleOpenPaste}
-            className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+            className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
           >
             {pasteOpen ? "Close CSV/JSON" : "Paste CSV/JSON"}
           </button>
@@ -86,7 +86,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
             type="button"
             disabled={config.rows.length >= 12}
             onClick={addRow}
-            className="rounded-full border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
+            className="rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--highlight)] hover:opacity-90 disabled:opacity-40"
           >
             + Add Row
           </button>
@@ -111,7 +111,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                 rows: ds.rows.map((r) => ({ ...r })),
               })
             }
-            className="rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+            className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-0.5 font-mono text-[10px] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
           >
             {ds.label}
           </button>
@@ -119,7 +119,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
       </div>
 
       {pasteOpen && (
-        <div className="space-y-2 rounded-[10px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
+        <div className="space-y-2 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--panel)] p-3">
           <p className="font-mono text-[10px] text-[var(--muted-ink)]">
             Paste CSV (Label, Value, Optional Series 2) or JSON array:
           </p>
@@ -128,7 +128,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
             value={pasteRaw}
             onChange={(e) => setPasteRaw(e.target.value)}
             placeholder={"Jan, 14, 4\nFeb, 21, 7\nMar, 34, 11"}
-            className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+            className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
           />
           {pasteNotice && (
             <p className="font-mono text-[10px] text-[var(--highlight)]">
@@ -139,14 +139,14 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
             <button
               type="button"
               onClick={() => setPasteOpen(false)}
-              className="rounded-full border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
+              className="rounded-[2px] border border-[var(--rule)] px-3 py-1 font-mono text-[10px] text-[var(--muted-ink)]"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleApplyPaste}
-              className="rounded-full bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[#fbf8f3]"
+              className="rounded-[2px] bg-[var(--highlight)] px-3.5 py-1 font-mono text-[10px] font-semibold text-[var(--pure-white)]"
             >
               Import Data
             </button>
@@ -199,7 +199,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                   aria-label={`Row ${idx + 1} label`}
                   value={row.label}
                   onChange={(e) => updateRow(idx, { label: e.target.value })}
-                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                  className="w-full rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                 />
                 <input
                   type="number"
@@ -210,7 +210,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                   onChange={(e) =>
                     updateRow(idx, { value: Math.max(0, Number(e.target.value) || 0) })
                   }
-                  className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                  className="w-full rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                 />
                 {showSecondary && (
                   <input
@@ -224,7 +224,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                         secondaryValue: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                    className="w-full rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
                   />
                 )}
                 <button
@@ -232,7 +232,7 @@ export function ChartDataEditor({ config, onPatch }: ChartDataEditorProps) {
                   disabled={config.rows.length <= 2}
                   aria-label={`Delete row ${idx + 1}`}
                   onClick={() => removeRow(idx)}
-                  className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] py-1 font-mono text-[10px] text-[var(--highlight)] disabled:opacity-35"
+                  className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] py-1 font-mono text-[10px] text-[var(--highlight)] disabled:opacity-35"
                 >
                   Del
                 </button>

@@ -796,7 +796,7 @@ export function VideoAsciiWorkspace({
                 ]}
               />
 
-              <div className="rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+              <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
                 <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-3">
                   <p className="text-sm font-medium text-[#000000]">
                     Clip settings

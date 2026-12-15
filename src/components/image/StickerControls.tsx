@@ -36,7 +36,7 @@ const BACKDROPS: ReadonlyArray<{
 
 export function StickerControls({ config, onPatch }: StickerControlsProps) {
   return (
-    <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--card)] p-4">
+    <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-4">
       <div className="space-y-2">
         <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--quiet-ink)]">
           Cut Mode
@@ -51,7 +51,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 aria-pressed={active}
                 title={m.note}
                 onClick={() => onPatch({ mode: m.id })}
-                className={`rounded-[8px] border px-2.5 py-2 text-center transition-colors ${
+                className={`rounded-[4px] border px-2.5 py-2 text-center transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -85,7 +85,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => onPatch({ shape: shape.id })}
-                  className={`rounded-[8px] border px-2 py-1.5 text-center transition-colors ${
+                  className={`rounded-[4px] border px-2 py-1.5 text-center transition-colors ${
                     active
                       ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -120,7 +120,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 value={config.stampTitle}
                 onChange={(e) => onPatch({ stampTitle: e.target.value })}
                 placeholder="DITTOH POST"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
             </label>
             <label className="block space-y-1">
@@ -133,7 +133,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 value={config.stampValue}
                 onChange={(e) => onPatch({ stampValue: e.target.value })}
                 placeholder="042"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
+                className="w-full rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)] focus:border-[var(--ink)]"
               />
             </label>
           </div>
@@ -162,7 +162,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
               className="w-full accent-[var(--highlight)]"
             />
           </div>
-          <label className="flex cursor-pointer items-center justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
+          <label className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2">
             <span className="text-xs font-medium text-[var(--ink)]">
               Include ink postmark stamp
             </span>
@@ -190,7 +190,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 aria-pressed={active}
                 title={fin.tagline}
                 onClick={() => onPatch({ finish: fin.id })}
-                className={`rounded-[8px] border px-2.5 py-2 text-left transition-colors ${
+                className={`rounded-[4px] border px-2.5 py-2 text-left transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -243,7 +243,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
           })}
           <label
             title="Custom border hex"
-            className="inline-flex h-7 cursor-pointer items-center rounded-full border border-[var(--rule)] bg-[var(--paper)] px-2 font-mono text-[10px] text-[var(--ink)]"
+            className="inline-flex h-7 cursor-pointer items-center rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 font-mono text-[10px] text-[var(--ink)]"
           >
             <input
               type="color"
@@ -270,7 +270,7 @@ export function StickerControls({ config, onPatch }: StickerControlsProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => onPatch({ previewBackdrop: b.id })}
-                className={`rounded-full border px-2 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+                className={`rounded-[2px] border px-2 py-1 font-mono text-[10.5px] font-medium transition-colors ${
                   active
                     ? "border-[var(--highlight)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--ink)]"

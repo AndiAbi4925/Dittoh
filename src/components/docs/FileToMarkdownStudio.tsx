@@ -419,12 +419,12 @@ export function FileToMarkdownStudio() {
       html: {
         name: "release-notes.html",
         type: "text/html",
-        body: `<h1>Dittoh Creative Suite</h1><p>Convert <strong>14 file formats</strong> into clean <em>Markdown</em> right in your browser.</p><ul><li>Zero server uploads</li><li>Full offline support</li></ul><table><tr><th>Format</th><th>Output</th></tr><tr><td>DOCX / PDF</td><td>Headings + Tables</td></tr><tr><td>CSV / XLSX</td><td>GFM Tables</td></tr></table>`,
+        body: `<h1>Dittoh Creative Suite</h1><p>Convert <strong>14 file formats</strong> into clean <em>Markdown</em> right in your browser.</p><ul><li>Zero server uploads</li><li>100% local processing</li></ul><table><tr><th>Format</th><th>Output</th></tr><tr><td>DOCX / PDF</td><td>Headings + Tables</td></tr><tr><td>CSV / XLSX</td><td>GFM Tables</td></tr></table>`,
       },
       csv: {
         name: "project-roadmap.csv",
         type: "text/csv",
-        body: `Milestone,Studio,Status,Offline Ready\nPhase 1,PDF Suite (7 tools),Live,Yes\nPhase 2,Video Captions & Audio,Live,Yes\nPhase 3,Colour Atlas & Zines,Live,Yes\nPhase 4,File to Markdown,Live,Yes`,
+        body: `Milestone,Studio,Status,Local Engine\nPhase 1,PDF Suite (7 tools),Live,Yes\nPhase 2,Video Captions & Audio,Live,Yes\nPhase 3,Colour Atlas & Zines,Live,Yes\nPhase 4,File to Markdown,Live,Yes`,
       },
       json: {
         name: "design-tokens.json",
@@ -471,7 +471,7 @@ export function FileToMarkdownStudio() {
                     .join(", ")}${sourceFiles.length > 3 ? ` +${sourceFiles.length - 3} more` : ""}`
                 : "Drop PDF, DOCX, PPTX, XLSX, EPUB, HTML, CSV, JSON, SRT, RTF, or EML files"
             }
-            hint="Single or batch conversion - stays strictly on your device and works offline"
+            hint="Single or batch conversion - stays strictly on your device with zero uploads"
             buttonLabel={sourceFiles.length > 0 ? "Choose New Files" : "Choose Files"}
             onFiles={handleFilesAdded}
           />

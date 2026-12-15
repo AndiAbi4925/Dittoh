@@ -301,7 +301,7 @@ export function HalftonePrintStudio() {
     >
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Controls chassis */}
-        <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-3">
+        <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-3">
           <div className="space-y-2">
             <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--muted-ink)]">
               Print FX Engine
@@ -321,7 +321,7 @@ export function HalftonePrintStudio() {
                   type="button"
                   aria-pressed={options.mode === m.id}
                   onClick={() => setOptions((prev) => ({ ...prev, mode: m.id }))}
-                  className={`rounded-[6px] border py-2 font-mono text-[11px] transition-colors ${
+                  className={`rounded-[2px] border py-2 font-mono text-[11px] transition-colors ${
                     options.mode === m.id
                       ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                       : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -345,7 +345,7 @@ export function HalftonePrintStudio() {
                     inkPrimaryHex: e.target.value,
                   }))
                 }
-                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -359,7 +359,7 @@ export function HalftonePrintStudio() {
                     inkSecondaryHex: e.target.value,
                   }))
                 }
-                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -370,7 +370,7 @@ export function HalftonePrintStudio() {
                 onChange={(e) =>
                   setOptions((prev) => ({ ...prev, paperHex: e.target.value }))
                 }
-                className="h-8 w-full cursor-pointer rounded-[6px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
+                className="h-8 w-full cursor-pointer rounded-[2px] border border-[var(--rule)] bg-[var(--card)] p-0.5"
               />
             </label>
           </div>
@@ -500,7 +500,7 @@ export function HalftonePrintStudio() {
               </div>
             }
           >
-            <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-2">
+            <div className="flex min-h-[340px] items-center justify-center overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2">
               <input
                 ref={batchInputRef}
                 type="file"

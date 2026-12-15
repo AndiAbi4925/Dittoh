@@ -143,7 +143,7 @@ export function OmniRouterPlate() {
                 type="button"
                 aria-pressed={idx === activeIndex}
                 onClick={() => selectStation(idx)}
-                className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                   idx === activeIndex
                     ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                     : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
@@ -155,7 +155,7 @@ export function OmniRouterPlate() {
           </div>
           <Link
             href={activeStation.href}
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             {activeStation.ctaLabel}
           </Link>
@@ -195,7 +195,7 @@ export function OmniRouterPlate() {
             selectStation(ROUTER_STATIONS.length - 1);
           }
         }}
-        className="mx-auto max-w-[740px] cursor-ew-resize rounded-[8px]"
+        className="mx-auto max-w-[740px] cursor-ew-resize rounded-[4px]"
       >
         <svg
           className="iso-svg"

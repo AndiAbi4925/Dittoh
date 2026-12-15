@@ -349,11 +349,11 @@ export function MockupCarouselStudio() {
       description="Frame screenshots inside Browser, Laptop, Phone, Digicam, Polaroid, CRT, Game Boy, Retro Paint, or macOS Peeking Folder shells, or slice panoramas into carousels."
     >
       <div className="space-y-6">
-        <div className="inline-flex rounded-full border border-[var(--rule)] bg-[var(--panel)] p-1">
+        <div className="inline-flex rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] p-1">
           <button
             type="button"
             onClick={() => setTab("mockup")}
-            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
+            className={`rounded-[2px] px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "mockup"
                 ? "bg-[var(--ink)] text-[var(--paper)]"
                 : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -364,7 +364,7 @@ export function MockupCarouselStudio() {
           <button
             type="button"
             onClick={() => setTab("carousel")}
-            className={`rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${
+            className={`rounded-[2px] px-4 py-1.5 font-mono text-xs transition-colors ${
               tab === "carousel"
                 ? "bg-[var(--ink)] text-[var(--paper)]"
                 : "text-[var(--muted-ink)] hover:text-[var(--ink)]"
@@ -377,7 +377,7 @@ export function MockupCarouselStudio() {
         {tab === "mockup" ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left Inspector */}
-            <div className="space-y-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-3">
+            <div className="space-y-4 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-4 lg:col-span-3">
               <div className="space-y-1.5">
                 <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--muted-ink)]">
                   Frame Shell
@@ -388,7 +388,7 @@ export function MockupCarouselStudio() {
                       key={f.id}
                       type="button"
                       onClick={() => setFrame(f.id)}
-                      className={`rounded-[6px] border py-1.5 font-mono text-[10.5px] transition-colors ${
+                      className={`rounded-[2px] border py-1.5 font-mono text-[10.5px] transition-colors ${
                         frame === f.id
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
@@ -413,7 +413,7 @@ export function MockupCarouselStudio() {
                     type="text"
                     value={folderLabel}
                     onChange={(e) => setFolderLabel(e.target.value)}
-                    className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)]"
+                    className="w-full rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)]"
                   />
                 </div>
               ) : (
@@ -433,7 +433,7 @@ export function MockupCarouselStudio() {
                     type="text"
                     value={captionText}
                     onChange={(e) => setCaptionText(e.target.value)}
-                    className="w-full rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)]"
+                    className="w-full rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)]"
                   />
                 </div>
               )}
@@ -457,7 +457,7 @@ export function MockupCarouselStudio() {
                       key={b.id}
                       type="button"
                       onClick={() => setBackdrop(b.id)}
-                      className={`rounded-[6px] border py-1 font-mono text-[10px] ${
+                      className={`rounded-[2px] border py-1 font-mono text-[10px] ${
                         backdrop === b.id
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -481,7 +481,7 @@ export function MockupCarouselStudio() {
                       key={r}
                       type="button"
                       onClick={() => setAspect(r)}
-                      className={`rounded-[6px] border py-1 font-mono text-[10px] ${
+                      className={`rounded-[2px] border py-1 font-mono text-[10px] ${
                         aspect === r
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -551,7 +551,7 @@ export function MockupCarouselStudio() {
                 <canvas
                   ref={canvasRef}
                   data-theme-preserve="true"
-                  className="w-full rounded-[8px] border border-[var(--rule)]"
+                  className="w-full rounded-[4px] border border-[var(--rule)]"
                 />
               </StudioPlateFrame>
 
@@ -581,7 +581,7 @@ export function MockupCarouselStudio() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[var(--rule)] bg-[var(--panel)] p-4 font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-4 font-mono text-xs">
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2">
                   <span>Slides:</span>
@@ -598,7 +598,7 @@ export function MockupCarouselStudio() {
                       setSlideCount(next);
                       if (panoFile) void slicePanorama(panoFile, next, slideRatio);
                     }}
-                    className="w-16 rounded-[6px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-center text-[var(--ink)]"
+                    className="w-16 rounded-[2px] border border-[var(--rule)] bg-[var(--card)] px-2 py-1 text-center text-[var(--ink)]"
                   />
                 </label>
                 <div className="flex gap-1">
@@ -610,7 +610,7 @@ export function MockupCarouselStudio() {
                         setSlideRatio(r);
                         if (panoFile) void slicePanorama(panoFile, slideCount, r);
                       }}
-                      className={`rounded-[6px] border px-2.5 py-1 ${
+                      className={`rounded-[2px] border px-2.5 py-1 ${
                         slideRatio === r
                           ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]"
@@ -627,14 +627,14 @@ export function MockupCarouselStudio() {
                   <button
                     type="button"
                     onClick={() => void handleDownloadSlidesZip()}
-                    className="dittoh-btn rounded-full border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 text-[#fbf8f3]"
+                    className="dittoh-btn rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 text-[var(--pure-white)]"
                   >
                     Download ZIP ({slides.length} PNGs)
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleExportLinkedInPdf()}
-                    className="dittoh-btn rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] hover:border-[var(--ink)]"
+                    className="dittoh-btn rounded-[2px] border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2 text-[var(--ink)] hover:border-[var(--ink)]"
                   >
                     Export LinkedIn PDF
                   </button>
@@ -670,13 +670,13 @@ export function MockupCarouselStudio() {
                 {slides.map((slide) => (
                   <div
                     key={slide.index}
-                    className="space-y-2 rounded-[10px] border border-[var(--rule)] bg-[var(--card)] p-2"
+                    className="space-y-2 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-2"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={slide.url}
                       alt={`Slide ${slide.index}`}
-                      className="w-full rounded-[6px] border border-[var(--rule)]"
+                      className="w-full rounded-[2px] border border-[var(--rule)]"
                     />
                     <div className="flex items-center justify-between font-mono text-[10px]">
                       <span>Slide {slide.index}</span>

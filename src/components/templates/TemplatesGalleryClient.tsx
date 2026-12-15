@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { TemplateFilterBar } from "@/components/templates/TemplateFilterBar";
 import { TemplateRecipeCard } from "@/components/templates/TemplateRecipeCard";
 import { TEMPLATE_CATALOG } from "@/lib/templates/catalog";
@@ -32,29 +33,25 @@ export function TemplatesGalleryClient() {
   return (
     <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--rule)] pb-7">
-          <div className="max-w-2xl space-y-2.5">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--highlight)]">
-              <span
-                className="h-2 w-2 rounded-full bg-[var(--highlight)]"
-                aria-hidden="true"
-              />
-              <span>{TEMPLATE_CATALOG.length} Zero-Upload Starter Recipes</span>
-            </span>
-            <h1 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] sm:text-5xl">
-              Pick a recipe. Ship straight from your browser.
-            </h1>
-            <p className="text-sm leading-relaxed text-[var(--muted-ink)] sm:text-base">
-              Every card opens its Dittoh studio preloaded with typography, colour tokens, and sample artwork. Edit copy or drop your photo, then export 4K PNG, SVG, or WebM locally.
-            </p>
+        <div className="flex flex-col items-center space-y-4 text-center">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--highlight)]">
+            NEW LAB / C5 / STARTER RECIPES
+          </span>
+          <StickerRibbon as="h1" channel="orange" size="lg" tiltDeg={-1.2}>
+            Open a pre-configured studio template
+          </StickerRibbon>
+          <p className="max-w-xl text-sm leading-relaxed text-[var(--muted-ink)] sm:text-base">
+            Pick a starting aspect ratio, caption preset, or document parser so
+            you can drop your files in without tuning controls from scratch.
+          </p>
+          <div className="pt-1">
+            <Link
+              href="/tools"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)]"
+            >
+              Browse All Studios -&gt;
+            </Link>
           </div>
-
-          <Link
-            href="/tools"
-            className="whitespace-nowrap rounded-full border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2 font-mono text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
-          >
-            All Studios
-          </Link>
         </div>
 
         <TemplateFilterBar
@@ -75,12 +72,13 @@ export function TemplatesGalleryClient() {
             ))}
           </div>
         ) : (
-          <div className="rounded-[14px] border border-[var(--rule)] bg-[var(--panel)] p-10 text-center space-y-3">
-            <p className="font-editorial text-2xl text-[var(--ink)]">
+          <div className="space-y-3 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-10 text-center">
+            <p className="font-sticker text-2xl text-[var(--highlight)]">
               No recipes match &ldquo;{query}&rdquo;
             </p>
             <p className="text-sm text-[var(--muted-ink)]">
-              Clear your search filter or switch back to all {TEMPLATE_CATALOG.length} studio starters.
+              Clear your search filter or switch back to all{" "}
+              {TEMPLATE_CATALOG.length} studio starters.
             </p>
             <button
               type="button"
@@ -89,7 +87,7 @@ export function TemplatesGalleryClient() {
                 setQuery("");
                 setOnlyAnimated(false);
               }}
-              className="rounded-full bg-[var(--highlight)] px-4 py-2 font-mono text-xs font-semibold text-[#fbf8f3]"
+              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-mono text-xs font-semibold text-[var(--pure-white)]"
             >
               Reset Filters
             </button>
