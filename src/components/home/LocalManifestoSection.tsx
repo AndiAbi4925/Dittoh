@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { ManifestoEnginePlate } from "@/components/home/ManifestoEnginePlate";
 
 const MANIFESTO_POINTS = [
@@ -21,8 +22,8 @@ const MANIFESTO_POINTS = [
   },
   {
     n: "04",
-    title: "Works on a plane.",
-    body: "Install Dittoh as a PWA and every local studio (PDF, Whisper, AI Cutout, Markdown, Stickers, Charts, Isometric, ASCII) runs completely offline.",
+    title: "Zero server round-trips.",
+    body: "Every local studio (PDF, Whisper, AI Cutout, Markdown, Stickers, Charts, Isometric, ASCII) executes straight inside browser memory.",
   },
 ] as const;
 
@@ -40,20 +41,20 @@ export function LocalManifestoSection() {
   return (
     <section
       id="manifesto"
-      className="border-b border-[var(--rule)] bg-[var(--paper)]"
+      className="border-t border-[var(--rule)] pt-12"
     >
-      <div className="mx-auto max-w-6xl space-y-10 px-6 py-20 md:py-28">
+      <div className="space-y-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="space-y-3">
-            <h2 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] md:text-6xl">
-              The manifesto
-            </h2>
-            <blockquote className="dittoh-hang-quote max-w-xl font-editorial text-xl font-normal italic leading-snug text-[var(--muted-ink)] md:text-2xl">
+          <div className="space-y-4">
+            <StickerRibbon channel="orange" size="md" tiltDeg={-1.4}>
+              The local manifesto
+            </StickerRibbon>
+            <blockquote className="dittoh-hang-quote max-w-xl font-display text-xl font-normal leading-snug text-[var(--muted-ink)] md:text-2xl">
               &ldquo;A creative instrument should answer to your hands, not a monthly paywall.&rdquo;
             </blockquote>
           </div>
-          <span className="hidden whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.2em] text-[var(--muted-ink)] sm:inline">
-            Local-first rules · Hover to inspect
+          <span className="hidden whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--muted-ink)] sm:inline">
+            Local-first rules / Hover to inspect
           </span>
         </div>
 
@@ -64,7 +65,7 @@ export function LocalManifestoSection() {
           onSelectLayer={handleSelectLayer}
         />
 
-        <div className="grid gap-px overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--rule)] md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {MANIFESTO_POINTS.map((point, idx) => {
             const active = activeLayerIndex === idx;
             return (
@@ -76,10 +77,10 @@ export function LocalManifestoSection() {
                 onMouseLeave={() => setActiveLayerIndex(null)}
                 onFocus={() => handleSelectLayer(idx)}
                 onClick={() => handleSelectLayer(active ? null : idx)}
-                className={`group text-left transition-colors p-8 md:p-11 ${
+                className={`dittoh-shadow-sm group rounded-[4px] border p-6 text-left transition-colors md:p-8 ${
                   active
-                    ? "bg-[var(--card)]"
-                    : "bg-[var(--paper)] hover:bg-[var(--card)]"
+                    ? "border-[var(--highlight)] bg-[var(--card)]"
+                    : "border-[var(--rule)] bg-[var(--card)] hover:border-[var(--highlight)]"
                 }`}
               >
                 <span
@@ -91,10 +92,10 @@ export function LocalManifestoSection() {
                 >
                   {point.n}
                 </span>
-                <h3 className="mt-5 font-editorial text-2xl font-normal leading-tight text-[var(--ink)] md:text-4xl md:font-light">
+                <h3 className="mt-4 font-sticker text-2xl font-normal leading-tight text-[var(--highlight)] md:text-3xl">
                   {point.title}
                 </h3>
-                <p className="mt-3.5 text-base leading-relaxed text-[var(--muted-ink)]">
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted-ink)]">
                   {point.body}
                 </p>
               </button>

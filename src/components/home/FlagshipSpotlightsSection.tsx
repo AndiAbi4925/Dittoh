@@ -1,242 +1,189 @@
 import Link from "next/link";
 import { IconSendPipe } from "@/components/BrandMark";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 
-interface SpotlightItem {
-  channel: string;
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-  kind: "whisper" | "cutout" | "docs" | "design" | "isometric";
-  flip?: boolean;
-}
-
-const SPOTLIGHTS: readonly SpotlightItem[] = [
-  {
-    channel: "CH 04 · WHISPER CAPTIONS",
-    title: "Auto-caption video with local Whisper",
-    body: "Upload a clip and local Whisper ONNX transcribes speech directly on your CPU or GPU. Edit timed cues, pick a caption preset, and burn MP4 or copy SRT.",
-    href: "/studio/video/captions",
-    cta: "Open Whisper Captions",
-    kind: "whisper",
-  },
-  {
-    channel: "CH 01 · STICKER CUTTER & AI CUTOUT",
-    title: "Cut die-cut vinyl stickers, postage stamps, and halftones",
-    body: "Lift subjects locally with U-2-Net ONNX, wrap smooth Euclidean vinyl borders, punch postage stamp perforations, or apply holographic foil and 2-ink Risograph plates.",
-    href: "/studio/image/sticker",
-    cta: "Open Sticker & Stamp Lab",
-    kind: "cutout",
-    flip: true,
-  },
-  {
-    channel: "CH 02 · PDF SUITE & FILE TO MARKDOWN",
-    title: "Convert 13 document formats to clean Markdown",
-    body: "Merge, split, compress, sign, and lock PDFs offline, or drop PDF, DOCX, PPTX, XLSX, EPUB, HTML, CSV, JSON, SRT, RTF, or EML files for structured GFM Markdown.",
-    href: "/studio/docs/to-markdown",
-    cta: "Open File to Markdown",
-    kind: "docs",
-  },
-  {
-    channel: "CH 03 · MOTION CHARTS, SOCIAL & CAMLAB",
-    title: "Build animated charts, iOS widgets, and chat stories",
-    body: "Turn CSV or JSON rows into 60fps SVG and WebM motion charts, create 4K transparent iOS widgets and macOS toasts, script 9:16 chat reels, or frame screenshots in CamLab bezels.",
-    href: "/studio/design/charts",
-    cta: "Open Motion Charts Lab",
-    kind: "design",
-    flip: true,
-  },
-  {
-    channel: "CH 03 · ISOMETRIC DIAGRAM & EXPLODED PLATE LAB",
-    title: "Draft exploded isometric hardware and architecture plates",
-    body: "Compose 4-tone shaded slabs, knurled encoders, dial gauges, and live connecting buses in your browser. Orbit with OP-1 dials and export crisp Vector SVG, 4K PNG, or WebM loops.",
-    href: "/studio/design/isometric",
-    cta: "Open Isometric Lab",
-    kind: "isometric",
-  },
-] as const;
-
-function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
-  if (kind === "whisper") {
-    return (
-      <div
-        data-theme-preserve="true"
-        className="flex min-h-[260px] flex-col items-center justify-between gap-6 rounded-[12px] border border-[var(--rule-strong)] bg-[#1b1815] p-6 text-center text-[#f5f1e8]"
-      >
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#3f3830] bg-[#27231e] px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#f5f1e8]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#e86b42]" aria-hidden="true" />
-          <span>Whisper Tiny ONNX · Local</span>
-        </div>
-
-        <div className="space-y-1">
-          <p className="font-editorial text-2xl font-normal text-[#f5f1e8] sm:text-3xl sm:font-light">
-            Drop your clip. Whisper
-          </p>
-          <p className="font-editorial text-2xl font-normal italic text-[#e86b42] sm:text-3xl sm:font-light">
-            times every word locally.
-          </p>
-        </div>
-
-        <div className="flex h-10 items-center justify-center gap-1.5" aria-hidden="true">
-          {[14, 24, 36, 18, 40, 28, 16, 38, 30, 20, 36, 26, 16, 30, 22, 12].map(
-            (height, idx) => (
-              <span
-                key={`${height}-${idx}`}
-                className="w-2 rounded-full"
-                style={{
-                  height: `${height}px`,
-                  backgroundColor: idx < 9 ? "#e86b42" : "#3f3830",
-                }}
-              />
-            )
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === "cutout") {
-    return (
-      <div className="flex min-h-[260px] flex-wrap items-center justify-center gap-5 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-6">
-        <div className="flex flex-col items-center justify-center gap-1.5 rounded-[8px] border-2 border-dashed border-[var(--rule-strong)] bg-[var(--card)] px-6 py-7 text-center">
-          <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-[var(--highlight)]">
-            Par Avion · Local
-          </span>
-          <span className="font-dot text-3xl text-[var(--ink)]">DITTOH</span>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-            U-2-Net Alpha Matte
-          </span>
-        </div>
-
-        <div
-          data-theme-preserve="true"
-          className="dittoh-shadow-md flex flex-col items-center justify-center gap-1 rounded-[12px] border-4 border-[#fbf8f3] bg-[#1f1a14] px-6 py-5 text-center"
-        >
-          <span className="font-mono text-sm font-bold tracking-[0.14em] text-[#fbf8f3]">
-            ZERO CLOUD
-          </span>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#e86b42]">
-            Transparent 4K PNG
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === "docs") {
-    return (
-      <div className="grid min-h-[260px] gap-3 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-5 sm:grid-cols-2">
-        <div className="flex flex-col justify-between rounded-[8px] border border-[var(--rule)] bg-[var(--card)] p-4">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--op-blue)]">
-            13 Local Formats
-          </span>
-          <div className="mt-3 space-y-1.5 font-mono text-xs text-[var(--ink)]">
-            <p>Q4_Deck.pptx</p>
-            <p>Report.pdf</p>
-            <p>Metrics.xlsx</p>
-            <p>Contract.docx</p>
-          </div>
-          <span className="mt-3 font-mono text-[10px] text-[var(--quiet-ink)]">
-            0 KB uploaded
-          </span>
-        </div>
-
-        <div
-          data-theme-preserve="true"
-          className="flex flex-col justify-between rounded-[8px] bg-[#1b1815] p-4 text-[#f5f1e8]"
-        >
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#52b77d]">
-            Clean .MD · ~1.4K Tokens
-          </span>
-          <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-[#f5f1e8]">
-            {`# Q4 Architecture\n- Parsed 100% locally\n- Tables intact\n- Ready for LLMs`}
-          </pre>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === "isometric") {
-    return (
-      <div className="dittoh-fade-group flex min-h-[260px] flex-col justify-between gap-4 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-6">
-        <div className="flex items-center justify-between font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em]">
-          <span className="text-[var(--ink)]">Fig 01</span>
-          <span className="text-[var(--muted-ink)]">EXPLODED SYSTEM STACK</span>
-        </div>
-
-        <svg
-          viewBox="0 0 280 132"
-          className="mx-auto h-36 w-full max-w-[260px] overflow-visible"
-          aria-hidden="true"
-        >
-          <polygon
-            points="140,74 224,102 140,126 56,102"
-            fill="var(--panel)"
-            stroke="var(--rule-strong)"
-            strokeWidth="1.2"
-          />
-          <polygon
-            points="140,48 210,72 140,94 70,72"
-            fill="var(--card)"
-            stroke="var(--ink)"
-            strokeWidth="1.2"
-          />
-          <polygon
-            points="140,18 198,38 140,58 82,38"
-            fill="var(--highlight-soft)"
-            stroke="var(--highlight)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="140"
-            y1="58"
-            x2="140"
-            y2="74"
-            stroke="var(--highlight)"
-            strokeWidth="1.2"
-            strokeDasharray="3 3"
-          />
-        </svg>
-
-        <div className="flex items-center justify-between border-t border-[var(--rule)] pt-2.5 font-mono text-[10.5px] font-medium text-[var(--muted-ink)]">
-          <span>6 STARTER ASSEMBLIES</span>
-          <span className="text-[var(--ink)]">SVG · 4K PNG · WEBM</span>
-        </div>
-      </div>
-    );
-  }
+function FileCutoutBadge({
+  label,
+  variant = "solid-orange",
+  tiltDeg = 0,
+  size = "sm",
+}: {
+  label: string;
+  variant?: "solid-orange" | "outline-orange" | "solid-green";
+  tiltDeg?: number;
+  size?: "sm" | "lg";
+}) {
+  const isLg = size === "lg";
+  const fillColor =
+    variant === "solid-orange"
+      ? "var(--op-orange)"
+      : variant === "solid-green"
+        ? "var(--op-green)"
+        : "var(--pure-white)";
+  const textColor =
+    variant === "outline-orange" ? "var(--op-orange)" : "var(--pure-white)";
+  const borderColor =
+    variant === "outline-orange" ? "var(--op-orange)" : "var(--pure-white)";
 
   return (
-    <div className="flex min-h-[260px] flex-col justify-between gap-5 rounded-[12px] border border-[var(--rule-strong)] bg-[var(--panel)] p-6">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--op-green)]">
-          OP-1 Colour &amp; Output Deck
-        </span>
-        <span className="font-mono text-[10.5px] font-bold text-[var(--highlight)]">
-          OKLCH · WCAG AAA
-        </span>
+    <div
+      data-theme-preserve="true"
+      className="relative inline-flex items-center justify-center select-none"
+      style={{
+        transform: `rotate(${tiltDeg}deg)`,
+        filter: "drop-shadow(0 8px 14px rgba(24, 25, 27, 0.16))",
+      }}
+    >
+      <svg
+        viewBox="0 0 112 128"
+        className={isLg ? "h-32 w-28 sm:h-36 sm:w-32" : "h-20 w-[72px] sm:h-24 sm:w-[86px]"}
+        aria-hidden="true"
+      >
+        <path
+          d="M8 8 L78 8 L104 34 L104 120 L8 120 Z"
+          fill={fillColor}
+          stroke={borderColor}
+          strokeWidth={isLg ? "7" : "5"}
+          strokeLinejoin="miter"
+        />
+        <path
+          d="M76 9 L76 36 L103 36"
+          fill="none"
+          stroke={borderColor}
+          strokeWidth={isLg ? "4" : "3"}
+          strokeLinejoin="miter"
+          opacity={variant === "outline-orange" ? "0.75" : "0.55"}
+        />
+      </svg>
+      <span
+        className={`font-sticker pointer-events-none absolute inset-0 flex items-center justify-center pt-2 font-normal ${
+          isLg ? "text-4xl sm:text-[44px]" : "text-xl sm:text-2xl"
+        }`}
+        style={{ color: textColor }}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}
+
+function PdfSpotlightShowcase() {
+  return (
+    <div className="dittoh-shadow-sm relative flex min-h-[268px] items-center justify-between overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-6 sm:min-h-[290px] sm:px-9 sm:py-8">
+      {/* Curved background sweep matching Figma 75:75 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-12 -right-8 h-[135%] w-[64%] rounded-bl-[160px] bg-[var(--card)] opacity-90"
+      />
+
+      <div className="relative z-10 flex w-full items-center justify-around gap-4 sm:gap-8">
+        <FileCutoutBadge
+          label="PDF"
+          variant="solid-orange"
+          tiltDeg={-2.5}
+          size="lg"
+        />
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">
+          <FileCutoutBadge label=".md" variant="outline-orange" tiltDeg={-5} />
+          <FileCutoutBadge label="PNG" variant="outline-orange" tiltDeg={6} />
+          <FileCutoutBadge label="JPEG" variant="outline-orange" tiltDeg={-8} />
+          <FileCutoutBadge label="WEBP" variant="outline-orange" tiltDeg={7} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MarkdownSpotlightShowcase() {
+  return (
+    <div className="dittoh-shadow-sm relative flex min-h-[268px] items-center justify-between overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-6 sm:min-h-[290px] sm:px-9 sm:py-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-12 -right-8 h-[135%] w-[66%] rounded-bl-[160px] bg-[var(--card)] opacity-90"
+      />
+
+      <div className="relative z-10 flex w-full flex-col items-center justify-around gap-6 sm:flex-row">
+        <FileCutoutBadge
+          label=".md"
+          variant="solid-green"
+          tiltDeg={-2}
+          size="lg"
+        />
+
+        <div className="relative flex flex-col items-start text-left">
+          <span className="font-sans text-xs font-medium text-[var(--ink)] sm:text-sm">
+            You&apos;ll save around
+          </span>
+          <span className="mt-1 font-display text-4xl font-bold leading-[0.95] tracking-tight text-[var(--op-green)] sm:text-5xl">
+            50% -
+            <br />
+            80%
+          </span>
+          <span className="mt-2 font-sans text-xs font-medium leading-snug text-[var(--muted-ink)] sm:text-sm">
+            of tokens for your
+            <br />
+            fav LLMs
+          </span>
+
+          {/* Crisp geometric LLM emblems */}
+          <div className="mt-3 flex items-center gap-3" aria-hidden="true">
+            <svg viewBox="0 0 28 28" className="h-7 w-7 text-[var(--ink)]">
+              <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M14 5 L21 9 L21 19 L14 23 L7 19 L7 9 Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <circle cx="14" cy="14" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            </svg>
+
+            <svg viewBox="0 0 28 28" className="h-7 w-7">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <line
+                  key={i}
+                  x1="14"
+                  y1="14"
+                  x2="14"
+                  y2="3.5"
+                  stroke="#d97757"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  transform={`rotate(${i * 30} 14 14)`}
+                />
+              ))}
+            </svg>
+
+            <svg viewBox="0 0 28 28" className="h-7 w-7">
+              <path
+                d="M14 2 C15.2 9.8 18.2 12.8 26 14 C18.2 15.2 15.2 18.2 14 26 C12.8 18.2 9.8 15.2 2 14 C9.8 12.8 12.8 9.8 14 2 Z"
+                fill="var(--op-blue)"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChatStorySpotlightShowcase() {
+  return (
+    <div className="dittoh-shadow-sm relative flex min-h-[268px] flex-col justify-center gap-4 overflow-hidden rounded-[4px] border border-[var(--rule)] bg-[var(--panel)] p-6 sm:min-h-[290px] sm:p-8">
+      <div className="max-w-[85%] self-start rounded-[16px] rounded-bl-[2px] bg-[var(--quiet-ink)] px-4 py-2.5 font-sans text-xs font-medium text-[var(--pure-white)] sm:text-[13px]">
+        Hey, what to create text bubble animation such as these?
       </div>
 
-      <div className="flex h-32 items-end justify-between gap-2.5 pt-2" aria-hidden="true">
-        {[
-          { h: 36, color: "var(--rule-strong)" },
-          { h: 56, color: "var(--rule-strong)" },
-          { h: 48, color: "var(--op-blue)" },
-          { h: 80, color: "var(--op-green)" },
-          { h: 112, color: "var(--op-orange)" },
-          { h: 72, color: "var(--op-ochre)" },
-        ].map((bar, idx) => (
-          <div
-            key={`${bar.h}-${idx}`}
-            className="flex-1 rounded-[6px]"
-            style={{ height: `${bar.h}px`, backgroundColor: bar.color }}
-          />
-        ))}
+      <div
+        data-theme-preserve="true"
+        className="dittoh-shadow-ochre max-w-[82%] self-end rounded-[16px] rounded-br-[2px] bg-[var(--op-ochre)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] sm:text-[13px]"
+      >
+        Do i need to learn those motion graphic stuff?
       </div>
 
-      <div className="flex items-center justify-between border-t border-[var(--rule)] pt-3 font-mono text-[10.5px] text-[var(--muted-ink)]">
-        <span>Browser · Phone · Zine · QR</span>
-        <span>PNG / SVG / PDF</span>
+      <div className="self-start rounded-[16px] rounded-bl-[2px] bg-[var(--quiet-ink)] px-4 py-2.5 font-sans text-xs font-bold tracking-wide text-[var(--pure-white)] sm:text-[13px]">
+        NO SKILLS NEEDED!!!
       </div>
     </div>
   );
@@ -244,43 +191,93 @@ function SpotlightSpecimen({ kind }: { kind: SpotlightItem["kind"] }) {
 
 export function FlagshipSpotlightsSection() {
   return (
-    <section className="border-b border-[var(--rule)] bg-[var(--paper)]">
-      <div className="mx-auto max-w-6xl space-y-16 px-6 py-20 md:space-y-24 md:py-28">
-        {SPOTLIGHTS.map((item) => (
-          <div
-            key={item.title}
-            className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
-          >
-            <div
-              className={`space-y-4 lg:col-span-5 ${
-                item.flip ? "lg:order-2" : ""
-              }`}
-            >
-              <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
-                {item.channel}
-              </span>
-              <h2 className="font-editorial text-3xl font-light tracking-tight text-[var(--ink)] sm:text-5xl">
-                {item.title}
-              </h2>
-              <p className="text-base leading-relaxed text-[var(--muted-ink)]">
-                {item.body}
-              </p>
-              <div className="pt-1">
-                <Link
-                  href={item.href}
-                  className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] bg-[var(--highlight)] px-4 py-2.5 text-sm font-semibold text-[#fbf8f3] transition-opacity hover:opacity-90"
-                >
-                  <span>{item.cta}</span>
-                  <IconSendPipe className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className={`lg:col-span-7 ${item.flip ? "lg:order-1" : ""}`}>
-              <SpotlightSpecimen kind={item.kind} />
+    <section aria-label="Featured local creative tools" className="bg-[var(--paper)]">
+      <div className="mx-auto max-w-6xl space-y-16 px-6 py-12 sm:space-y-24 sm:py-16 md:py-20">
+        {/* 1. PDF Suite (Orange) */}
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:col-span-6">
+            <StickerRibbon channel="orange" size="md" tiltDeg={-1.5}>
+              Modify and convert
+              <br />
+              your PDF file freely
+            </StickerRibbon>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--muted-ink)] sm:text-[15px]">
+              Drop any PDF file you have and you could merge, split, rotate, and
+              also convert it to PNG, JPEG, WebP, AND MANY MORE!
+            </p>
+            <div>
+              <Link
+                href="/studio/pdf"
+                className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-orange)] bg-[var(--op-orange)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+              >
+                <span>Open tool</span>
+                <IconSendPipe className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
-        ))}
+
+          <div className="lg:col-span-6">
+            <PdfSpotlightShowcase />
+          </div>
+        </div>
+
+        {/* 2. File to Markdown (Green, flipped) */}
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:order-2 lg:col-span-6">
+            <StickerRibbon channel="green" size="md" tiltDeg={-1.3}>
+              Convert 13 document
+              <br />
+              formats to clean Markdown
+            </StickerRibbon>
+            <p className="max-w-lg text-sm leading-relaxed text-[var(--muted-ink)] sm:text-[15px]">
+              Drop PDF, DOCX, PPTX, XLSX, EPUB, HTML, CSV, JSON, SRT, RTF, or
+              EML files to keep headings and tables for saving your tokens in
+              using LLMs like Claude, ChatGPT, Gemini, etc.
+            </p>
+            <div>
+              <Link
+                href="/studio/docs/to-markdown"
+                className="dittoh-shadow-green inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-green)] bg-[var(--op-green)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+              >
+                <span>Open tool</span>
+                <IconSendPipe className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:order-1 lg:col-span-6">
+            <MarkdownSpotlightShowcase />
+          </div>
+        </div>
+
+        {/* 3. Chat Stories, Social Cards & Motion Charts (Ochre) */}
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-5 lg:col-span-6">
+            <StickerRibbon channel="ochre" size="md" tiltDeg={-1.4}>
+              Build chat stories, social
+              <br />
+              cards, and motion charts
+            </StickerRibbon>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--muted-ink)] sm:text-[15px]">
+              Compose multi-turn iMessage or WhatsApp threads, review cards,
+              follow cards, and CSV-backed bar or ring charts. Preview playback
+              at 60fps and export PNG, SVG, or 9:16 MP4.
+            </p>
+            <div>
+              <Link
+                href="/studio/social/chat"
+                className="dittoh-shadow-ochre inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-ochre)] bg-[var(--op-ochre)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+              >
+                <span>Open tool</span>
+                <IconSendPipe className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <ChatStorySpotlightShowcase />
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ export interface NavItem {
 }
 
 export const SITE_NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Dashboard" },
   { href: "/tools", label: "Tools" },
   { href: "/templates", label: "Templates" },
   { href: "/guide", label: "Guide" },
@@ -16,18 +16,38 @@ export const SITE_NAV_ITEMS: readonly NavItem[] = [
 export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
     href: "/templates",
-    label: "Creator Templates (28)",
-    description: "One-click starter recipes for widgets, stickers, chats, charts, and isometric plates",
+    label: "Creator Templates (32)",
+    description: "One-click starter recipes for widgets, stickers, chats, charts, vectors, and isometric plates",
   },
   {
     href: "/tools",
     label: "All Creative Tools",
-    description: "Browse PDF, ASCII, and local offline studios",
+    description: "Browse PDF, Markdown, video, image, design, and ASCII local studios",
   },
   {
-    href: "/studio/design/isometric",
-    label: "Isometric Diagram & Plate Lab",
-    description: "Exploded technical illustrations, hardware plates, Vector SVG, and WebM loops",
+    href: "/studio/pdf",
+    label: "PDF & Document Studio",
+    description: "Convert, merge, split, compress, sign, OCR, and lock PDFs locally",
+  },
+  {
+    href: "/studio/docs/to-markdown",
+    label: "File to Markdown (.md)",
+    description: "Convert 13 document formats (PDF, DOCX, PPTX, XLSX, HTML, CSV, JSON, EPUB) to .md",
+  },
+  {
+    href: "/studio/social/chat",
+    label: "Animated Chat Stories & Mockups",
+    description: "9:16 iMessage/WhatsApp reels, 4K iOS widgets, thread cards, and follow tags",
+  },
+  {
+    href: "/studio/design/charts",
+    label: "Motion Charts & Data Cards",
+    description: "Animated bars, area curves, donuts, and KPI cards with SVG and WebM export",
+  },
+  {
+    href: "/studio/video/captions",
+    label: "Whisper Video Captions",
+    description: "Transcribe speech locally, style kinetic captions, and burn MP4 or copy SRT",
   },
   {
     href: "/studio/image/sticker",
@@ -35,34 +55,24 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
     description: "Die-cut vinyl borders, postage teeth, and holographic foil seals",
   },
   {
-    href: "/studio/social/mockups",
-    label: "Social Mockups & Chat Stories",
-    description: "4K iOS widgets, thread cards, follow pills, and animated 9:16 chats",
+    href: "/studio/image/vectorize",
+    label: "SVG Vectorizer Lab",
+    description: "Trace logos, sketches, and icons into crisp multi-colour SVG paths",
   },
   {
-    href: "/studio/design/charts",
-    label: "Motion Charts & Data Cards",
-    description: "Animated bars, area curves, donuts, and KPI cards with SVG/WebM",
+    href: "/studio/audio/audiogram",
+    label: "Podcast Audiogram Maker",
+    description: "Animated waveform cards and quote loops exported at 60fps",
   },
   {
-    href: "/studio/pdf",
-    label: "PDF & Document Studio",
-    description: "Convert, merge, split, compress, sign, and lock PDFs",
-  },
-  {
-    href: "/studio/docs/to-markdown",
-    label: "File to Markdown (.md)",
-    description: "Convert PDF, DOCX, PPTX, XLSX, HTML, CSV, JSON, and EPUB to .md",
-  },
-  {
-    href: "/studio/video/captions",
-    label: "Video Captions & Burn-In",
-    description: "Auto-time scripts, style kinetic captions, and burn MP4s",
+    href: "/studio/design/isometric",
+    label: "Isometric Diagram & Plate Lab",
+    description: "Exploded technical illustrations, hardware plates, Vector SVG, and WebM loops",
   },
   {
     href: "/studio/image/compress",
     label: "Image Compressor & BG Remover",
-    description: "Optimize WebP/JPG/PNG, strip EXIF, or cut out backgrounds",
+    description: "Optimize WebP/JPG/PNG, strip EXIF, or lift subjects with U-2-Net",
   },
   {
     href: "/studio/design/colour",
@@ -72,7 +82,7 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
     href: "/studio/print/zine",
     label: "Zine, Halftone & QR Assets",
-    description: "8-page mini-zines, booklets, Risograph FX, QR, and favicons",
+    description: "8-page mini-zines, booklets, Risograph FX, QR codes, and favicons",
   },
   {
     href: "/studio/media/fetch",
@@ -97,6 +107,6 @@ export const SITE_MENU_ITEMS: readonly NavItem[] = [
   {
     href: "/guide",
     label: "Visual Guide",
-    description: "Step-by-step demos and supported file types",
+    description: "Interactive architecture plates and supported file types",
   },
 ] as const;

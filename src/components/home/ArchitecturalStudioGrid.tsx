@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { getChannelSpecForCategory } from "@/lib/design/tokens-v4";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import type { ToolDefinition } from "@/lib/tools/registry";
 
 export type HomeFilter = "all" | "pdf" | "image" | "media" | "design" | "ascii";
@@ -18,12 +18,21 @@ interface ArchitecturalStudioGridProps {
 
 const FILTER_TABS: readonly { id: HomeFilter; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "pdf", label: "PDF & Docs" },
   { id: "image", label: "Photo & FX" },
   { id: "media", label: "Video & Audio" },
-  { id: "design", label: "Design & Print" },
+  { id: "pdf", label: "PDF & Docs" },
+  { id: "design", label: "Design" },
   { id: "ascii", label: "ASCII" },
 ] as const;
+
+const CATEGORY_DISPLAY: Record<ToolDefinition["category"], string> = {
+  pdf: "PDF & DOCS",
+  image: "PHOTO & FX",
+  video: "VIDEO",
+  audio: "AUDIO",
+  design: "DESIGN",
+  ascii: "ASCII LAB",
+};
 
 export function ArchitecturalStudioGrid({
   tools,
@@ -35,42 +44,29 @@ export function ArchitecturalStudioGrid({
   hasActiveSearch = false,
 }: ArchitecturalStudioGridProps) {
   return (
-    <section
-      id="studios"
-      className="border-b border-[var(--rule)] bg-[var(--card)]"
-    >
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-        <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
-                {allCount} Local Studios
-              </span>
-              <Link
-                href="/studio/design/isometric"
-                className="whitespace-nowrap font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
-              >
-                Isometric Lab -&gt;
-              </Link>
-              <Link
-                href="/guide"
-                className="whitespace-nowrap font-mono text-[11px] font-medium text-[var(--muted-ink)] underline underline-offset-4 hover:text-[var(--ink)]"
-              >
-                Interactive Guide -&gt;
-              </Link>
-            </div>
-            <h2 className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)] md:text-5xl">
-              More studios. Same tactile flow.
-            </h2>
+    <section id="studios" className="bg-[var(--paper)]">
+      <div className="mx-auto max-w-6xl px-6 pt-12 pb-20 sm:pt-16 sm:pb-28">
+        <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div className="shrink-0 space-y-3">
+            <StickerRibbon
+              channel="orange"
+              size="md"
+              tiltDeg={-1.4}
+              className="sm:whitespace-nowrap"
+            >
+              Browse every creative tool
+            </StickerRibbon>
           </div>
 
           <div
             role="tablist"
             aria-label="Filter studios by category"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5 lg:justify-end"
           >
             {FILTER_TABS.map((tab) => {
               const active = activeTab === tab.id;
+              const labelText =
+                tab.id === "all" ? `All (${allCount})` : `${tab.label} (${counts[tab.id]})`;
               return (
                 <button
                   key={tab.id}
@@ -78,13 +74,13 @@ export function ArchitecturalStudioGrid({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onTabChange(tab.id)}
-                  className={`whitespace-nowrap rounded-[8px] border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-sans text-[11.5px] font-semibold transition-colors ${
                     active
-                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
-                      : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                      ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
+                      : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
                 >
-                  {tab.label} ({counts[tab.id]})
+                  {labelText}
                 </button>
               );
             })}
@@ -92,54 +88,46 @@ export function ArchitecturalStudioGrid({
         </div>
 
         {tools.length === 0 ? (
-          <div className="rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] p-10 text-center">
-            <p className="font-editorial text-2xl font-normal text-[var(--ink)]">
+          <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-10 text-center">
+            <p className="font-sticker text-2xl text-[var(--highlight)]">
               No studios match that query.
             </p>
             {hasActiveSearch && onResetSearch && (
               <button
                 type="button"
                 onClick={onResetSearch}
-                className="dittoh-btn mt-4 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[var(--paper)]"
+                className="dittoh-btn mt-4 border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[var(--pure-white)]"
               >
                 Show All Studios
               </button>
             )}
           </div>
         ) : (
-          <div className="grid gap-px overflow-hidden rounded-[8px] border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
-            {tools.map((tool, index) => {
-              const channel = getChannelSpecForCategory(tool.category);
+          <div className="grid gap-4 sm:grid-cols-2">
+            {tools.map((tool) => {
               const isNet = tool.execution === "network-assist";
               return (
                 <Link
                   key={tool.id}
                   href={tool.href}
-                  className="group flex flex-col justify-between gap-4 bg-[var(--paper)] p-6 transition-colors hover:bg-[var(--card)]"
+                  className="dittoh-shadow-sm group flex flex-col justify-between gap-2.5 rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-6 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--highlight)]"
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--muted-ink)]">
-                        <span
-                          className="inline-block h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: channel.cssVar }}
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {String(index + 1).padStart(2, "0")} · {tool.category}
-                        </span>
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
+                        {CATEGORY_DISPLAY[tool.category]}
                       </span>
 
-                      <span className="font-mono text-[10.5px] font-medium text-[var(--highlight)] transition-transform group-hover:translate-x-0.5">
-                        {isNet ? "Network" : "Open ->"}
+                      <span className="font-mono text-[10.5px] font-semibold text-[var(--muted-ink)] transition-colors group-hover:text-[var(--highlight)]">
+                        {isNet ? "Network Assist" : "Open ->"}
                       </span>
                     </div>
 
-                    <h3 className="font-editorial text-2xl font-normal leading-snug text-[var(--ink)]">
+                    <h3 className="font-sticker text-2xl font-normal leading-snug text-[var(--highlight)] sm:text-[26px]">
                       {tool.title}
                     </h3>
 
-                    <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
+                    <p className="text-xs leading-relaxed text-[var(--muted-ink)] sm:text-[13px]">
                       {tool.description}
                     </p>
                   </div>

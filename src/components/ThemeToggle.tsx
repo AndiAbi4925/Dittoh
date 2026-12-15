@@ -149,7 +149,7 @@ export function ThemeToggle() {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={isDark}
       title={isDark ? "Light mode" : "Dark mode"}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--subtle)] text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--card)]"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--card)]"
     >
       <span className="relative inline-flex h-3.5 w-3.5 items-center justify-center overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>

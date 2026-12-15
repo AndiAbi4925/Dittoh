@@ -5,16 +5,12 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 import { IconUploadGrid } from "@/components/BrandMark";
+import { HeroCollageSticker } from "@/components/design/StickerRibbon";
 import {
   ArchitecturalStudioGrid,
   type HomeFilter,
 } from "@/components/home/ArchitecturalStudioGrid";
 import { FlagshipSpotlightsSection } from "@/components/home/FlagshipSpotlightsSection";
-import { HeroInstrumentDeck } from "@/components/home/HeroInstrumentDeck";
-import { LocalManifestoSection } from "@/components/home/LocalManifestoSection";
-import { NoSlopComparisonSection } from "@/components/home/NoSlopComparisonSection";
-import { TemplatePreviewStrip } from "@/components/home/TemplatePreviewStrip";
-import { Op1EncoderStrip } from "@/components/studio/Op1EncoderStrip";
 import { stageHandoffFiles } from "@/lib/tools/artifact-handoff";
 import {
   analyzeOmniInput,
@@ -23,6 +19,14 @@ import {
 import { getLiveTools, type ToolDefinition } from "@/lib/tools/registry";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const QUICK_LAUNCH_CHIPS = [
+  { label: "Whisper Captions", href: "/studio/video/captions" },
+  { label: "Sticker Cutter", href: "/studio/image/sticker" },
+  { label: "Social Mockups", href: "/studio/social/mockups" },
+  { label: "File to Markdown", href: "/studio/docs/to-markdown" },
+  { label: "PDF Suite", href: "/studio/pdf" },
+] as const;
 
 export function MinimalHomeHero() {
   const router = useRouter();
@@ -33,12 +37,6 @@ export function MinimalHomeHero() {
   const [isDragging, setIsDragging] = useState(false);
   const [activeTab, setActiveTab] = useState<HomeFilter>("all");
   const [copiedHex, setCopiedHex] = useState(false);
-
-  // Interactive OP-1 demo dials on the hero hardware plate
-  const [dialSize, setDialSize] = useState(46);
-  const [dialDpi, setDialDpi] = useState(300);
-  const [dialFps, setDialFps] = useState(60);
-  const [dialQuality, setDialQuality] = useState(95);
 
   const liveTools = useMemo(
     () => getLiveTools().filter((t) => t.id !== "pdf-hub"),
@@ -142,147 +140,43 @@ export function MinimalHomeHero() {
 
   return (
     <div className="relative overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
-      {/* Above-the-Fold Editorial Hero (keeps below-the-fold sections strictly below 100svh) */}
-      <section
-        id="top"
-        className="relative z-10 border-b border-[var(--rule)]"
-      >
-        <div className="mx-auto flex min-h-[calc(100svh-72px)] max-w-6xl flex-col justify-center px-6 py-10 md:py-14">
-          <div className="grid items-end gap-8 lg:grid-cols-12">
-            <div className="space-y-5 lg:col-span-8">
-              <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--muted-ink)]">
-                <span
-                  className="inline-block h-2 w-2 shrink-0 rounded-full bg-[var(--highlight)] animate-pulse"
-                  aria-hidden="true"
-                />
-                <span className="font-semibold">
-                  A local creative instrument · {liveTools.length} studios ·{" "}
-                  <span className="dittoh-highlight-bleed">0 KB uploaded</span>
-                </span>
-              </div>
+      {/* Free-Style Hero Matching Approved Figma 75:75 */}
+      <section id="top" className="relative z-10">
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-5 pt-8 pb-12 text-center sm:px-6 sm:pt-12 sm:pb-16">
+          <p className="font-sans text-xs font-semibold tracking-[0.02em] text-[var(--ink)] sm:text-[13px]">
+            {liveTools.length} creative tools / Zero uploads / Free
+          </p>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-                className="font-editorial text-5xl font-light leading-[1.03] tracking-tight text-[var(--ink)] sm:text-6xl md:text-7xl"
-              >
-                <span>Edit video, PDFs,</span>
-                <br />
-                <span className="italic text-[var(--highlight)]">
-                  and docs locally.
-                </span>
-              </motion.h1>
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+            className="mt-5 flex flex-col items-center gap-3 sm:mt-6 sm:gap-4"
+          >
+            <span className="font-display text-3xl font-normal tracking-[-0.02em] text-[var(--ink)] sm:text-5xl md:text-[54px] md:leading-[1.08]">
+              Your all in one
+            </span>
+            <HeroCollageSticker />
+          </motion.h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.36, delay: 0.12, ease: EASE_OUT_EXPO }}
-                className="max-w-2xl text-base leading-relaxed text-[var(--muted-ink)] sm:text-lg"
-              >
-                Transcribe speech with on-device Whisper, remove backgrounds with U-2-Net, convert 13 document formats to Markdown, and export HD, 2K, or 4K directly in your browser.
-              </motion.p>
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, delay: 0.1, ease: EASE_OUT_EXPO }}
+            className="mt-6 max-w-xl text-sm leading-relaxed text-[var(--muted-ink)] sm:mt-7 sm:text-base"
+          >
+            <strong className="font-semibold text-[var(--ink)]">
+              Calling all creative peeps!
+            </strong>{" "}
+            This web is created by creatives for creatives, you may enjoy over{" "}
+            {liveTools.length} tools to help your productivity for FREE!
+          </motion.p>
 
-              {/* Compact Mobile Hardware Telemetry Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--rule)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] text-[var(--muted-ink)] lg:hidden">
-                <span className="font-semibold text-[var(--ink)]">
-                  {dialSize}px · {dialDpi}dpi · {dialFps}fps · {dialQuality}%
-                </span>
-                <Link
-                  href="/guide#fig-workbench"
-                  className="whitespace-nowrap font-semibold text-[var(--highlight)] underline underline-offset-4"
-                >
-                  Inspect Bench -&gt;
-                </Link>
-              </div>
-            </div>
-
-            {/* Live Isometric Instrument + OP-1 Four-Encoder Control Plate */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.38, delay: 0.16, ease: EASE_OUT_EXPO }}
-              className="hidden flex-col items-end gap-2.5 lg:col-span-4 lg:flex"
-            >
-              <HeroInstrumentDeck
-                dialSize={dialSize}
-                dialDpi={dialDpi}
-                dialFps={dialFps}
-                dialQuality={dialQuality}
-                onApplyProfile={(prof) => {
-                  setDialSize(prof.size);
-                  setDialDpi(prof.dpi);
-                  setDialFps(prof.fps);
-                  setDialQuality(prof.quality);
-                }}
-                onNudgeChannel={(channel) => {
-                  if (channel === "orange") {
-                    setDialSize((v) => (v + 12 > 96 ? 16 : v + 12));
-                  } else if (channel === "blue") {
-                    setDialDpi((v) => (v + 96 > 600 ? 72 : v + 96));
-                  } else if (channel === "green") {
-                    setDialFps((v) => (v + 12 > 60 ? 24 : v + 12));
-                  } else {
-                    setDialQuality((v) => (v + 10 > 100 ? 50 : v + 10));
-                  }
-                }}
-              />
-              <Op1EncoderStrip
-                heading="OP-1 Control Channels"
-                compact
-                className="w-full max-w-[320px]"
-                dials={[
-                  {
-                    label: "TYPE",
-                    value: dialSize,
-                    min: 16,
-                    max: 96,
-                    step: 2,
-                    defaultValue: 46,
-                    channel: "orange",
-                    onChange: setDialSize,
-                  },
-                  {
-                    label: "DPI",
-                    value: dialDpi,
-                    min: 72,
-                    max: 600,
-                    step: 12,
-                    defaultValue: 300,
-                    channel: "blue",
-                    onChange: setDialDpi,
-                  },
-                  {
-                    label: "FPS",
-                    value: dialFps,
-                    min: 24,
-                    max: 60,
-                    step: 6,
-                    defaultValue: 60,
-                    channel: "green",
-                    onChange: setDialFps,
-                  },
-                  {
-                    label: "QUAL",
-                    value: dialQuality,
-                    min: 50,
-                    max: 100,
-                    step: 5,
-                    defaultValue: 95,
-                    unit: "%",
-                    channel: "ochre",
-                    onChange: setDialQuality,
-                  },
-                ]}
-              />
-            </motion.div>
-          </div>
-
-          {/* Enlarged Tactile Warm-Paper Omni-Drop Surface */}
+          {/* Compact Sharp 4px Omni-Drop Bar */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 0.38, delay: 0.16, ease: EASE_OUT_EXPO }}
             onDragOver={(event) => {
               event.preventDefault();
               setIsDragging(true);
@@ -293,10 +187,10 @@ export function MinimalHomeHero() {
               setIsDragging(false);
               handleFilesSelected(event.dataTransfer.files);
             }}
-            className={`mt-8 rounded-[12px] border p-4 transition-colors sm:mt-10 sm:p-5 ${
+            className={`mt-7 w-full max-w-[740px] rounded-[4px] border p-3 text-left transition-colors sm:mt-8 sm:p-3.5 ${
               isDragging
                 ? "border-[var(--highlight)] bg-[var(--highlight-soft)]"
-                : "dittoh-shadow-sm border-[var(--rule-strong)] bg-[var(--card)]"
+                : "dittoh-shadow-sm border-[var(--rule)] bg-[var(--card)]"
             }`}
           >
             <input
@@ -308,111 +202,62 @@ export function MinimalHomeHero() {
               onChange={(event) => handleFilesSelected(event.target.files)}
             />
 
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => fileInputRef.current?.click()}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  fileInputRef.current?.click();
-                }
-              }}
-              aria-label="Drop files here or click to browse"
-              className={`group flex min-h-[172px] cursor-pointer flex-col items-center justify-center rounded-[8px] border border-dashed px-5 py-6 text-center transition-colors sm:min-h-[192px] sm:px-8 ${
-                isDragging
-                  ? "border-[var(--highlight)] bg-[var(--card)]"
-                  : "border-[var(--rule-strong)] bg-[var(--paper)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
-              }`}
-            >
-              <div
-                className={`mb-3.5 flex h-11 w-11 items-center justify-center rounded-[8px] border transition-colors ${
-                  isDragging
-                    ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
-                    : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--ink)] group-hover:border-[var(--ink)] group-hover:bg-[var(--ink)] group-hover:text-[var(--paper)]"
-                }`}
-              >
-                <IconUploadGrid className="h-5 w-5" />
-              </div>
-
-              <p className="font-editorial text-xl font-normal text-[var(--ink)] sm:text-2xl">
-                {isDragging
-                  ? "Release to stage files immediately"
-                  : "Drop a PDF, video, photo, audio, or document"}
-              </p>
-              <p className="mt-1 max-w-lg font-mono text-xs font-medium text-[var(--muted-ink)]">
-                Drop anywhere, choose from disk, or paste straight from your clipboard.
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    fileInputRef.current?.click();
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="flex flex-1 items-center gap-2.5 rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 focus-within:border-[var(--ink)] focus-within:bg-[var(--card)]">
+                <IconUploadGrid className="h-4 w-4 shrink-0 text-[var(--muted-ink)]" />
+                <input
+                  type="text"
+                  value={omniText}
+                  onChange={(event) => {
+                    setOmniText(event.target.value);
+                    if (droppedFiles.length > 0) {
+                      setDroppedFiles([]);
+                    }
                   }}
-                  className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 font-sans text-xs font-semibold text-[#fbf8f3] hover:opacity-90"
-                >
-                  <IconUploadGrid className="h-3.5 w-3.5" />
-                  <span>Drop or Choose Files</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    void handlePasteFromClipboard();
-                  }}
-                  className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--subtle)]"
-                >
-                  Paste Clipboard
-                </button>
-              </div>
-            </div>
-
-            {/* Integrated Search / Colour / URL Quick Bar */}
-            <div className="mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <input
-                type="text"
-                value={omniText}
-                onChange={(event) => {
-                  setOmniText(event.target.value);
-                  if (droppedFiles.length > 0) {
-                    setDroppedFiles([]);
+                  placeholder={
+                    isDragging
+                      ? "Release files to open a studio..."
+                      : "Drop a PDF, video, image, or doc, etc."
                   }
-                }}
-                placeholder={`Search ${liveTools.length} studios, paste #d65530 for colour specs, or paste a video link...`}
-                aria-label="Universal studio search and smart detector"
-                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--paper)] px-4 py-2.5 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--quiet-ink)] focus:border-[var(--ink)] focus:bg-[var(--card)]"
-              />
+                  aria-label="Drop a file, search studios, or paste a colour or link"
+                  className="w-full bg-transparent font-sans text-xs text-[var(--ink)] placeholder:text-[var(--muted-ink)] sm:text-[13px]"
+                />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="dittoh-shadow-accent inline-flex flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 sm:flex-none"
+                >
+                  Choose Files
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handlePasteFromClipboard()}
+                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel)]"
+                >
+                  Paste
+                </button>
+              </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { label: "Whisper Captions", href: "/studio/video/captions" },
-                  { label: "Isometric Lab", href: "/studio/design/isometric" },
-                  { label: "File to Markdown", href: "/studio/docs/to-markdown" },
-                  { label: "AI Cutout", href: "/studio/image/background" },
-                  { label: "PDF Suite", href: "/studio/pdf" },
-                  { label: "Halftone & Riso", href: "/studio/image/halftone" },
-                ].map((quick) => (
-                  <Link
-                    key={quick.href}
-                    href={quick.href}
-                    className="whitespace-nowrap rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 text-xs font-medium text-[var(--muted-ink)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
-                  >
-                    {quick.label}
-                  </Link>
-                ))}
-              </div>
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--quiet-ink)]">
-                Cmd+K · 100% On-Device
-              </span>
+            {/* Sharp 2px Quick-Launch Chips */}
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+              {QUICK_LAUNCH_CHIPS.map((quick) => (
+                <Link
+                  key={quick.href}
+                  href={quick.href}
+                  className="whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-2.5 py-1 font-sans text-[11px] font-medium text-[var(--muted-ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel)] hover:text-[var(--ink)]"
+                >
+                  {quick.label}
+                </Link>
+              ))}
             </div>
 
             {/* Inline Quick Search Results */}
             {inlineQueryMatches.length > 0 && (
-              <div className="mt-4 space-y-2.5 border-t border-[var(--rule)] pt-4">
+              <div className="mt-3.5 space-y-2.5 border-t border-[var(--rule)] pt-3.5">
                 <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted-ink)]">
                   <span>
                     Matching studios for &quot;{omniText.trim()}&quot; (
@@ -431,10 +276,10 @@ export function MinimalHomeHero() {
                     <Link
                       key={tool.id}
                       href={tool.href}
-                      className="flex flex-col items-start justify-between gap-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--highlight)] hover:bg-[var(--card)]"
+                      className="flex flex-col items-start justify-between gap-1 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--highlight)] hover:bg-[var(--card)]"
                     >
-                      <span className="font-sans text-xs font-semibold text-[var(--ink)]">
-                        {tool.title} -&gt;
+                      <span className="font-sticker text-base leading-snug text-[var(--highlight)]">
+                        {tool.shortTitle}
                       </span>
                       <span className="text-[11px] text-[var(--muted-ink)]">
                         {tool.description}
@@ -447,17 +292,17 @@ export function MinimalHomeHero() {
 
             {/* Smart Inline Hex Colour Inspector */}
             {omniDetection.kind === "colour" && omniDetection.colour && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--rule)] pt-4">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule)] pt-3.5">
                 <div className="flex items-center gap-3">
                   <span
                     data-theme-preserve="true"
-                    className="inline-block h-11 w-11 shrink-0 rounded-[8px] border border-[var(--rule-strong)]"
+                    className="inline-block h-10 w-10 shrink-0 rounded-[4px] border border-[var(--rule-strong)]"
                     style={{ backgroundColor: omniDetection.colour.hex }}
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5 font-mono text-xs">
                     <div className="font-semibold text-[var(--ink)]">
-                      {omniDetection.colour.hex.toUpperCase()} ·{" "}
+                      {omniDetection.colour.hex.toUpperCase()} /{" "}
                       {omniDetection.colour.rgb}
                     </div>
                     <div className="text-[11px] text-[var(--muted-ink)]">
@@ -466,11 +311,11 @@ export function MinimalHomeHero() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                  <span className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-[var(--ink)]">
+                  <span className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-[var(--ink)]">
                     On White: {omniDetection.colour.contrastOnWhite}:1 (
                     {omniDetection.colour.aaWhite ? "WCAG AA" : "Fail"})
                   </span>
-                  <span className="rounded-[6px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-[var(--ink)]">
+                  <span className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 text-[var(--ink)]">
                     On Black: {omniDetection.colour.contrastOnBlack}:1 (
                     {omniDetection.colour.aaBlack ? "WCAG AA" : "Fail"})
                   </span>
@@ -499,14 +344,10 @@ export function MinimalHomeHero() {
 
             {/* Smart Inline Social URL Detector */}
             {omniDetection.kind === "url" && omniDetection.urlHost && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule)] pt-4">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rule)] pt-3.5">
                 <div className="space-y-0.5 font-mono text-xs">
-                  <div className="flex items-center gap-2 text-[var(--ink)]">
-                    <span
-                      className="inline-block h-2 w-2 rounded-full bg-[var(--highlight)]"
-                      aria-hidden="true"
-                    />
-                    <span>Detected link: {omniDetection.urlHost}</span>
+                  <div className="font-semibold text-[var(--highlight)]">
+                    Detected link / {omniDetection.urlHost}
                   </div>
                   <p className="text-[11px] text-[var(--muted-ink)]">
                     Route to Social Media Fetch (Network Assist) or generate a QR code locally.
@@ -515,7 +356,7 @@ export function MinimalHomeHero() {
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                   <Link
                     href={`/studio/media/fetch?url=${encodeURIComponent(omniText.trim())}`}
-                    className="dittoh-btn border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-1.5 text-[#fbf8f3]"
+                    className="dittoh-btn border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-1.5 text-[var(--pure-white)]"
                   >
                     Open in Media Fetch -&gt;
                   </Link>
@@ -531,7 +372,7 @@ export function MinimalHomeHero() {
 
             {/* Smart Dropped-File Router */}
             {droppedFiles.length > 0 && (
-              <div className="mt-4 space-y-3 border-t border-[var(--rule)] pt-4">
+              <div className="mt-3.5 space-y-3 border-t border-[var(--rule)] pt-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-mono text-xs text-[var(--ink)]">
                     Staged {droppedFiles.length} file
@@ -562,10 +403,10 @@ export function MinimalHomeHero() {
                         key={tool.id}
                         type="button"
                         onClick={() => handleOpenWithFiles(tool)}
-                        className="flex flex-col items-start justify-between gap-1 rounded-[8px] border border-[var(--rule-strong)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--highlight)] hover:bg-[var(--card)]"
+                        className="flex flex-col items-start justify-between gap-1 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--highlight)] hover:bg-[var(--card)]"
                       >
-                        <span className="font-sans text-xs font-semibold text-[var(--ink)]">
-                          Open in {tool.shortTitle} -&gt;
+                        <span className="font-sticker text-base text-[var(--highlight)]">
+                          Open in {tool.shortTitle}
                         </span>
                         <span className="text-[11px] text-[var(--muted-ink)]">
                           {tool.description}
@@ -584,10 +425,10 @@ export function MinimalHomeHero() {
         </div>
       </section>
 
-      {/* Below-the-Fold Sections */}
-      <NoSlopComparisonSection />
+      {/* 3 Alternating Flagship Sticker Spotlights */}
       <FlagshipSpotlightsSection />
-      <TemplatePreviewStrip />
+
+      {/* Browse Every Creative Tool Grid */}
       <ArchitecturalStudioGrid
         tools={visibleLiveTools}
         allCount={liveTools.length}
@@ -600,7 +441,6 @@ export function MinimalHomeHero() {
           setActiveTab("all");
         }}
       />
-      <LocalManifestoSection />
     </div>
   );
 }

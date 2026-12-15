@@ -58,7 +58,7 @@ export function HeroInstrumentDeck({
 
   return (
     <div
-      className="iso-scope dittoh-fade-group dittoh-shadow-sm w-full max-w-[320px] rounded-[12px] border border-[var(--rule-strong)] bg-[var(--card)] p-3"
+      className="iso-scope dittoh-fade-group dittoh-shadow-sm w-full max-w-[340px] rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-3"
       onDoubleClick={() => {
         if (onApplyProfile && HERO_DIAL_PROFILES[0]) {
           onApplyProfile(HERO_DIAL_PROFILES[0]);
@@ -67,9 +67,9 @@ export function HeroInstrumentDeck({
       title="Drag OP-1 dials below or click knobs to step values. Double-click to reset."
     >
       <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]">
-        <span className="text-[var(--ink)]">Fig 00 · OP-1 Deck</span>
+        <span className="text-[var(--ink)]">Fig 00 / OP-1 Deck</span>
         <span aria-live="polite" className="tabular-nums text-[var(--op-green)]">
-          {dialDpi} DPI · {dialFps} FPS
+          {dialDpi} DPI / {dialFps} FPS
         </span>
       </div>
 
@@ -89,7 +89,7 @@ export function HeroInstrumentDeck({
             <IsoLine key={idx} d={d} tone={CHANNEL_TONES[idx]!} />
           ))}
           <IsoFaceText transform={geom.screenLabelMatrix} size={3.8} tone="lit">
-            {dialSize}PX · Q{dialQuality}%
+            {dialSize}PX / Q{dialQuality}%
           </IsoFaceText>
         </IsoSolid>
 
@@ -143,9 +143,9 @@ export function HeroInstrumentDeck({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onApplyProfile(prof)}
-                className={`flex-1 whitespace-nowrap rounded-[6px] border px-2 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                className={`flex-1 whitespace-nowrap rounded-[2px] border px-2 py-1 font-mono text-[10px] font-semibold transition-colors ${
                   active
-                    ? "border-[var(--highlight)] bg-[var(--highlight-soft)] text-[var(--highlight)]"
+                    ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                     : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                 }`}
               >

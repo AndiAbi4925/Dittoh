@@ -75,14 +75,14 @@ export function ManifestoEnginePlate({
     } else if (anyMoving) {
       writeReadout(
         explodedRef.current
-          ? "taking apart · 4 local layers"
-          : "closing up · 4 local layers"
+          ? "taking apart / 4 local layers"
+          : "closing up / 4 local layers"
       );
     } else {
       writeReadout(
         explodedRef.current
-          ? "apart · 4 local layers · 0 KB uploaded"
-          : "assembled · hover or press Space to explode"
+          ? "apart / 4 local layers / 0 KB uploaded"
+          : "assembled / hover or press Space to explode"
       );
     }
   }, [geom.cam, writeReadout]);
@@ -135,18 +135,18 @@ export function ManifestoEnginePlate({
     activeLayerIndex !== null && MANIFESTO_LAYERS[activeLayerIndex]
       ? MANIFESTO_LAYERS[activeLayerIndex]!.readout
       : exploded
-        ? "apart · 4 local layers · 0 KB uploaded"
-        : "assembled · hover or press Space to explode";
+        ? "apart / 4 local layers / 0 KB uploaded"
+        : "assembled / hover or press Space to explode";
 
   return (
     <IsoPlate
       fig="Fig 04"
       title="Dittoh Local Engine Chassis"
-      hint="Click, hover, or press Space · Keys 1-4 inspect layers"
+      hint="Click, hover, or press Space / Keys 1-4 inspect layers"
       readout={readoutText}
       keys={[
         { mark: "lit", label: "Inspected local engine layer" },
-        { mark: "green", label: "Offline browser bus" },
+        { mark: "green", label: "Zero-upload browser bus" },
       ]}
       actions={
         <>
@@ -159,7 +159,7 @@ export function ManifestoEnginePlate({
           </button>
           <Link
             href="/studio/design/isometric?preset=iso-system-stack"
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[#fbf8f3] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             Open in Isometric Lab
           </Link>
@@ -201,13 +201,13 @@ export function ManifestoEnginePlate({
             onSelectLayer(null);
           }
         }}
-        className="mx-auto max-w-[700px] cursor-pointer touch-pan-y select-none rounded-[8px]"
+        className="mx-auto max-w-[700px] cursor-pointer touch-pan-y select-none rounded-[4px]"
       >
         <svg
           className="iso-svg"
           viewBox={`0 0 ${MANIFESTO_PLATE_W} ${MANIFESTO_PLATE_H}`}
           role="img"
-          aria-label="Explodable isometric chassis showing Dittoh's 4 local-first layers: 0 KB Network Gate, 4K Canvas and WASM, 32 Starter Recipes, and Offline PWA Cache."
+          aria-label="Explodable isometric chassis showing Dittoh's 4 local-first layers: 0 KB Network Gate, 4K Canvas and WASM, 32 Starter Recipes, and Local Runtime Cache."
         >
           <path className="iso-halo" d={geom.halo} />
 
@@ -275,7 +275,7 @@ export function ManifestoEnginePlate({
                     size={4.4}
                     tone={isLit ? "lit" : "hi"}
                   >
-                    {layer.spec.code} · {layer.spec.label}
+                    {layer.spec.code} / {layer.spec.label}
                   </IsoFaceText>
                 </IsoSolid>
               </g>
@@ -294,13 +294,13 @@ export function ManifestoEnginePlate({
               type="button"
               aria-pressed={active}
               onClick={() => onSelectLayer(active ? null : idx)}
-              className={`whitespace-nowrap rounded-[6px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors ${
                 active
-                  ? "border-[var(--highlight)] bg-[var(--highlight)] text-[#fbf8f3]"
+                  ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
                   : "border-[var(--rule)] bg-[var(--paper)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
               }`}
             >
-              {layer.code} · {layer.label}
+              {layer.code} / {layer.label}
             </button>
           );
         })}

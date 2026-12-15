@@ -1,95 +1,105 @@
 import Link from "next/link";
+import { FooterBrushStroke } from "@/components/design/StickerRibbon";
 import { APP_NAME } from "@/lib/constants";
+
+interface FooterColumn {
+  heading: string;
+  links: readonly { label: string; href: string; externalMail?: boolean }[];
+}
 
 export function SiteFooter({ contactEmail }: { contactEmail: string }) {
   const year = new Date().getFullYear();
 
+  const columns: readonly FooterColumn[] = [
+    {
+      heading: "Create & Social",
+      links: [
+        { label: "Creator Templates", href: "/templates" },
+        { label: "Social Mockups", href: "/studio/social/mockups" },
+        { label: "Animated Chat Story", href: "/studio/social/chat" },
+        { label: "Motion Charts", href: "/studio/design/charts" },
+      ],
+    },
+    {
+      heading: "Photo & Video",
+      links: [
+        { label: "Whisper Auto-Captions", href: "/studio/video/captions" },
+        { label: "Sticker & Stamp Cutter", href: "/studio/image/sticker" },
+        { label: "AI BG Remover", href: "/studio/image/background" },
+        { label: "Halftone & ASCII", href: "/studio/image/halftone" },
+      ],
+    },
+    {
+      heading: "PDF & Docs",
+      links: [
+        { label: "File to Markdown", href: "/studio/docs/to-markdown" },
+        { label: "Merge & Split PDF", href: "/studio/pdf" },
+        { label: "Sign & Annotate", href: "/studio/pdf/sign" },
+        { label: "Zine Imposer", href: "/studio/print/zine" },
+      ],
+    },
+    {
+      heading: "Local & Privacy",
+      links: [
+        { label: "Zero-Upload Engine", href: "/guide" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Terms of Use", href: "/terms" },
+        { label: contactEmail, href: `mailto:${contactEmail}`, externalMail: true },
+      ],
+    },
+  ];
+
   return (
-    <footer className="border-t border-[var(--rule)] bg-[var(--paper)] text-[var(--ink)]">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-12 md:flex-row md:items-end">
-        <div className="flex-1 space-y-2.5">
-          <div className="font-editorial text-4xl font-light tracking-tight text-[var(--ink)]">
-            {APP_NAME.toLowerCase()}
-            <span className="italic text-[var(--highlight)]">.local</span>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-[var(--muted-ink)]">
-            Built for creators tired of uploading private files and paying monthly just to export clean 4K work.
-          </p>
-          <p className="pt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--op-green)]">
-            0 KB uploaded · runs offline on your device
-          </p>
-        </div>
+    <footer className="relative overflow-hidden border-t border-[var(--rule)] bg-[var(--card)] text-[var(--ink)]">
+      <div className="mx-auto max-w-6xl px-6 pt-12 pb-10 sm:pt-14 sm:pb-12">
+        <nav
+          aria-label="Footer links"
+          className="grid grid-cols-2 gap-8 sm:grid-cols-4"
+        >
+          {columns.map((col) => (
+            <div key={col.heading} className="space-y-3">
+              <h2 className="font-sans text-xs font-semibold text-[var(--ink)]">
+                {col.heading}
+              </h2>
+              <ul className="space-y-2 text-xs text-[var(--muted-ink)]">
+                {col.links.map((item) => (
+                  <li key={item.label}>
+                    {item.externalMail ? (
+                      <a
+                        href={item.href}
+                        className="transition-colors hover:text-[var(--highlight)]"
+                      >
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="transition-colors hover:text-[var(--highlight)]"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
 
-        <div className="flex flex-col items-start gap-4 md:items-end">
-          <nav
-            aria-label="Footer links"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--muted-ink)]"
-          >
-            <Link
-              href="/tools"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Studios
-            </Link>
-            <Link
-              href="/templates"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Templates
-            </Link>
-            <Link
-              href="/studio/design/isometric"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Isometric
-            </Link>
-            <Link
-              href="/studio/pdf"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              PDF Studio
-            </Link>
-            <Link
-              href="/studio/docs/to-markdown"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              File to MD
-            </Link>
-            <Link
-              href="/convert"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              ASCII
-            </Link>
-            <Link
-              href="/guide"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Guide
-            </Link>
-            <Link
-              href="/privacy"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="/terms"
-              className="whitespace-nowrap underline decoration-[var(--rule-strong)] decoration-1 underline-offset-4 transition-colors hover:text-[var(--ink)] hover:decoration-[var(--highlight)]"
-            >
-              Terms
-            </Link>
-            <a
-              href={`mailto:${contactEmail}`}
-              className="whitespace-nowrap underline decoration-[var(--highlight)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--ink)]"
-            >
-              {contactEmail}
-            </a>
-          </nav>
-
-          <div className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted-ink)]">
-            &copy; {year} {APP_NAME}
+        <div className="relative mt-14 flex flex-col justify-between gap-6 pt-4 md:mt-16 md:flex-row md:items-end">
+          <div className="relative z-10 space-y-2">
+            <div className="font-display text-6xl font-bold leading-[0.9] tracking-[-0.045em] text-[var(--ink)] sm:text-7xl md:text-[84px]">
+              {APP_NAME.toLowerCase()}
+            </div>
+            <p className="text-xs text-[var(--muted-ink)]">
+              Your all in one creative tool in one place
+            </p>
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--quiet-ink)]">
+              &copy; {year} {APP_NAME} / Zero uploads / Free
+            </p>
           </div>
+
+          <FooterBrushStroke className="-mb-12 -mr-10 h-32 w-[360px] shrink-0 sm:h-40 sm:w-[480px] md:-mb-14 md:-mr-16 md:h-44 md:w-[560px]" />
         </div>
       </div>
     </footer>

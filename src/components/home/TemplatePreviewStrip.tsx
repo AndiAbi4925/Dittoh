@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IconSendPipe } from "@/components/BrandMark";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { TemplateRecipeCard } from "@/components/templates/TemplateRecipeCard";
 import { getFeaturedTemplates } from "@/lib/templates/catalog";
 
@@ -10,13 +11,13 @@ export function TemplatePreviewStrip() {
     <section className="border-b border-[var(--rule)] bg-[var(--panel)]">
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-16 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl space-y-2">
-            <span className="block font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--highlight)]">
-              28 Creator Recipes · Zero Uploads
+          <div className="max-w-2xl space-y-3">
+            <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--highlight)]">
+              32 Creator Recipes / Zero Uploads
             </span>
-            <h2 className="font-editorial text-3xl font-light tracking-tight text-[var(--ink)] sm:text-4xl">
-              Start with a working recipe, not a blank canvas
-            </h2>
+            <StickerRibbon channel="orange" size="md" tiltDeg={-1.3}>
+              Start with a working recipe
+            </StickerRibbon>
             <p className="text-sm leading-relaxed text-[var(--muted-ink)]">
               Click any visual starter below to open its studio with colours,
               layout, and sample artwork already loaded.
@@ -25,9 +26,9 @@ export function TemplatePreviewStrip() {
 
           <Link
             href="/templates"
-            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--highlight)] hover:text-[#fbf8f3]"
+            className="dittoh-btn border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--paper)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[var(--pure-white)]"
           >
-            <span>Open All 28 Templates</span>
+            <span>Open All 32 Templates</span>
             <IconSendPipe className="h-3.5 w-3.5" />
           </Link>
         </div>
