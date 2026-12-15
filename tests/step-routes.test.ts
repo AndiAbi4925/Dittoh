@@ -39,7 +39,6 @@ const USER_FACING_COMPONENTS = [
 const REMOVED_JARGON_AND_FORMATS = [
   /phase\s*2/i,
   /local browser engine/i,
-  /zero upload/i,
   /image cap/i,
   /execution:\s*web worker/i,
   /open converter/i,

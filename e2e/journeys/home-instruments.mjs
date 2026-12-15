@@ -12,18 +12,24 @@ export async function runHomeInstrumentsJourney(driver, baseUrl) {
     `Desktop / must not overflow sideways (${initialAudit.scrollWidth} > ${initialAudit.clientWidth})`
   );
 
-  // Verify Hero OP-1 Isometric Deck is mounted and interactive
-  await driver.clickButtonByText("Print 600");
-  const telemetryAfterProfile = await driver.evalJs(`document.body.innerText`);
-  assert.ok(
-    /600\s*dpi/i.test(telemetryAfterProfile),
-    "Clicking Print 600 profile updates live OP-1 hardware telemetry to 600 DPI"
-  );
+  // Verify free-style hero collage, spotlights, and browse filter tabs
+  const homeText = await driver.evalJs(`document.body.innerText`);
+  assert.ok(/your all in one/i.test(homeText), "Hero lead headline rendered");
+  assert.ok(/creative tool/i.test(homeText), "Hero 4-font collage sticker rendered");
+  assert.ok(/modify and convert/i.test(homeText), "PDF spotlight sticker rendered");
+  assert.ok(/browse every creative tool/i.test(homeText), "Browse grid sticker rendered");
+  assert.ok(!/offline ready|runs offline/i.test(homeText), "Zero offline copy on /");
 
-  // Verify Local Manifesto Explodable 4-Layer Chassis
+  // Click a category filter tab on Browse Every Creative Tool
+  await driver.clickButtonByText("PDF & Docs");
+  const filteredText = await driver.evalJs(`document.body.innerText`);
+  assert.ok(/file to markdown/i.test(filteredText), "Filtering by PDF & Docs displays doc studios");
+
+  // Verify Local Manifesto Explodable 4-Layer Chassis on /guide
+  await driver.goto(`${baseUrl}/guide`, 800);
   await driver.clickButtonByText("Assemble Chassis");
   await driver.clickButtonByText("Explode 4 Layers");
-  await driver.clickButtonByText("02 · 4K CANVAS + WASM");
+  await driver.clickButtonByText("02 / 4K CANVAS + WASM");
 
   const manifestoText = await driver.evalJs(`document.body.innerText`);
   assert.ok(

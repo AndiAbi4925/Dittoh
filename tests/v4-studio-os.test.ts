@@ -54,6 +54,7 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
   it("ships all Phase A Studio OS, Phase C labs, and Templates Gallery modules", () => {
     const expectedFiles = [
       "../src/lib/design/tokens-v4.ts",
+      "../src/components/design/StickerRibbon.tsx",
       "../src/components/studio/Op1EncoderDial.tsx",
       "../src/components/studio/Op1EncoderStrip.tsx",
       "../src/components/studio/AnimateReplayPill.tsx",
@@ -117,14 +118,17 @@ describe("Dittoh v4.1 Unified Studio OS and Landing Page architecture", () => {
     }
   });
 
-  it("wires Fraunces and Inter Tight locally in layout.tsx without external font CDNs", () => {
+  it("wires Space Grotesk, Sriracha, Suez One, Tac One, and Inter locally in layout.tsx without external font CDNs", () => {
     const layoutSource = fs.readFileSync(
       path.resolve(import.meta.dirname, "../src/app/layout.tsx"),
       "utf8"
     );
-    expect(layoutSource).toContain("@fontsource/fraunces/300.css");
-    expect(layoutSource).toContain("@fontsource/fraunces/300-italic.css");
-    expect(layoutSource).toContain("@fontsource/inter-tight/400.css");
+    expect(layoutSource).toContain("@fontsource/space-grotesk/400.css");
+    expect(layoutSource).toContain("@fontsource/space-grotesk/700.css");
+    expect(layoutSource).toContain("@fontsource/sriracha/400.css");
+    expect(layoutSource).toContain("@fontsource/suez-one/400.css");
+    expect(layoutSource).toContain("@fontsource/tac-one/400.css");
+    expect(layoutSource).toContain("@fontsource/inter/400.css");
     expect(layoutSource).not.toContain("fonts.googleapis.com");
   });
 });

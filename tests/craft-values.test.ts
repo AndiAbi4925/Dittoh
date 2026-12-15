@@ -91,17 +91,56 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
     expect(outlineViolations).toEqual([]);
   });
 
-  it("keeps same-hue warm neutral tokens, tinted shadows, and cubic-eased gradient stops", () => {
-    expect(V4_NEUTRAL_HUE_DEG).toBe(36);
-    expect(V4_PALETTE.light.muted).toBe("#655c4f");
-    expect(V4_SHADOWS.light.accent).toContain("214, 85, 48");
-    expect(V4_SHADOWS.dark.accent).toContain("232, 107, 66");
+  it("keeps same-hue anodized neutral tokens, tinted shadows, and cubic-eased gradient stops", () => {
+    expect(V4_NEUTRAL_HUE_DEG).toBe(48);
+    expect(V4_PALETTE.light.muted).toBe("#575651");
+    expect(V4_SHADOWS.light.accent).toContain("255, 87, 34");
+    expect(V4_SHADOWS.dark.accent).toContain("255, 87, 34");
     expect(V4_EASED_STOPS.length).toBeGreaterThanOrEqual(10);
 
-    const grad = buildEasedCssGradient("to bottom", "#f7f2ea", "#1f1a14", 1, 0);
+    const grad = buildEasedCssGradient("to bottom", "#ecebe6", "#18191b", 1, 0);
     expect(grad).toContain("linear-gradient(to bottom");
     expect(grad).toContain("0%");
     expect(grad).toContain("100%");
+  });
+
+  it("enforces zero pill capsules and zero user-facing offline copy across core chrome", () => {
+    const noPillFiles = [
+      "components/SiteHeader.tsx",
+      "components/SiteFooter.tsx",
+      "components/ThemeToggle.tsx",
+      "components/MinimalHomeHero.tsx",
+      "components/home/ArchitecturalStudioGrid.tsx",
+      "components/StudioShell.tsx",
+      "components/studio/SuiteSidebar.tsx",
+      "components/studio/BottomExportDock.tsx",
+      "components/studio/AnimateReplayPill.tsx",
+      "components/templates/TemplateFilterBar.tsx",
+      "components/templates/TemplateRecipeCard.tsx",
+      "components/ToolsDirectoryClient.tsx",
+      "components/guide/GuideAnchorBar.tsx",
+    ];
+    for (const rel of noPillFiles) {
+      const content = fs.readFileSync(path.join(SRC_ROOT, rel), "utf8");
+      expect(content, `rounded-full pill found in ${rel}`).not.toContain(
+        "rounded-full"
+      );
+    }
+
+    const noOfflineCopyFiles = [
+      "components/SiteFooter.tsx",
+      "components/MinimalHomeHero.tsx",
+      "components/StudioShell.tsx",
+      "components/studio/SuiteSidebar.tsx",
+      "components/ToolsDirectoryClient.tsx",
+      "components/pdf/PdfHubClient.tsx",
+    ];
+    for (const rel of noOfflineCopyFiles) {
+      const content = fs.readFileSync(path.join(SRC_ROOT, rel), "utf8");
+      expect(content, `offline UI copy found in ${rel}`).not.toMatch(
+        /\b(?:offline ready|runs offline|full offline)\b/i
+      );
+    }
   });
 
   it("converges tactile-loop springs, eased follow, and critically damped settle deterministically", () => {

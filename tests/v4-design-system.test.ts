@@ -9,14 +9,14 @@ import {
   valueToDialAngle,
 } from "@/lib/design/tokens-v4";
 
-describe("Dittoh v4.1 OP-1 x Warm Javii x no-slop.ai design tokens", () => {
-  it("defines warm paper light mode and espresso dark mode palettes", () => {
-    expect(V4_PALETTE.light.paper).toBe("#f7f2ea");
-    expect(V4_PALETTE.light.ink).toBe("#1f1a14");
-    expect(V4_PALETTE.light.highlight).toBe("#d65530");
-    expect(V4_PALETTE.dark.paper).toBe("#1b1815");
-    expect(V4_PALETTE.dark.ink).toBe("#f5f1e8");
-    expect(V4_PALETTE.dark.highlight).toBe("#e86b42");
+describe("Dittoh v4.2 Anodized Aluminum x Free-Style Sticker design tokens", () => {
+  it("defines Anodized Aluminum light mode and Dark Matte Field dark mode palettes", () => {
+    expect(V4_PALETTE.light.paper).toBe("#ecebe6");
+    expect(V4_PALETTE.light.ink).toBe("#18191b");
+    expect(V4_PALETTE.light.highlight).toBe("#ff5722");
+    expect(V4_PALETTE.dark.paper).toBe("#121214");
+    expect(V4_PALETTE.dark.ink).toBe("#f5f4f0");
+    expect(V4_PALETTE.dark.highlight).toBe("#ff5722");
   });
 
   it("exposes all four OP-1 hardware encoder channels with unique codes", () => {
@@ -29,11 +29,12 @@ describe("Dittoh v4.1 OP-1 x Warm Javii x no-slop.ai design tokens", () => {
     expect(getChannelSpecForCategory("image").id).toBe("orange");
   });
 
-  it("uses restrained Braun/OP-1 radii and unlocked 4K export tiers", () => {
-    expect(V4_RADII.controlPx).toBe(6);
-    expect(V4_RADII.cardPx).toBe(8);
-    expect(V4_RADII.panelPx).toBe(12);
-    expect(V4_RADII.artboardPx).toBe(16);
+  it("enforces sharp 0px-4px non-pill radii and unlocked 4K export tiers", () => {
+    expect(V4_RADII.stickerPx).toBe(0);
+    expect(V4_RADII.controlPx).toBe(2);
+    expect(V4_RADII.cardPx).toBe(4);
+    expect(V4_RADII.panelPx).toBe(4);
+    expect(V4_RADII.artboardPx).toBe(4);
     expect(V4_EXPORT_QUALITIES).toEqual(["HD", "2K", "4K"]);
   });
 
