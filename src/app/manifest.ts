@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Dittoh - Local-First Creative Studio",
+    name: "Dittoh - All-in-One Local Creative Tool",
     short_name: "Dittoh",
     description:
-      "Privacy-first creative studio for PDFs, images, ASCII art, video, and banners that runs locally and offline in your browser.",
+      "Privacy-first local creative suite for PDFs, Markdown, video captions, stickers, chat stories, motion charts, and ASCII art directly in your browser.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: "#f7f2ea",
-    theme_color: "#f7f2ea",
+    background_color: "#ecebe6",
+    theme_color: "#ecebe6",
     categories: ["graphics", "photo", "productivity", "utilities"],
     icons: [
       {

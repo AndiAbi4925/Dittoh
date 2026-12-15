@@ -58,7 +58,7 @@ export function ConfirmDialog({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onCancel}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18191b]/55 p-4 backdrop-blur-[2px]"
         >
           <motion.div
             role="dialog"
@@ -70,16 +70,16 @@ export function ConfirmDialog({
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[2px] border border-[#000000] bg-[#ffffff] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.22)] sm:p-6"
+            className="dittoh-shadow-lg w-full max-w-md rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-5 text-[var(--ink)] sm:p-6"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[#e5e5e5] pb-3.5">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--rule)] pb-3.5">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#d71921]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
                   Confirm action
                 </p>
                 <h2
                   id={titleId}
-                  className="mt-1 font-display text-xl text-[#000000]"
+                  className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--ink)]"
                 >
                   {title}
                 </h2>
@@ -88,7 +88,7 @@ export function ConfirmDialog({
                 type="button"
                 onClick={onCancel}
                 aria-label="Close confirmation dialog"
-                className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] p-1.5 text-[#000000] hover:border-[#000000]"
+                className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--paper)] p-1.5 text-[var(--ink)] hover:border-[var(--ink)]"
               >
                 <IconCloseCross className="h-3.5 w-3.5" />
               </button>
@@ -96,7 +96,7 @@ export function ConfirmDialog({
 
             <p
               id={descriptionId}
-              className="mt-4 text-sm leading-relaxed text-[#525252]"
+              className="mt-4 text-sm leading-relaxed text-[var(--muted-ink)]"
             >
               {description}
             </p>
@@ -106,7 +106,7 @@ export function ConfirmDialog({
                 ref={cancelBtnRef}
                 type="button"
                 onClick={onCancel}
-                className="dittoh-btn min-h-[42px] border border-[#d4d4d4] bg-[#ffffff] px-4 py-2.5 text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+                className="dittoh-btn min-h-[42px] border border-[var(--rule-strong)] bg-[var(--paper)] px-4 py-2.5 text-xs text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--subtle)]"
               >
                 {cancelLabel}
               </button>
@@ -115,8 +115,8 @@ export function ConfirmDialog({
                 onClick={onConfirm}
                 className={`dittoh-btn min-h-[42px] border px-5 py-2.5 text-xs ${
                   destructive
-                    ? "border-[#d71921] bg-[#d71921] text-[#ffffff] hover:border-[#000000] hover:bg-[#000000]"
-                    : "border-[#000000] bg-[#000000] text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+                    ? "dittoh-shadow-accent border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)] hover:opacity-90"
+                    : "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[var(--pure-white)]"
                 }`}
               >
                 {confirmLabel}

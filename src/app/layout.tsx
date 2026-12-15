@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import "@fontsource/fraunces/300.css";
-import "@fontsource/fraunces/300-italic.css";
-import "@fontsource/fraunces/400.css";
-import "@fontsource/fraunces/400-italic.css";
-import "@fontsource/inter-tight/400.css";
-import "@fontsource/inter-tight/500.css";
-import "@fontsource/inter-tight/600.css";
-import "@fontsource/inter-tight/700.css";
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/sriracha/400.css";
+import "@fontsource/suez-one/400.css";
+import "@fontsource/tac-one/400.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
 import "@fontsource/dotgothic16/400.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
@@ -25,8 +27,8 @@ import "./globals.css";
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f2ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1815" },
+    { media: "(prefers-color-scheme: light)", color: "#ecebe6" },
+    { media: "(prefers-color-scheme: dark)", color: "#121214" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -38,15 +40,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   applicationName: "Dittoh",
   title: {
-    default: "Dittoh | Local-First Creative Instrument",
+    default: "Dittoh | Your All-in-One Creative Tool",
     template: "%s | Dittoh",
   },
   description:
-    "Edit video captions, PDFs, Markdown, die-cut stickers, social mockups, chat stories, motion charts, and ASCII art directly in your browser. Zero uploads, 4K unlocked.",
+    "Modify PDFs, convert 13 document formats to Markdown, build animated chat stories and motion charts, auto-caption video, cut stickers, and trace SVGs directly in your browser. Zero uploads, free.",
   keywords: [
     "local-first creative tools",
     "browser video captions whisper",
-    "offline pdf tools",
+    "local pdf tools",
     "file to markdown converter",
     "sticker cutter online",
     "motion charts svg",
@@ -60,23 +62,23 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Dittoh",
     url: "/",
-    title: "Dittoh | Edit video, PDFs, and docs locally.",
+    title: "Dittoh | Your All-in-One Creative Tool",
     description:
-      "Local-first browser studios for Whisper captions, U-2-Net cutouts, die-cut stickers, motion charts, chat stories, PDFs, and 4K exports. Zero uploads.",
+      "33 local creative studios for PDFs, 13-format Markdown, Whisper captions, die-cut stickers, chat stories, motion charts, SVG tracing, and 4K exports. Zero uploads.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Dittoh local-first creative instrument preview",
+        alt: "Dittoh all-in-one local creative tool preview",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dittoh | Edit video, PDFs, and docs locally.",
+    title: "Dittoh | Your All-in-One Creative Tool",
     description:
-      "Free 4K browser studios for Whisper captions, PDFs, Markdown, stickers, mockups, chat stories, and motion charts. Zero uploads.",
+      "33 free local creative studios for PDFs, Markdown, Whisper captions, stickers, chat stories, and motion charts. Zero uploads.",
     images: ["/twitter-image"],
   },
   robots: {

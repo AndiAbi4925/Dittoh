@@ -7,14 +7,14 @@ export const size = {
 
 export const contentType = "image/png";
 export const alt =
-  "Dittoh: Local-first creative instrument for video captions, PDFs, Markdown, stickers, charts, and 4K browser exports.";
+  "Dittoh: Your all-in-one local creative tool for PDFs, 13-format Markdown, Whisper captions, stickers, chat stories, motion charts, and 4K exports.";
 
 export default function OpenGraphImage() {
   const channels = [
-    { code: "CH 01", label: "Photo & Cutout", color: "#d65530" },
-    { code: "CH 02", label: "PDF & Docs", color: "#2b7cd3" },
-    { code: "CH 03", label: "Design & Social", color: "#2d7a4f" },
-    { code: "CH 04", label: "Video & Audio", color: "#c98a18" },
+    { code: "CH 01", label: "Photo & Cutout", color: "#ff5722" },
+    { code: "CH 02", label: "PDF & Docs", color: "#2563eb" },
+    { code: "CH 03", label: "Design & Markdown", color: "#008f66" },
+    { code: "CH 04", label: "Video & Audio", color: "#d97706" },
   ];
 
   return new ImageResponse(
@@ -26,11 +26,11 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#f7f2ea",
-          color: "#1f1a14",
+          backgroundColor: "#ecebe6",
+          color: "#18191b",
           padding: "56px 64px",
           fontFamily: "system-ui, -apple-system, sans-serif",
-          border: "1px solid #d8cfbf",
+          border: "1px solid #d8d6ce",
         }}
       >
         <div
@@ -43,10 +43,10 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
             <div
               style={{
-                width: "26px",
-                height: "26px",
-                borderRadius: "6px",
-                backgroundColor: "#d65530",
+                width: "24px",
+                height: "24px",
+                borderRadius: "2px",
+                backgroundColor: "#ff5722",
                 display: "flex",
               }}
             />
@@ -54,10 +54,10 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "28px",
                 fontWeight: 700,
-                letterSpacing: "-0.02em",
+                letterSpacing: "-0.03em",
               }}
             >
-              dittoh.local
+              dittoh
             </span>
           </div>
 
@@ -65,54 +65,73 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
+              gap: "12px",
               padding: "10px 18px",
-              borderRadius: "999px",
-              backgroundColor: "#fbf8f3",
-              border: "1px solid #b8ac98",
-              fontSize: "16px",
-              fontWeight: 600,
-              color: "#2d7a4f",
+              borderRadius: "2px",
+              backgroundColor: "#ffffff",
+              border: "1px solid #bab7ad",
+              fontSize: "15px",
+              fontWeight: 700,
+              color: "#008f66",
             }}
           >
-            <span>0 KB UPLOADED</span>
-            <span style={{ color: "#867b6a" }}>·</span>
-            <span>4K UNLOCKED</span>
+            <span>33 LOCAL TOOLS</span>
+            <span style={{ color: "#73726c" }}>/</span>
+            <span>ZERO UPLOADS</span>
+            <span style={{ color: "#73726c" }}>/</span>
+            <span>FREE</span>
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div
+          <span
             style={{
-              fontSize: "74px",
-              lineHeight: 1.04,
-              fontWeight: 600,
-              letterSpacing: "-0.03em",
-              display: "flex",
-              flexDirection: "column",
+              fontSize: "42px",
+              fontWeight: 400,
+              letterSpacing: "-0.02em",
+              color: "#18191b",
             }}
           >
-            <span>Edit video, PDFs,</span>
-            <span style={{ color: "#d65530" }}>and docs locally.</span>
+            Your all in one
+          </span>
+          <div
+            style={{
+              display: "flex",
+              alignSelf: "flex-start",
+              padding: "14px 36px",
+              backgroundColor: "#ff5722",
+              border: "6px solid #ffffff",
+              color: "#ffffff",
+              fontSize: "78px",
+              fontWeight: 800,
+              lineHeight: 1.02,
+              letterSpacing: "-0.03em",
+              transform: "rotate(-1.3deg)",
+              boxShadow: "0 10px 26px rgba(24, 25, 27, 0.16)",
+            }}
+          >
+            Creative Tool
           </div>
 
           <div
             style={{
-              fontSize: "25px",
+              fontSize: "23px",
               lineHeight: 1.4,
-              color: "#655c4f",
-              maxWidth: "860px",
+              color: "#575651",
+              maxWidth: "880px",
+              marginTop: "6px",
             }}
           >
-            Whisper captions, U-2-Net cutouts, die-cut stickers, motion charts,
-            chat stories, and 13-format Markdown conversion inside your browser.
+            Modify PDFs, convert 13 document formats to Markdown, build animated
+            chat stories and motion charts, auto-caption video, and cut stickers
+            locally.
           </div>
         </div>
 
         <div
           style={{
             display: "flex",
-            gap: "16px",
+            gap: "14px",
             width: "100%",
           }}
         >
@@ -122,44 +141,34 @@ export default function OpenGraphImage() {
               style={{
                 flex: 1,
                 display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                padding: "16px 20px",
-                borderRadius: "10px",
-                backgroundColor: "#fbf8f3",
-                border: "1px solid #d8cfbf",
+                flexDirection: "column",
+                gap: "4px",
+                padding: "14px 18px",
+                borderRadius: "4px",
+                backgroundColor: "#ffffff",
+                border: "1px solid #d8d6ce",
+                borderTop: `3px solid ${ch.color}`,
               }}
             >
-              <div
+              <span
                 style={{
-                  width: "14px",
-                  height: "14px",
-                  borderRadius: "999px",
-                  backgroundColor: ch.color,
-                  display: "flex",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  color: ch.color,
+                  letterSpacing: "0.1em",
                 }}
-              />
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span
-                  style={{
-                    fontSize: "12px",
-                    fontWeight: 700,
-                    color: "#867b6a",
-                    letterSpacing: "0.1em",
-                  }}
-                >
-                  {ch.code}
-                </span>
-                <span
-                  style={{
-                    fontSize: "17px",
-                    fontWeight: 600,
-                    color: "#1f1a14",
-                  }}
-                >
-                  {ch.label}
-                </span>
-              </div>
+              >
+                {ch.code}
+              </span>
+              <span
+                style={{
+                  fontSize: "17px",
+                  fontWeight: 600,
+                  color: "#18191b",
+                }}
+              >
+                {ch.label}
+              </span>
             </div>
           ))}
         </div>
