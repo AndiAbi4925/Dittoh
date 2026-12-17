@@ -283,13 +283,13 @@ export function AsciiPreviewCanvas({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e5e5] bg-[#f4f4f4] px-4 py-2.5">
         <div className="flex items-center gap-2.5">
           <span
-            aria-hidden="true"
-            className={`inline-block h-2 w-2 rounded-[2px] ${
-              isRendering ? "bg-[#d71921]" : "bg-[#000000]"
+            className={`font-mono text-xs font-semibold ${
+              isRendering ? "text-[var(--highlight)]" : "text-[var(--ink)]"
             }`}
-          />
-          <span className="font-mono text-xs text-[#000000]">Preview</span>
-          <span className="hidden max-w-[180px] truncate font-mono text-[11px] text-[#525252] sm:inline">
+          >
+            Preview
+          </span>
+          <span className="hidden max-w-[180px] truncate font-mono text-[11px] text-[var(--muted-ink)] sm:inline">
             {fileName}
           </span>
         </div>

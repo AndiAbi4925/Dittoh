@@ -462,6 +462,14 @@ html[data-theme="dark"] :where(.bg-\[\#d71921\]) {
   color: var(--pure-white);
 }
 
+html[data-theme="dark"] :where(.text-\[\#d71921\]):not([data-theme-preserve="true"]) {
+  color: var(--highlight);
+}
+
+html[data-theme="dark"] :where(.border-\[\#d71921\]):not([data-theme-preserve="true"]) {
+  border-color: var(--highlight);
+}
+
 html[data-theme="dark"] :where(
   .text-\[\#000000\]
 ):not([data-theme-preserve="true"]):not([data-theme-preserve="true"] *):not(footer):not(footer *) {

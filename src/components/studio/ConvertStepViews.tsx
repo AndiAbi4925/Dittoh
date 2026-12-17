@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -83,11 +84,11 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
       className="mx-auto max-w-3xl space-y-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1.5">
-          <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
+        <div className="space-y-2.5">
+          <StickerRibbon as="h1" channel="orange" size="sm" tiltDeg={-1.2}>
             Choose a photo
-          </h1>
-          <p className="text-sm text-[#525252]">
+          </StickerRibbon>
+          <p className="text-sm text-[var(--muted-ink)]">
             Step 1 of 4. Pick, drop, or paste an image from your clipboard, or start with a sample.
           </p>
         </div>

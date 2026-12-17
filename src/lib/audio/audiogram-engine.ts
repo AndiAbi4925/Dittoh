@@ -140,18 +140,13 @@ export function renderAudiogramToCanvas(
   const contentX = cardX + innerPad;
   const contentW = cardW - innerPad * 2;
 
-  // Header metadata row
+  // Header metadata row (clean flush left, zero leading dot)
   ctx.fillStyle = palette.accent;
-  ctx.beginPath();
-  ctx.arc(contentX + 7, cardY + innerPad + 8, 6, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = palette.muted;
-  ctx.font = `600 ${Math.round(Math.min(width, height) * 0.022)}px ui-monospace, monospace`;
+  ctx.font = `700 ${Math.round(Math.min(width, height) * 0.022)}px ui-monospace, monospace`;
   ctx.textBaseline = "middle";
   ctx.fillText(
     config.showTitle.toUpperCase(),
-    contentX + 22,
+    contentX,
     cardY + innerPad + 8
   );
 

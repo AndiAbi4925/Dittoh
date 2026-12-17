@@ -139,23 +139,17 @@ function MediaFetchInner() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Request Form */}
         <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-[2px] border border-[#d71921] bg-[#f4f4f4] p-4">
-            <div className="flex items-start gap-3">
-              <span
-                className="mt-1 inline-block h-2 w-2 shrink-0 bg-[#d71921]"
-                aria-hidden="true"
-              />
-              <div className="space-y-1 text-xs leading-relaxed text-[#000000]">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#d71921]">
-                  Explicit Network-Assist Tool
-                </p>
-                <p className="text-[#525252]">
-                  Unlike Dittoh&apos;s zero-upload local studios, fetching a remote
-                  social link requires an outbound network call to an isolated
-                  media worker. Dittoh never logs URLs and never stores media on
-                  disk.
-                </p>
-              </div>
+          <div className="rounded-[4px] border border-[var(--highlight)] bg-[var(--panel)] p-4">
+            <div className="space-y-1 text-xs leading-relaxed text-[var(--ink)]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--highlight)]">
+                Explicit Network-Assist Tool
+              </p>
+              <p className="text-[var(--muted-ink)]">
+                Unlike Dittoh&apos;s zero-upload local studios, fetching a remote
+                social link requires an outbound network call to an isolated
+                media worker. Dittoh never logs URLs and never stores media on
+                disk.
+              </p>
             </div>
           </div>
 
@@ -415,31 +409,22 @@ function MediaFetchInner() {
             <h2 className="font-mono text-xs uppercase tracking-wider text-[#000000]">
               Security &amp; Privacy Boundaries
             </h2>
-            <ul className="space-y-2.5 text-xs leading-relaxed text-[#525252]">
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#000000]" />
-                <span>
-                  <strong className="text-[#000000]">Strict SSRF Allowlist:</strong>{" "}
-                  Only public HTTPS URLs on YouTube, X/Twitter, and Instagram are
-                  accepted. Localhost, private IPs, and embedded credentials are
-                  blocked.
-                </span>
+            <ul className="space-y-2.5 text-xs leading-relaxed text-[var(--muted-ink)]">
+              <li>
+                <strong className="text-[var(--ink)]">Strict SSRF Allowlist:</strong>{" "}
+                Only public HTTPS URLs on YouTube, X/Twitter, and Instagram are
+                accepted. Localhost, private IPs, and embedded credentials are
+                blocked.
               </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#000000]" />
-                <span>
-                  <strong className="text-[#000000]">Zero Persistence:</strong>{" "}
-                  The API proxy streams back a temporary download URL from your
-                  worker and stores zero video files, history, or request logs.
-                </span>
+              <li>
+                <strong className="text-[var(--ink)]">Zero Persistence:</strong>{" "}
+                The API proxy streams back a temporary download URL from your
+                worker and stores zero video files, history, or request logs.
               </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 bg-[#000000]" />
-                <span>
-                  <strong className="text-[#000000]">Rate-Limited Proxy:</strong>{" "}
-                  Protected against automated scraping abuse (20 requests/min per
-                  hashed IP) with a 15-second upstream timeout.
-                </span>
+              <li>
+                <strong className="text-[var(--ink)]">Rate-Limited Proxy:</strong>{" "}
+                Protected against automated scraping abuse (20 requests/min per
+                hashed IP) with a 15-second upstream timeout.
               </li>
             </ul>
           </div>

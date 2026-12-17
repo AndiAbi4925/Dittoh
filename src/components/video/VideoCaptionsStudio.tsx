@@ -595,17 +595,13 @@ export function VideoCaptionsStudio() {
           {/* Automatic Local Whisper AI Transcription Bar */}
           <div className="space-y-3 rounded-[2px] border border-[#000000] bg-[#f4f4f4] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`inline-block h-2 w-2 ${
-                    isTranscribing ? "bg-[#d71921]" : "bg-[#000000]"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-xs font-medium uppercase tracking-wider text-[#000000]">
-                  Auto Speech-to-Text (Local Whisper AI)
-                </span>
-              </div>
+              <span
+                className={`font-mono text-xs font-semibold uppercase tracking-wider ${
+                  isTranscribing ? "text-[var(--highlight)]" : "text-[var(--ink)]"
+                }`}
+              >
+                Auto Speech-to-Text (Local Whisper AI)
+              </span>
 
               <label className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-[#000000]">
                 <input

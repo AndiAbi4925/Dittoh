@@ -83,13 +83,13 @@ export function BottomExportDock({
 
   return (
     <div
-      className={`dittoh-fade-group dittoh-shadow-md inline-flex flex-wrap items-center justify-center gap-2 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-2 ${className}`}
+      className={`dittoh-fade-group dittoh-shadow-md inline-flex flex-wrap items-center justify-center gap-1.5 rounded-[4px] border border-[var(--rule-strong)] bg-[var(--card)] p-1.5 ${className}`}
     >
       <button
         type="button"
         disabled={downloadDisabled || downloading}
         onClick={() => void onDownload()}
-        className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] bg-[var(--highlight)] px-4 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[var(--highlight)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <IconDownloadBox className="h-3.5 w-3.5 shrink-0" />
         <span>{downloading ? "Exporting..." : primaryLabel}</span>
@@ -194,7 +194,7 @@ export function BottomExportDock({
         </div>
       )}
 
-      <span className="hidden px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--op-green)] sm:inline">
+      <span className="hidden px-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--op-green)] 2xl:inline">
         LOCAL
       </span>
     </div>

@@ -34,16 +34,16 @@ const HARMONY_OPTIONS: Array<{ id: HarmonyScheme; label: string }> = [
 ];
 
 const STARTER_SWATCHES = [
-  "#d65530",
-  "#1f1a14",
-  "#2b7cd3",
-  "#2d7a4f",
-  "#c98a18",
+  "#ff5722",
+  "#18191b",
+  "#2563eb",
+  "#008f66",
+  "#d97706",
 ] as const;
 
 export function ColourAtlasStudio() {
-  const [hex, setHex] = useState("#d65530");
-  const [hexInput, setHexInput] = useState("#d65530");
+  const [hex, setHex] = useState("#ff5722");
+  const [hexInput, setHexInput] = useState("#ff5722");
   const [scheme, setScheme] = useState<HarmonyScheme>("triadic");
   const [extracted, setExtracted] = useState<string[]>([]);
   const [copiedLabel, setCopiedLabel] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function ColourAtlasStudio() {
 
   const matrixSwatches = useMemo(() => {
     const base = extracted.length >= 3 ? extracted.slice(0, 5) : harmony;
-    return Array.from(new Set(["#fbf8f3", "#1f1a14", ...base])).slice(0, 6);
+    return Array.from(new Set(["#ecebe6", "#18191b", ...base])).slice(0, 6);
   }, [extracted, harmony]);
 
   const selectHex = (value: string) => {

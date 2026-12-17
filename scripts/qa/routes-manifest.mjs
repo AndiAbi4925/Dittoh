@@ -50,8 +50,8 @@ export const SHOWCASE_SHOTS = [
     scrollY: 0,
   },
   {
-    name: "03-home-manifesto-exploded",
-    route: "/#manifesto",
+    name: "03-guide-manifesto-exploded",
+    route: "/guide#manifesto",
     width: 1440,
     height: 900,
     theme: "light",

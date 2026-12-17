@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { AnimateReplayPill } from "@/components/studio/AnimateReplayPill";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { AsciiExportPanel } from "@/components/studio/AsciiExportPanel";
 import { AsciiMotionPanel } from "@/components/studio/AsciiMotionPanel";
 import { AsciiPreviewCanvas } from "@/components/studio/AsciiPreviewCanvas";
@@ -267,13 +268,13 @@ export function TextBannerWorkspace() {
       className="mx-auto max-w-6xl space-y-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--rule)] pb-5">
-        <div className="space-y-1.5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--highlight)]">
-            Text Banner Studio
+        <div className="space-y-2.5">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
+            CH 01 / TEXT BANNER STUDIO
           </p>
-          <h1 className="font-editorial text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
+          <StickerRibbon as="h1" channel="orange" size="sm" tiltDeg={-1.2}>
             Text to ASCII Banner
-          </h1>
+          </StickerRibbon>
           <p className="text-sm text-[var(--muted-ink)]">
             Build crisp README headers, terminal wordmarks, and animated ASCII titles with 8 local bitmap fonts.
           </p>

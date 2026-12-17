@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StickerRibbon } from "@/components/design/StickerRibbon";
 import { VideoAsciiWorkspace } from "@/components/studio/VideoAsciiWorkspace";
 import { getPublicAppConfig } from "@/lib/app-config";
 import { buildRouteMetadata } from "@/lib/seo-meta";
@@ -19,11 +20,11 @@ export default async function VideoPage() {
     <div className="min-h-[calc(100svh-140px)] bg-[var(--paper)] text-[var(--ink)]">
       <div className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
         <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-6 sm:flex-row sm:items-end">
-          <div>
-            <h1 className="font-editorial text-3xl font-light tracking-tight text-[var(--ink)] sm:text-4xl">
+          <div className="space-y-3">
+            <StickerRibbon as="h1" channel="orange" size="sm" tiltDeg={-1.2}>
               Video &amp; GIF to ASCII
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted-ink)]">
+            </StickerRibbon>
+            <p className="max-w-xl text-sm leading-relaxed text-[var(--muted-ink)]">
               Drop an MP4, MOV, or animated GIF, tune the look frame by frame, and export straight from your browser.
             </p>
           </div>
