@@ -175,6 +175,8 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
       "components/pdf/PdfOcrStudio.tsx",
       "components/image/SvgVectorizerStudio.tsx",
       "components/audio/AudiogramStudio.tsx",
+      "components/docs/LatexFormulaStudio.tsx",
+      "components/docs/LatexReadableOutputs.tsx",
     ];
     const legacyHex = /#(?:d71921|ffffff|000000|525252)\b/i;
 

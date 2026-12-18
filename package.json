@@ -37,6 +37,7 @@
     "@prisma/client": "^7.10.1",
     "jszip": "^3.10.2",
     "libraw-wasm": "^1.6.0",
+    "mathjax-full": "^3.2.2",
     "motion": "^14.14.0",
     "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",

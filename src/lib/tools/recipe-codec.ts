@@ -6,7 +6,8 @@ export type RecipeStudioKind =
   | "design-isometric"
   | "design-charts"
   | "social-chat"
-  | "social-mockups";
+  | "social-mockups"
+  | "docs-latex";
 
 export interface DittohRecipeEnvelope<T = unknown> {
   schema: typeof DITTOH_RECIPE_SCHEMA;

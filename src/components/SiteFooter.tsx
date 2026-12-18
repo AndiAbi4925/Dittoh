@@ -32,10 +32,10 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
     {
       heading: "PDF & Docs",
       links: [
+        { label: "LaTeX Formula Studio", href: "/studio/docs/latex" },
         { label: "File to Markdown", href: "/studio/docs/to-markdown" },
         { label: "Merge & Split PDF", href: "/studio/pdf" },
         { label: "Sign & Annotate", href: "/studio/pdf/sign" },
-        { label: "Zine Imposer", href: "/studio/print/zine" },
       ],
     },
     {

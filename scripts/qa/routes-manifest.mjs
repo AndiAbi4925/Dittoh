@@ -22,6 +22,7 @@ export const FLAGSHIP_STUDIO_ROUTES = [
   "/studio/social/chat",
   "/studio/print/zine",
   "/studio/docs/to-markdown",
+  "/studio/docs/latex",
   "/studio/video/captions",
   "/studio/pdf",
   "/studio/pdf/ocr",

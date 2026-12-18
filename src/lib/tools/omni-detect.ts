@@ -1,4 +1,17 @@
+import {
+  latexToPlainEnglish,
+  latexToUnicode,
+  looksLikeLatex,
+  stripMathDelimiters,
+} from "@/lib/docs/latex-readable";
 import { matchToolsForFile, searchTools, type ToolDefinition } from "@/lib/tools/registry";
+
+export interface LatexInspection {
+  raw: string;
+  cleaned: string;
+  unicode: string;
+  english: string;
+}
 
 export interface ColourInspection {
   hex: string;
@@ -14,9 +27,10 @@ export interface ColourInspection {
 }
 
 export interface OmniDetectionResult {
-  kind: "empty" | "colour" | "url" | "query";
+  kind: "empty" | "colour" | "url" | "latex" | "query";
   colour?: ColourInspection;
   urlHost?: string;
+  latex?: LatexInspection;
   tools: ToolDefinition[];
 }
 
@@ -135,6 +149,20 @@ export function analyzeOmniInput(input: string): OmniDetectionResult {
     }
   }
 
+  if (looksLikeLatex(trimmed)) {
+    const cleaned = stripMathDelimiters(trimmed);
+    return {
+      kind: "latex",
+      latex: {
+        raw: trimmed,
+        cleaned,
+        unicode: latexToUnicode(cleaned),
+        english: latexToPlainEnglish(cleaned),
+      },
+      tools: searchTools("latex", { includeUpcoming: true }),
+    };
+  }
+
   return {
     kind: "query",
     tools: searchTools(trimmed, { includeUpcoming: true }),
@@ -158,6 +186,7 @@ export function detectToolsForDroppedFiles(files: readonly File[]): ToolDefiniti
       f.type.startsWith("video/") || /\.(mp4|mov|webm|gif)$/i.test(f.name)
   );
 
+  const hasTex = files.some((f) => /\.(tex|latex)$/i.test(f.name));
   const hasDocToMd = files.some((f) =>
     /\.(docx|pptx|xlsx|epub|html?|xhtml|csv|tsv|json|srt|vtt|rtf|eml|xml)$/i.test(
       f.name
@@ -175,6 +204,7 @@ export function detectToolsForDroppedFiles(files: readonly File[]): ToolDefiniti
   const list = Array.from(unique.values());
   return list.sort((a, b) => {
     const score = (tool: ToolDefinition): number => {
+      if (hasTex && tool.id === "docs-latex") return 110;
       if (hasDocToMd && tool.id === "docs-to-markdown") return 105;
       if (hasPdf && files.length > 1 && tool.id === "pdf-organize") return 100;
       if (hasPdf && tool.category === "pdf") return 80;

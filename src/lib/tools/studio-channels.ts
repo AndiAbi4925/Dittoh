@@ -25,6 +25,7 @@ const GLYPH_OVERRIDES: Record<string, string> = {
   "ascii-video": "VA",
   "ascii-text": "TB",
   "docs-to-markdown": "MD",
+  "docs-latex": "TX",
   "pdf-hub": "PF",
   "pdf-from-image": "I2P",
   "pdf-to-image": "P2I",

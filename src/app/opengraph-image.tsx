@@ -75,7 +75,7 @@ export default function OpenGraphImage() {
               color: "#008f66",
             }}
           >
-            <span>33 LOCAL TOOLS</span>
+            <span>34 LOCAL TOOLS</span>
             <span style={{ color: "#73726c" }}>/</span>
             <span>ZERO UPLOADS</span>
             <span style={{ color: "#73726c" }}>/</span>

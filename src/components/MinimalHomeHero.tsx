@@ -21,6 +21,7 @@ import { getLiveTools, type ToolDefinition } from "@/lib/tools/registry";
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const QUICK_LAUNCH_CHIPS = [
+  { label: "LaTeX Formula", href: "/studio/docs/latex" },
   { label: "Whisper Captions", href: "/studio/video/captions" },
   { label: "Sticker Cutter", href: "/studio/image/sticker" },
   { label: "Social Mockups", href: "/studio/social/mockups" },
@@ -37,6 +38,7 @@ export function MinimalHomeHero() {
   const [isDragging, setIsDragging] = useState(false);
   const [activeTab, setActiveTab] = useState<HomeFilter>("all");
   const [copiedHex, setCopiedHex] = useState(false);
+  const [copiedLatex, setCopiedLatex] = useState(false);
 
   const liveTools = useMemo(
     () => getLiveTools().filter((t) => t.id !== "pdf-hub"),
@@ -338,6 +340,55 @@ export function MinimalHomeHero() {
                   >
                     Colour Atlas -&gt;
                   </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Smart Inline LaTeX Formula Preview */}
+            {omniDetection.kind === "latex" && omniDetection.latex && (
+              <div className="mt-3.5 space-y-2.5 border-t border-[var(--rule)] pt-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--op-blue)]">
+                    Detected LaTeX Formula / Clean Readable Preview
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOmniText("")}
+                    className="font-mono text-[11px] text-[var(--muted-ink)] underline hover:text-[var(--ink)]"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] px-3.5 py-2.5">
+                  <div className="font-sans text-base font-medium text-[var(--ink)] sm:text-lg">
+                    {omniDetection.latex.unicode}
+                  </div>
+                  {omniDetection.latex.english && (
+                    <p className="mt-1 text-[11.5px] text-[var(--muted-ink)]">
+                      {omniDetection.latex.english}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <Link
+                    href={`/studio/docs/latex?tex=${encodeURIComponent(omniDetection.latex.cleaned)}`}
+                    className="dittoh-btn border border-[var(--highlight)] bg-[var(--highlight)] px-3 py-1.5 text-[var(--pure-white)]"
+                  >
+                    Open in Formula Studio -&gt;
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(
+                        omniDetection.latex?.unicode ?? ""
+                      );
+                      setCopiedLatex(true);
+                      window.setTimeout(() => setCopiedLatex(false), 1500);
+                    }}
+                    className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--paper)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--ink)]"
+                  >
+                    {copiedLatex ? "Copied Unicode" : "Copy Unicode"}
+                  </button>
                 </div>
               </div>
             )}

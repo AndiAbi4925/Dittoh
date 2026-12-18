@@ -284,6 +284,38 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     ],
     featured: true,
   },
+  {
+    id: "docs-latex",
+    title: "LaTeX Formula Converter & Studio",
+    shortTitle: "LaTeX Formula",
+    description:
+      "Convert LaTeX or plain math into crisp Vector SVGs, 4K PNGs, readable Unicode, spoken English, Word MathML, and runnable code locally.",
+    href: "/studio/docs/latex",
+    category: "pdf",
+    execution: "local-offline",
+    status: "live",
+    phase: 4,
+    acceptedMimes: ["text/plain", "application/x-tex", "text/markdown"],
+    acceptedExtensions: [".tex", ".latex", ".md", ".txt"],
+    keywords: [
+      "latex",
+      "formula",
+      "equation",
+      "math",
+      "tex",
+      "katex",
+      "mathjax",
+      "mathml",
+      "unicode math",
+      "asciimath",
+      "readable formula",
+      "word equation",
+      "svg formula",
+      "chemistry",
+      "mhchem",
+    ],
+    featured: true,
+  },
 
   // --- LIVE: ASCII & RETRO FX STUDIO (Existing Signature Tools) ---
   {
