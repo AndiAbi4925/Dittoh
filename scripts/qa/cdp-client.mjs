@@ -17,26 +17,31 @@ async function findFreePort() {
   });
 }
 
-async function waitForDebuggerUrl(port, timeoutMs = 15000) {
+async function waitForDebuggerUrl(port, timeoutMs = 30000, getDiag = () => "") {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${port}/json/list`);
-      if (res.ok) {
-        const targets = await res.json();
-        const pageTarget = targets.find(
-          (t) => t.type === "page" && t.webSocketDebuggerUrl
-        );
-        if (pageTarget) {
-          return pageTarget.webSocketDebuggerUrl;
+    for (const host of ["127.0.0.1", "[::1]"]) {
+      try {
+        const res = await fetch(`http://${host}:${port}/json/list`);
+        if (res.ok) {
+          const targets = await res.json();
+          const pageTarget = targets.find(
+            (t) => t.type === "page" && t.webSocketDebuggerUrl
+          );
+          if (pageTarget) {
+            return pageTarget.webSocketDebuggerUrl;
+          }
         }
+      } catch {
+        // Chrome still booting
       }
-    } catch {
-      // Chrome still booting
     }
     await new Promise((r) => setTimeout(r, 150));
   }
-  throw new Error(`Timed out waiting for Chrome DevTools on port ${port}`);
+  const diag = getDiag().trim();
+  throw new Error(
+    `Timed out waiting for Chrome DevTools on port ${port}${diag ? `\nChrome stderr:\n${diag}` : ""}`
+  );
 }
 
 export async function launchHeadlessChrome() {
@@ -53,22 +58,33 @@ export async function launchHeadlessChrome() {
     "--disable-extensions",
     "--mute-audio",
     "--window-size=1440,900",
+    "--remote-debugging-address=127.0.0.1",
     `--remote-debugging-port=${port}`,
+    "--remote-allow-origins=*",
     `--user-data-dir=${profileDir}`,
   ];
   if (process.env.CI) {
-    chromeArgs.push("--no-sandbox", "--disable-dev-shm-usage");
+    chromeArgs.push(
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage"
+    );
   }
   chromeArgs.push("about:blank");
 
   const proc = spawn(chromeBin, chromeArgs, {
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
     detached: process.platform !== "win32",
+  });
+
+  let stderrBuf = "";
+  proc.stderr?.on("data", (chunk) => {
+    stderrBuf = (stderrBuf + String(chunk)).slice(-2000);
   });
 
   let ws;
   try {
-    const wsUrl = await waitForDebuggerUrl(port);
+    const wsUrl = await waitForDebuggerUrl(port, 30000, () => stderrBuf);
     ws = new WebSocket(wsUrl);
     await new Promise((resolve, reject) => {
       ws.addEventListener("open", () => resolve(), { once: true });
