@@ -12,6 +12,7 @@ import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
 } from "@/lib/export/spec-sheet-canvas";
+import { isLikelyImageFile } from "@/lib/media/safe-bitmap";
 import {
   normalizeBrowserImageForPdf,
   triggerPdfBytesDownload,
@@ -67,7 +68,7 @@ export function ZineImposerStudio() {
   const filledCount = slots.filter(Boolean).length;
 
   const handleBatchZineImages = (files: File[]) => {
-    const valid = files.filter((f) => f.type.startsWith("image/")).slice(0, 8);
+    const valid = files.filter(isLikelyImageFile).slice(0, 8);
     if (valid.length === 0) return;
     setError(null);
     setNotice(null);

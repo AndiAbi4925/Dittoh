@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HandoffBar, StudioShell } from "@/components/StudioShell";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { triggerPdfBytesDownload } from "@/lib/pdf/browser-utils";
 import {
   formatBytes,
@@ -137,7 +138,18 @@ export function PdfSignStudio() {
 
   const handleUploadSignature = async (file: File | undefined) => {
     if (!file) return;
-    const bitmap = await createImageBitmap(file);
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await decodeImageBitmapResilient(file, {
+        maxDimension: 1600,
+        fileName: file.name,
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : `Could not decode ${file.name}.`
+      );
+      return;
+    }
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;

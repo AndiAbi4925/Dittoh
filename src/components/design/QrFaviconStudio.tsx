@@ -16,6 +16,7 @@ import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
 } from "@/lib/export/spec-sheet-canvas";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { computeWcagContrast } from "@/lib/design/colour-engine";
 import {
   QR_VISUAL_PRESETS,
@@ -194,7 +195,15 @@ export function QrFaviconStudio() {
     setFaviconPreviews([]);
     setLogoFile(first);
 
-    const bm = await createImageBitmap(first);
+    let bm: ImageBitmap;
+    try {
+      bm = await decodeImageBitmapResilient(first, {
+        maxDimension: 2048,
+        fileName: first.name,
+      });
+    } catch {
+      return;
+    }
     const out: Array<{ size: number; url: string; blob: Blob; name: string }> =
       [];
 
@@ -570,8 +579,16 @@ export function QrFaviconStudio() {
                       onChange={async (e) => {
                         const f = e.target.files?.[0];
                         if (!f) return;
-                        logoBitmap?.close();
-                        setLogoBitmap(await createImageBitmap(f));
+                        try {
+                          const nextLogo = await decodeImageBitmapResilient(f, {
+                            maxDimension: 1024,
+                            fileName: f.name,
+                          });
+                          logoBitmap?.close();
+                          setLogoBitmap(nextLogo);
+                        } catch {
+                          // Ignore unreadable logo drops cleanly.
+                        }
                         e.target.value = "";
                       }}
                     />

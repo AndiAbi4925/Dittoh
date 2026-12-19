@@ -1,5 +1,4 @@
 import {
-  computeWorkingDimensions,
   DEFAULT_MAX_WORKING_DIMENSION,
   MOBILE_MAX_WORKING_DIMENSION,
 } from "@/lib/media/pixel-utils";
@@ -8,6 +7,7 @@ import type {
   ProcessorExecutionOptions,
 } from "@/lib/media/processor";
 import { LibRawWorkerClient } from "@/lib/media/raw-decoder";
+import { decodeBlobViaHtmlImageToRgba } from "@/lib/media/safe-bitmap";
 import {
   type BackgroundRemovalResult,
   type DecodedImagePayload,
@@ -43,6 +43,7 @@ function resolveWorkingDimensionLimit(config: MediaValidationConfig): number {
 
 async function decodeViaHtmlImageFallback(
   file: File,
+  canonicalMimeType: string,
   maxDim: number,
   signal?: AbortSignal
 ): Promise<{
@@ -53,79 +54,25 @@ async function decodeViaHtmlImageFallback(
   wasDownsampled: boolean;
   rgba: Uint8ClampedArray;
 }> {
-  if (typeof document === "undefined" || typeof Image === "undefined") {
+  try {
+    const typedBlob =
+      file.type === canonicalMimeType
+        ? file
+        : new Blob([file], { type: canonicalMimeType });
+    return await decodeBlobViaHtmlImageToRgba(typedBlob, maxDim, {
+      signal,
+      fileName: file.name,
+    });
+  } catch (error) {
+    if (signal?.aborted) {
+      throw new MediaProcessingError("CANCELLED", "Image decoding cancelled.");
+    }
     throw new MediaProcessingError(
       "DECODE_FAILED",
-      "Main-thread image decoder is unavailable in this environment."
+      error instanceof Error
+        ? error.message
+        : `Could not decode ${file.name}. Try re-exporting it as PNG or JPG.`
     );
-  }
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      const onAbort = () => {
-        el.src = "";
-        reject(new MediaProcessingError("CANCELLED", "Image decoding cancelled."));
-      };
-      if (signal?.aborted) {
-        onAbort();
-        return;
-      }
-      signal?.addEventListener("abort", onAbort, { once: true });
-
-      el.onload = () => {
-        signal?.removeEventListener("abort", onAbort);
-        resolve(el);
-      };
-      el.onerror = () => {
-        signal?.removeEventListener("abort", onAbort);
-        reject(
-          new MediaProcessingError(
-            "DECODE_FAILED",
-            `This browser cannot natively decode ${file.name}. Try exporting it to PNG or JPG first.`
-          )
-        );
-      };
-      el.src = objectUrl;
-    });
-
-    const originalWidth = img.naturalWidth || img.width;
-    const originalHeight = img.naturalHeight || img.height;
-    if (originalWidth <= 0 || originalHeight <= 0) {
-      throw new MediaProcessingError(
-        "DECODE_FAILED",
-        "Decoded image reported zero dimensions."
-      );
-    }
-
-    const target = computeWorkingDimensions(originalWidth, originalHeight, maxDim);
-    const canvas = document.createElement("canvas");
-    canvas.width = target.width;
-    canvas.height = target.height;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) {
-      throw new MediaProcessingError(
-        "DECODE_FAILED",
-        "Could not acquire 2D canvas context for fallback decode."
-      );
-    }
-
-    ctx.drawImage(img, 0, 0, target.width, target.height);
-    const imageData = ctx.getImageData(0, 0, target.width, target.height);
-    canvas.width = 0;
-    canvas.height = 0;
-
-    return {
-      width: target.width,
-      height: target.height,
-      originalWidth,
-      originalHeight,
-      wasDownsampled: target.wasDownsampled,
-      rgba: new Uint8ClampedArray(imageData.data),
-    };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
   }
 }
 
@@ -269,19 +216,31 @@ export class LocalWorkerProcessor implements MediaProcessor {
       throw new MediaProcessingError("CANCELLED", "Operation cancelled.");
     }
 
-    const workerResult = await this.runDecodeWorker(
-      {
-        id: this.nextRequestId++,
-        buffer,
-        mimeType: validation.mimeType,
-        extension: validation.extension,
-        kind: validation.kind,
-        maxWorkingDimension: maxDim,
-      },
-      signal
-    );
+    let workerResult: DecodeWorkerResponse | null = null;
+    try {
+      workerResult = await this.runDecodeWorker(
+        {
+          id: this.nextRequestId++,
+          buffer,
+          mimeType: validation.mimeType,
+          extension: validation.extension,
+          kind: validation.kind,
+          maxWorkingDimension: maxDim,
+        },
+        signal
+      );
+    } catch (workerErr) {
+      if (
+        workerErr instanceof MediaProcessingError &&
+        workerErr.code === "CANCELLED"
+      ) {
+        throw workerErr;
+      }
+      // Worker crashed or could not boot; fall through to main-thread fallback decode.
+      workerResult = null;
+    }
 
-    if (workerResult.ok) {
+    if (workerResult && workerResult.ok) {
       onProgress?.({
         stage: "READY",
         progress: 100,
@@ -301,8 +260,13 @@ export class LocalWorkerProcessor implements MediaProcessor {
       };
     }
 
-    if (workerResult.fallbackToMainThread) {
-      const fallback = await decodeViaHtmlImageFallback(file, maxDim, signal);
+    if (!workerResult || workerResult.fallbackToMainThread) {
+      const fallback = await decodeViaHtmlImageFallback(
+        file,
+        validation.mimeType,
+        maxDim,
+        signal
+      );
       onProgress?.({
         stage: "READY",
         progress: 100,

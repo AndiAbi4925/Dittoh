@@ -27,6 +27,7 @@ import {
   type VectorizerConfig,
 } from "@/lib/image/svg-vectorizer-types";
 import { createEditorialStillLifePixels } from "@/lib/media/sample-canvas";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
@@ -67,9 +68,11 @@ export function SvgVectorizerStudio() {
   }, []);
 
   const loadImageFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) return;
     try {
-      const bm = await createImageBitmap(file);
+      const bm = await decodeImageBitmapResilient(file, {
+        maxDimension: 1200,
+        fileName: file.name,
+      });
       const maxEdge = 640;
       const scale = Math.min(1, maxEdge / Math.max(1, bm.width, bm.height));
       const w = Math.max(24, Math.round(bm.width * scale));

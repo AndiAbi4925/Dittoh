@@ -9,6 +9,7 @@ import {
   type MetadataInspectionResult,
   type ScrubMetadataResult,
 } from "@/lib/media/exif-scrubber";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
@@ -74,7 +75,18 @@ export function ExifScrubberStudio() {
       outBlob = new Blob([copy], { type: mime });
     } else {
       // Fallback for WebP/AVIF: re-encode via Canvas which strips all EXIF/XMP cleanly
-      const bitmap = await createImageBitmap(file);
+      let bitmap: ImageBitmap;
+      try {
+        bitmap = await decodeImageBitmapResilient(file, {
+          maxDimension: 4096,
+          fileName: file.name,
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : `Could not decode ${file.name}.`
+        );
+        return;
+      }
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;

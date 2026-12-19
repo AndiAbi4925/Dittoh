@@ -2,6 +2,7 @@ import {
   SUPPORTED_RASTER_EXTENSIONS,
   SUPPORTED_RAW_EXTENSIONS,
 } from "@/lib/constants";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { extractFileExtension } from "@/lib/media/validation";
 
 const KNOWN_MEDIA_EXTS = new Set<string>([
@@ -46,11 +47,13 @@ export async function normalizeClipboardMediaFile(raw: File): Promise<File> {
 
   if (
     CONVERTIBLE_CLIPBOARD_MIMES.has(mime) &&
-    typeof createImageBitmap === "function" &&
     typeof document !== "undefined"
   ) {
     try {
-      const bitmap = await createImageBitmap(raw);
+      const bitmap = await decodeImageBitmapResilient(raw, {
+        maxDimension: 4096,
+        fileName: raw.name,
+      });
       const canvas = document.createElement("canvas");
       canvas.width = bitmap.width;
       canvas.height = bitmap.height;

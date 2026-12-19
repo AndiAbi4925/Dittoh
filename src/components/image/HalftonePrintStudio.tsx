@@ -33,6 +33,7 @@ import {
   toPrintFxVisualRailItems,
 } from "@/lib/media/halftone-presets";
 import { createEditorialStillLifePixels } from "@/lib/media/sample-canvas";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 import { consumeHandoffFiles } from "@/lib/tools/artifact-handoff";
@@ -114,7 +115,10 @@ export function HalftonePrintStudio() {
         Array.from(fileList),
         options.mode,
         async (file) => {
-          const bitmap = await createImageBitmap(file);
+          const bitmap = await decodeImageBitmapResilient(file, {
+            maxDimension: 1600,
+            fileName: file.name,
+          });
           const maxDim = 1200;
           const scale = Math.min(1, maxDim / Math.max(1, bitmap.width, bitmap.height));
           const w = Math.max(1, Math.round(bitmap.width * scale));
@@ -177,7 +181,18 @@ export function HalftonePrintStudio() {
     setSourceFile(first);
     setExportedFile(null);
 
-    const bm = await createImageBitmap(first);
+    let bm: ImageBitmap;
+    try {
+      bm = await decodeImageBitmapResilient(first, {
+        maxDimension: 1600,
+        fileName: first.name,
+      });
+    } catch (err) {
+      setBatchStatus(
+        err instanceof Error ? err.message : `Could not decode ${first.name}.`
+      );
+      return;
+    }
     const maxEdge = 1080;
     const scale = Math.min(1, maxEdge / Math.max(bm.width, bm.height));
     const w = Math.max(1, Math.round(bm.width * scale));

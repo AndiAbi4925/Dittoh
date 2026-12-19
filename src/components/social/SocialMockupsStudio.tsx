@@ -18,6 +18,10 @@ import {
   qualityTierToMaxEdge,
   recordAnimatedCanvasVideo,
 } from "@/lib/media/canvas-export";
+import {
+  decodeImageBitmapResilient,
+  isLikelyImageFile,
+} from "@/lib/media/safe-bitmap";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes } from "@/lib/pdf/pdf-operations";
 import {
@@ -248,12 +252,15 @@ export function SocialMockupsStudio() {
   }, []);
 
   const handleUploadAvatar = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) {
+    if (!isLikelyImageFile(file)) {
       setStatusMessage("Choose a PNG, JPG, or WebP avatar image.");
       return;
     }
     try {
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await decodeImageBitmapResilient(file, {
+        maxDimension: 1024,
+        fileName: file.name,
+      });
       const c = document.createElement("canvas");
       c.width = 256;
       c.height = 256;
@@ -277,8 +284,10 @@ export function SocialMockupsStudio() {
       setHasAvatar(true);
       setAvatarEpoch((prev) => prev + 1);
       setStatusMessage(`Loaded avatar photo from ${file.name}.`);
-    } catch {
-      setStatusMessage("Could not decode avatar photo.");
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : "Could not decode avatar photo."
+      );
     }
   }, []);
 

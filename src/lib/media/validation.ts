@@ -277,23 +277,40 @@ export function validateMediaFile(
     }
   }
 
-  const typedExt = resolvedExt as SupportedRasterExtension | SupportedRawExtension;
+  let typedExt = resolvedExt as SupportedRasterExtension | SupportedRawExtension;
 
   if (candidate.headerBytes && candidate.headerBytes.length > 0) {
     const detected = inspectMagicBytes(candidate.headerBytes);
     if (!matchesExpectedSignature(typedExt, detected)) {
-      return {
-        ok: false,
-        code: "SIGNATURE_MISMATCH",
-        message: `This file does not look like a real .${typedExt.toUpperCase()} photo. Try opening and re-saving it first.`,
-      };
+      // Auto-heal misnamed raster files (for example a WebP or PNG downloaded with a .jpg filename)
+      // while still strictly rejecting spoofed/non-image payloads such as EXE or HTML bytes.
+      const healedRasterExt: SupportedRasterExtension | null =
+        isRaster && detected === "png"
+          ? "png"
+          : isRaster && detected === "jpeg"
+            ? "jpg"
+            : isRaster && detected === "webp"
+              ? "webp"
+              : isRaster && detected === "isobmff-heic"
+                ? "heic"
+                : null;
+
+      if (healedRasterExt) {
+        typedExt = healedRasterExt;
+      } else {
+        return {
+          ok: false,
+          code: "SIGNATURE_MISMATCH",
+          message: `This file does not look like a real .${typedExt.toUpperCase()} photo. Try opening and re-saving it first.`,
+        };
+      }
     }
   }
 
   return {
     ok: true,
     extension: typedExt,
-    mimeType: normalizedMime || MIME_BY_EXTENSION[typedExt],
+    mimeType: MIME_BY_EXTENSION[typedExt],
     kind: classifyFormatKind(typedExt),
     sizeBytes: candidate.size,
   };

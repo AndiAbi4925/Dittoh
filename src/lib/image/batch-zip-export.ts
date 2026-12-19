@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { isLikelyImageFile } from "@/lib/media/safe-bitmap";
 import { sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 
 export interface NamedBinaryEntry {
@@ -50,7 +51,7 @@ export async function runBatchImageZip(
   renderItem: (file: File) => Promise<Blob | null>,
   onProgress?: (progress: BatchZipProgress) => void
 ): Promise<BatchZipResult> {
-  const imageFiles = files.filter((f) => f.type.startsWith("image/")).slice(0, 30);
+  const imageFiles = files.filter(isLikelyImageFile).slice(0, 30);
   const entries: NamedBinaryEntry[] = [];
   let skippedCount = 0;
 

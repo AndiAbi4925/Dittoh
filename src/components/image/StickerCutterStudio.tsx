@@ -42,6 +42,10 @@ import {
   recordAnimatedCanvasVideo,
 } from "@/lib/media/canvas-export";
 import { LocalWorkerProcessor } from "@/lib/media/local-processor";
+import {
+  decodeImageBitmapResilient,
+  isLikelyImageFile,
+} from "@/lib/media/safe-bitmap";
 import { createDemoStickerCanvas } from "@/lib/media/sample-canvas";
 import { triggerBlobDownload } from "@/lib/pdf/browser-utils";
 import { formatBytes, sanitizePdfStem } from "@/lib/pdf/pdf-operations";
@@ -290,7 +294,10 @@ export function StickerCutterStudio() {
           Array.from(fileList),
           `sticker-${config.mode}`,
           async (file) => {
-            const bitmap = await createImageBitmap(file);
+            const bitmap = await decodeImageBitmapResilient(file, {
+              maxDimension: 2048,
+              fileName: file.name,
+            });
             const srcCanvas = drawBitmapToCanvas(bitmap);
             bitmap.close();
             const outCanvas = document.createElement("canvas");
@@ -395,12 +402,15 @@ export function StickerCutterStudio() {
   }, []);
 
   const loadImageFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) {
+    if (!isLikelyImageFile(file)) {
       setStatusMessage("Choose a PNG, JPG, WebP, or AVIF image file.");
       return;
     }
     try {
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await decodeImageBitmapResilient(file, {
+        maxDimension: 2048,
+        fileName: file.name,
+      });
       sourceCanvasRef.current = drawBitmapToCanvas(bitmap);
       bitmap.close();
       setSourceName(file.name);
@@ -409,8 +419,12 @@ export function StickerCutterStudio() {
       setStatusMessage(
         `Loaded ${file.name}. Adjust die-cut border or run 1-click AI cutout.`
       );
-    } catch {
-      setStatusMessage("Could not decode that image file in this browser.");
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error
+          ? err.message
+          : "Could not decode that image file in this browser."
+      );
     }
   }, []);
 

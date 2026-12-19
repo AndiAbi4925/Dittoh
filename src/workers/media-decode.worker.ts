@@ -50,6 +50,33 @@ function toOwnedBuffer(rgba: Uint8ClampedArray): ArrayBuffer {
   return copy.buffer;
 }
 
+async function decodeBitmapInWorker(
+  blob: Blob,
+  maxDim: number
+): Promise<ImageBitmap> {
+  try {
+    return await createImageBitmap(blob);
+  } catch {
+    // Retry without strict ICC color-space or EXIF orientation conversion
+  }
+
+  try {
+    return await createImageBitmap(blob, {
+      colorSpaceConversion: "none",
+      imageOrientation: "none",
+    });
+  } catch {
+    // Retry with downscaled decode to avoid high-megapixel GPU allocation caps
+  }
+
+  return createImageBitmap(blob, {
+    resizeWidth: maxDim,
+    resizeQuality: "high",
+    colorSpaceConversion: "none",
+    imageOrientation: "none",
+  });
+}
+
 workerScope.onmessage = async (event: MessageEvent<DecodeWorkerRequest>) => {
   const { id, buffer, mimeType, kind, maxWorkingDimension } = event.data;
   const maxDim = maxWorkingDimension ?? DEFAULT_MAX_WORKING_DIMENSION;
@@ -68,8 +95,8 @@ workerScope.onmessage = async (event: MessageEvent<DecodeWorkerRequest>) => {
       return;
     }
 
-    const blob = new Blob([buffer], { type: mimeType || "application/octet-stream" });
-    const bitmap = await createImageBitmap(blob);
+    const blob = new Blob([buffer], { type: mimeType || "image/png" });
+    const bitmap = await decodeBitmapInWorker(blob, maxDim);
 
     try {
       const originalWidth = bitmap.width;
@@ -108,7 +135,7 @@ workerScope.onmessage = async (event: MessageEvent<DecodeWorkerRequest>) => {
     workerScope.postMessage({
       id,
       ok: false,
-      fallbackToMainThread: kind === "heic",
+      fallbackToMainThread: kind === "heic" || kind === "raster",
       error: message,
     });
   }

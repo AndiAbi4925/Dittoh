@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  decodeImageBitmapResilient,
+  sniffCanonicalImageMime,
+} from "@/lib/media/safe-bitmap";
+
 export function triggerBlobDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -33,21 +38,23 @@ export function pdfBytesToFile(bytes: Uint8Array, fileName: string): File {
 export async function normalizeBrowserImageForPdf(
   file: File
 ): Promise<{ bytes: Uint8Array; mime: "image/png" | "image/jpeg"; name: string }> {
-  const lower = file.name.toLowerCase();
   const rawBytes = new Uint8Array(await file.arrayBuffer());
+  const detectedMime = sniffCanonicalImageMime(
+    rawBytes.subarray(0, Math.min(64, rawBytes.length)),
+    file.type
+  );
 
-  if (file.type === "image/png" || lower.endsWith(".png")) {
+  if (detectedMime === "image/png") {
     return { bytes: rawBytes, mime: "image/png", name: file.name };
   }
-  if (
-    file.type === "image/jpeg" ||
-    lower.endsWith(".jpg") ||
-    lower.endsWith(".jpeg")
-  ) {
+  if (detectedMime === "image/jpeg") {
     return { bytes: rawBytes, mime: "image/jpeg", name: file.name };
   }
 
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await decodeImageBitmapResilient(file, {
+    maxDimension: 4096,
+    fileName: file.name,
+  });
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;

@@ -1,4 +1,4 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v20";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v21";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
@@ -22,6 +22,7 @@ export const OFFLINE_SHELL_ROUTES: readonly string[] = [
   "/studio/pdf/security",
   "/studio/pdf/ocr",
   "/studio/docs/to-markdown",
+  "/studio/docs/latex",
   "/studio/image/background",
   "/studio/image/sticker",
   "/studio/image/vectorize",

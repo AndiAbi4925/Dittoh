@@ -8,25 +8,33 @@ import type {
 interface PendingRequest {
   resolve: (grid: AsciiGridResult) => void;
   reject: (err: Error) => void;
+  fallback: () => AsciiGridResult;
 }
 
 export class AsciiWorkerClient {
   private worker: Worker | null = null;
+  private workerUnavailable = false;
   private nextId = 1;
   private pending = new Map<number, PendingRequest>();
 
   private ensureWorker(): Worker | null {
-    if (typeof Worker === "undefined") {
+    if (typeof Worker === "undefined" || this.workerUnavailable) {
       return null;
     }
     if (this.worker) {
       return this.worker;
     }
 
-    const worker = new Worker(
-      new URL("../../workers/ascii-render.worker.ts", import.meta.url),
-      { type: "module" }
-    );
+    let worker: Worker;
+    try {
+      worker = new Worker(
+        new URL("../../workers/ascii-render.worker.ts", import.meta.url),
+        { type: "module" }
+      );
+    } catch {
+      this.workerUnavailable = true;
+      return null;
+    }
 
     worker.onmessage = (event: MessageEvent<AsciiWorkerResponse>) => {
       const payload = event.data;
@@ -54,11 +62,24 @@ export class AsciiWorkerClient {
     };
 
     worker.onerror = () => {
-      for (const entry of this.pending.values()) {
-        entry.reject(new Error("ASCII Web Worker encountered an execution error."));
-      }
+      this.workerUnavailable = true;
+      const queued = Array.from(this.pending.values());
       this.pending.clear();
-      this.worker = null;
+      if (this.worker) {
+        this.worker.terminate();
+        this.worker = null;
+      }
+      for (const entry of queued) {
+        try {
+          entry.resolve(entry.fallback());
+        } catch (fallbackErr) {
+          entry.reject(
+            fallbackErr instanceof Error
+              ? fallbackErr
+              : new Error("ASCII render failed.")
+          );
+        }
+      }
     };
 
     this.worker = worker;
@@ -87,7 +108,11 @@ export class AsciiWorkerClient {
     };
 
     return new Promise<AsciiGridResult>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      this.pending.set(id, {
+        resolve,
+        reject,
+        fallback: () => convertRgbaToAsciiGrid(rgba, width, height, settings),
+      });
       worker.postMessage(request, [request.rgbaBuffer]);
     });
   }

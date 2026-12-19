@@ -80,6 +80,7 @@ describe("Offline PWA configuration", () => {
     expect(swSource).toContain('pathname === "/admin"');
     expect(swSource).toContain("CACHE_WASM_PACK");
     expect(swSource).toContain("CHECK_OFFLINE_STATUS");
+    expect(swSource).toContain("turbopack-worker-");
 
     for (const route of OFFLINE_SHELL_ROUTES) {
       expect(swSource, `SW missing shell route ${route}`).toContain(`"${route}"`);

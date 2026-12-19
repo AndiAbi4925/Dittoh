@@ -23,6 +23,7 @@ import {
   canvasToPngBlob,
   copyCanvasToClipboard,
 } from "@/lib/media/canvas-export";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { createDemoScreenshotCanvas } from "@/lib/media/sample-canvas";
 import {
   triggerBlobDownload,
@@ -116,12 +117,19 @@ export function MockupCarouselStudio() {
   const loadScreenshot = useCallback(async (files: File[]) => {
     const first = files[0];
     if (!first) return;
-    const bm = await createImageBitmap(first);
-    setShotFile(first);
-    setShotBitmap((prev) => {
-      prev?.close();
-      return bm;
-    });
+    try {
+      const bm = await decodeImageBitmapResilient(first, {
+        maxDimension: 2560,
+        fileName: first.name,
+      });
+      setShotFile(first);
+      setShotBitmap((prev) => {
+        prev?.close();
+        return bm;
+      });
+    } catch {
+      // Ignore unreadable drops cleanly rather than crashing client state.
+    }
   }, []);
 
   useEffect(() => {
@@ -236,7 +244,10 @@ export function MockupCarouselStudio() {
     setSlides([]);
 
     try {
-      const bm = await createImageBitmap(file);
+      const bm = await decodeImageBitmapResilient(file, {
+        maxDimension: 4096,
+        fileName: file.name,
+      });
       const slideW = 1080;
       const slideH = ratio === "4:5" ? 1350 : 1080;
       const totalCanvasW = slideW * count;

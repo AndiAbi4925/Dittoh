@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  isLikelyImageFile,
+  sniffCanonicalImageMime,
+} from "@/lib/media/safe-bitmap";
+import {
   buildAcceptAttribute,
   getDefaultValidationConfig,
   inspectMagicBytes,
@@ -161,5 +165,52 @@ describe("media signature inspection and file validation", () => {
       expect(content).not.toMatch(/\bnew\s+Function\b/);
       expect(content).not.toMatch(/\beval\s*\(/);
     }
+  });
+
+  it("auto-heals misnamed raster files and canonicalizes bogus OS MIME types via magic bytes", () => {
+    const config = getDefaultValidationConfig();
+    const WEBP_MAGIC = new Uint8Array([
+      0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+    ]);
+
+    const webpAsJpg = validateMediaFile(
+      {
+        name: "downloaded-photo.jpg",
+        size: 8192,
+        type: "application/octet-stream",
+        headerBytes: WEBP_MAGIC,
+      },
+      config
+    );
+    expect(webpAsJpg.ok).toBe(true);
+    if (webpAsJpg.ok) {
+      expect(webpAsJpg.extension).toBe("webp");
+      expect(webpAsJpg.mimeType).toBe("image/webp");
+      expect(webpAsJpg.kind).toBe("raster");
+    }
+
+    const pjpegRes = validateMediaFile(
+      {
+        name: "camera.jpg",
+        size: 4096,
+        type: "image/pjpeg",
+        headerBytes: JPEG_MAGIC,
+      },
+      config
+    );
+    expect(pjpegRes.ok).toBe(true);
+    if (pjpegRes.ok) {
+      expect(pjpegRes.mimeType).toBe("image/jpeg");
+    }
+
+    expect(sniffCanonicalImageMime(PNG_MAGIC, "application/octet-stream")).toBe("image/png");
+    expect(sniffCanonicalImageMime(WEBP_MAGIC, "image/jpeg")).toBe("image/webp");
+    expect(
+      sniffCanonicalImageMime(new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>"), "")
+    ).toBe("image/svg+xml");
+
+    expect(isLikelyImageFile(new File(["x"], "drop.webp", { type: "" }))).toBe(true);
+    expect(isLikelyImageFile(new File(["x"], "photo.HEIC", { type: "application/octet-stream" }))).toBe(true);
+    expect(isLikelyImageFile(new File(["x"], "notes.txt", { type: "text/plain" }))).toBe(false);
   });
 });

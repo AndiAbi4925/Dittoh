@@ -1,5 +1,5 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v20";
+const SHELL_CACHE = "dittoh-shell-v21";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
@@ -23,6 +23,7 @@ const SHELL_ROUTES = [
   "/studio/pdf/security",
   "/studio/pdf/ocr",
   "/studio/docs/to-markdown",
+  "/studio/docs/latex",
   "/studio/image/background",
   "/studio/image/sticker",
   "/studio/image/vectorize",
@@ -386,6 +387,18 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (isExcludedPath(url.pathname)) {
+    return;
+  }
+
+  // Never intercept Next.js/Turbopack worker entry scripts: responding through
+  // a Service Worker strips the #params=... hash fragment from the worker's
+  // self.location.href, crashing Turbopack's worker bootstrapper.
+  if (
+    url.pathname.includes("turbopack-worker-") ||
+    ((request.destination === "worker" ||
+      request.destination === "sharedworker") &&
+      url.pathname.startsWith("/_next/static/"))
+  ) {
     return;
   }
 

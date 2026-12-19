@@ -22,6 +22,7 @@ import {
   canvasToSpecSheetPngBytes,
   downloadSpecSheetPdf,
 } from "@/lib/export/spec-sheet-canvas";
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { formatBytes } from "@/lib/pdf/pdf-operations";
 
 const HARMONY_OPTIONS: Array<{ id: HarmonyScheme; label: string }> = [
@@ -79,7 +80,15 @@ export function ColourAtlasStudio() {
   const handleExtractFromImage = async (files: File[]) => {
     const first = files[0];
     if (!first) return;
-    const bitmap = await createImageBitmap(first);
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await decodeImageBitmapResilient(first, {
+        maxDimension: 1024,
+        fileName: first.name,
+      });
+    } catch {
+      return;
+    }
     const maxDim = 240;
     const scaleFactor = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scaleFactor));

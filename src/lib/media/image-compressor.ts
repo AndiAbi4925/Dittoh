@@ -1,5 +1,6 @@
 "use client";
 
+import { decodeImageBitmapResilient } from "@/lib/media/safe-bitmap";
 import { sanitizePdfStem } from "@/lib/pdf/pdf-operations";
 
 export type CompressImageFormat = "webp" | "jpeg" | "png";
@@ -56,7 +57,10 @@ export async function compressImageInBrowser(
   file: File,
   options: ImageCompressOptions
 ): Promise<CompressedImageResult> {
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await decodeImageBitmapResilient(file, {
+    maxDimension: options.maxWidth > 0 ? Math.max(options.maxWidth, 2048) : 4096,
+    fileName: file.name,
+  });
   const srcW = bitmap.width;
   const srcH = bitmap.height;
 
