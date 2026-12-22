@@ -23,7 +23,7 @@ export function TemplateRecipeCard({ recipe }: { recipe: TemplateRecipe }) {
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span
               className="font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
-              style={{ color: channelSpec.cssVar }}
+              style={{ color: channelSpec.inkCssVar }}
             >
               {recipe.studioLabel}
             </span>
@@ -32,7 +32,7 @@ export function TemplateRecipeCard({ recipe }: { recipe: TemplateRecipe }) {
             </span>
           </div>
 
-          <h2 className="font-sticker text-xl font-normal leading-snug text-[var(--highlight)] sm:text-[22px]">
+          <h2 className="font-sticker text-xl font-normal leading-snug text-[var(--highlight-ink)] sm:text-[22px]">
             {recipe.title}
           </h2>
 
@@ -43,10 +43,10 @@ export function TemplateRecipeCard({ recipe }: { recipe: TemplateRecipe }) {
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--rule)] pt-2.5 px-0.5">
-        <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--op-green)]">
+        <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--op-green-ink)]">
           {recipe.zeroUpload ? "Zero-upload / Ready" : "Local Studio"}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1 font-sans text-[11px] font-semibold text-[var(--ink)] transition-colors group-hover:border-[var(--highlight)] group-hover:bg-[var(--highlight)] group-hover:text-[var(--pure-white)]">
+        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--panel)] px-2.5 py-1 font-sans text-[11px] font-semibold text-[var(--ink)] transition-colors group-hover:border-[var(--highlight-fill)] group-hover:bg-[var(--highlight-fill)] group-hover:text-[var(--pure-white)]">
           <span>Use Template</span>
           <IconSendPipe className="h-3 w-3" />
         </span>

@@ -117,6 +117,8 @@ export function Op1EncoderDial({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onLostPointerCapture={handlePointerUp}
+        onBlur={handlePointerUp}
         onKeyDown={handleKeyDown}
         onDoubleClick={() => {
           if (interactive && typeof defaultValue === "number") {
@@ -128,7 +130,7 @@ export function Op1EncoderDial({
             ? `${label}: ${formatted} (drag vertically or use arrow keys)`
             : `${label}: ${formatted}`
         }
-        className={`dittoh-fade-group group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)] ${
+        className={`dittoh-fade-group group relative flex h-11 w-11 shrink-0 touch-none items-center justify-center rounded-full transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--highlight)] ${
           interactive
             ? "cursor-ns-resize hover:scale-105 active:scale-95"
             : "cursor-default"

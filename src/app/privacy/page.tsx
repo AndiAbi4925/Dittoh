@@ -164,7 +164,7 @@ export default function PrivacyPage() {
           </div>
           <Link
             href="/tools"
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-5 py-2.5 text-xs text-[var(--pure-white)] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-5 py-2.5 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             Open Studios
           </Link>

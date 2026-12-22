@@ -95,7 +95,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <span className="block text-[10.5px] font-bold">Export Complete</span>
-            <span className="block truncate font-mono text-[8.5px] text-neutral-500">
+            <span className="block truncate font-mono text-[8.5px] text-[var(--muted-ink)]">
               launch-4k.png saved
             </span>
           </div>
@@ -108,7 +108,7 @@ export function TemplateCardPreview({ recipe }: { recipe: TemplateRecipe }) {
             Did the 4K clip finish?
           </div>
           <div
-            className="ml-auto w-4/5 rounded-[12px] px-2.5 py-1.5 font-sans text-[10px] text-white"
+            className="ml-auto w-4/5 rounded-[12px] px-2.5 py-1.5 font-sans text-[10px] text-[var(--pure-white)]"
             style={{ backgroundColor: accentHex }}
           >
             Exported locally in 11s.

@@ -37,7 +37,7 @@ export default async function VideoPage() {
             </Link>
             <Link
               href="/convert/photo"
-              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2.5 text-xs text-[var(--pure-white)] hover:opacity-90"
+              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-4 py-2.5 text-xs text-[var(--pure-white)] hover:opacity-90"
             >
               Convert Photo
             </Link>

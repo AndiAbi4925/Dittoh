@@ -89,7 +89,7 @@ export function BottomExportDock({
         type="button"
         disabled={downloadDisabled || downloading}
         onClick={() => void onDownload()}
-        className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[var(--highlight)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[var(--highlight-fill)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <IconDownloadBox className="h-3.5 w-3.5 shrink-0" />
         <span>{downloading ? "Exporting..." : primaryLabel}</span>
@@ -102,7 +102,7 @@ export function BottomExportDock({
           className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-3 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel)]"
         >
           {copied ? (
-            <IconCheck className="h-3.5 w-3.5 text-[var(--op-green)]" />
+            <IconCheck className="h-3.5 w-3.5 text-[var(--op-green-ink)]" />
           ) : (
             <IconCopy className="h-3.5 w-3.5" />
           )}

@@ -26,7 +26,7 @@ export function OfflineProofStrip() {
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em]">
             <span
               className={
-                onlineNow ? "text-[var(--op-green)]" : "text-[var(--highlight)]"
+                onlineNow ? "text-[var(--op-green-ink)]" : "text-[var(--highlight-ink)]"
               }
             >
               {onlineNow

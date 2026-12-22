@@ -73,7 +73,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
           </span>
         </button>
 
-        <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--op-green)]">
+        <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--op-green-ink)]">
           LOCAL / 0 KB
         </span>
       </div>
@@ -115,7 +115,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
                 <div key={group.channel} className="space-y-1.5">
                   <div
                     className="px-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]"
-                    style={{ color: OP1_CHANNELS[group.channel].cssVar }}
+                    style={{ color: OP1_CHANNELS[group.channel].inkCssVar }}
                   >
                     {group.code} / {group.heading}
                   </div>
@@ -129,14 +129,14 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center gap-2.5 rounded-[2px] border px-2 py-1.5 text-xs transition-colors ${
                             active
-                              ? "border-[var(--highlight)] bg-[var(--highlight-soft)] font-semibold text-[var(--highlight)]"
+                              ? "border-[var(--highlight)] bg-[var(--highlight-soft)] font-semibold text-[var(--highlight-ink)]"
                               : "border-transparent text-[var(--muted-ink)] hover:bg-[var(--card)] hover:text-[var(--ink)]"
                           }`}
                         >
                           <span
                             className={`inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-[2px] font-mono text-[9.5px] font-bold ${
                               active
-                                ? "bg-[var(--highlight)] text-[var(--pure-white)]"
+                                ? "bg-[var(--highlight-fill)] text-[var(--pure-white)]"
                                 : "bg-[var(--subtle)] text-[var(--muted-ink)]"
                             }`}
                           >
@@ -189,7 +189,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
                 {!collapsed && (
                   <div
                     className="px-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em]"
-                    style={{ color: OP1_CHANNELS[group.channel].cssVar }}
+                    style={{ color: OP1_CHANNELS[group.channel].inkCssVar }}
                   >
                     {group.code} / {group.heading}
                   </div>
@@ -211,7 +211,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
                           aria-label={tool.title}
                           className={`inline-flex h-9 w-9 items-center justify-center rounded-[2px] border font-mono text-[10px] font-bold transition-colors ${
                             active
-                              ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
+                              ? "border-[var(--highlight-fill)] bg-[var(--highlight-fill)] text-[var(--pure-white)]"
                               : "border-[var(--rule)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
                           }`}
                         >
@@ -226,14 +226,14 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
                         href={tool.href}
                         className={`flex items-center gap-2 rounded-[2px] border px-2 py-1.5 text-xs transition-colors ${
                           active
-                            ? "border-[var(--highlight)] bg-[var(--highlight-soft)] font-semibold text-[var(--highlight)]"
+                            ? "border-[var(--highlight)] bg-[var(--highlight-soft)] font-semibold text-[var(--highlight-ink)]"
                             : "border-transparent text-[var(--muted-ink)] hover:bg-[var(--card)] hover:text-[var(--ink)]"
                         }`}
                       >
                         <span
                           className={`inline-flex h-5 w-6 shrink-0 items-center justify-center rounded-[2px] font-mono text-[9px] font-bold ${
                             active
-                              ? "bg-[var(--highlight)] text-[var(--pure-white)]"
+                              ? "bg-[var(--highlight-fill)] text-[var(--pure-white)]"
                               : "bg-[var(--subtle)] text-[var(--muted-ink)]"
                           }`}
                         >
@@ -250,7 +250,7 @@ export function SuiteSidebar({ activeToolId, activeTitle }: SuiteSidebarProps) {
         </div>
 
         <div
-          className={`mt-2.5 flex w-full items-center justify-center rounded-[2px] border border-[var(--rule)] bg-[var(--card)] py-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--op-green)] ${
+          className={`mt-2.5 flex w-full items-center justify-center rounded-[2px] border border-[var(--rule)] bg-[var(--card)] py-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--op-green-ink)] ${
             collapsed ? "px-1" : "px-2.5"
           }`}
         >

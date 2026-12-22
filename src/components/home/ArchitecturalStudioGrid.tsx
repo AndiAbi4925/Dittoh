@@ -76,7 +76,7 @@ export function ArchitecturalStudioGrid({
                   onClick={() => onTabChange(tab.id)}
                   className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-sans text-[11.5px] font-semibold transition-colors ${
                     active
-                      ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
+                      ? "border-[var(--highlight-fill)] bg-[var(--highlight-fill)] text-[var(--pure-white)]"
                       : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                   }`}
                 >
@@ -89,14 +89,14 @@ export function ArchitecturalStudioGrid({
 
         {tools.length === 0 ? (
           <div className="rounded-[4px] border border-[var(--rule)] bg-[var(--card)] p-10 text-center">
-            <p className="font-sticker text-2xl text-[var(--highlight)]">
+            <p className="font-sticker text-2xl text-[var(--highlight-ink)]">
               No studios match that query.
             </p>
             {hasActiveSearch && onResetSearch && (
               <button
                 type="button"
                 onClick={onResetSearch}
-                className="dittoh-btn mt-4 border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[var(--pure-white)]"
+                className="dittoh-btn mt-4 border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-4 py-2 text-xs uppercase tracking-[0.12em] text-[var(--pure-white)]"
               >
                 Show All Studios
               </button>
@@ -114,16 +114,16 @@ export function ArchitecturalStudioGrid({
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight-ink)]">
                         {CATEGORY_DISPLAY[tool.category]}
                       </span>
 
-                      <span className="font-mono text-[10.5px] font-semibold text-[var(--muted-ink)] transition-colors group-hover:text-[var(--highlight)]">
+                      <span className="font-mono text-[10.5px] font-semibold text-[var(--muted-ink)] transition-colors group-hover:text-[var(--highlight-ink)]">
                         {isNet ? "Network Assist" : "Open ->"}
                       </span>
                     </div>
 
-                    <h3 className="font-sticker text-2xl font-normal leading-snug text-[var(--highlight)] sm:text-[26px]">
+                    <h3 className="font-sticker text-2xl font-normal leading-snug text-[var(--highlight-ink)] sm:text-[26px]">
                       {tool.title}
                     </h3>
 

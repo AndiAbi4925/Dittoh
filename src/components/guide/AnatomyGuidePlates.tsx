@@ -10,7 +10,7 @@ export function AnatomyGuidePlates() {
       <section aria-labelledby="guide-fig-01" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--highlight)]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--highlight-ink)]">
               01 · Zero-Upload Architecture
             </span>
             <h2
@@ -30,14 +30,14 @@ export function AnatomyGuidePlates() {
       <section aria-labelledby="guide-fig-02" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--op-blue)]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--op-blue-ink)]">
               02 · Four OP-1 Studio Channels
             </span>
             <h2
               id="guide-fig-02"
               className="mt-1 font-editorial text-2xl font-normal tracking-tight text-[var(--ink)] sm:text-3xl"
             >
-              One drop surface routes 29+ studios locally
+              One drop surface routes 34 studios locally
             </h2>
           </div>
           <span className="font-mono text-[11px] font-medium text-[var(--muted-ink)]">
@@ -50,7 +50,7 @@ export function AnatomyGuidePlates() {
       <section aria-labelledby="guide-fig-03" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--op-green)]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--op-green-ink)]">
               03 · Unlocked Export Fidelity
             </span>
             <h2

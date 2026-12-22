@@ -930,6 +930,7 @@ export function VideoCaptionsStudio() {
               rows={3}
               value={scriptDraft}
               onChange={(e) => setScriptDraft(e.target.value)}
+              aria-label="Voiceover script for auto-timed captions"
               placeholder="Paste your voiceover script here to auto-split into synced captions..."
               className="w-full border border-[#d4d4d4] p-2.5 font-mono text-xs focus:border-[#000000]"
             />
@@ -1036,6 +1037,7 @@ export function VideoCaptionsStudio() {
                   <input
                     type="text"
                     value={cue.text}
+                    aria-label={`Caption cue ${index + 1} text`}
                     onChange={(e) => updateCue(cue.id, { text: e.target.value })}
                     className="w-full border border-[#d4d4d4] bg-[#ffffff] px-2.5 py-1.5 font-sans text-xs focus:border-[#000000]"
                   />

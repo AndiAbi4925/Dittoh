@@ -65,12 +65,12 @@ export function OfflineStorageManager() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
         <div className="space-y-0.5">
-          <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
+          <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[var(--highlight-ink)]">
             Local Device Storage Manager
           </span>
-          <h3 className="font-display text-xl font-bold tracking-tight text-[var(--ink)]">
+          <h2 className="font-display text-xl font-bold tracking-tight text-[var(--ink)]">
             Cached Local Routes &amp; On-Device AI Models
-          </h3>
+          </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -99,8 +99,8 @@ export function OfflineStorageManager() {
             onClick={() => void handleClear()}
             className={`dittoh-btn border px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
               confirmClear
-                ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
-                : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--highlight)] hover:border-[var(--highlight)]"
+                ? "border-[var(--highlight-fill)] bg-[var(--highlight-fill)] text-[var(--pure-white)]"
+                : "border-[var(--rule-strong)] bg-[var(--card)] text-[var(--highlight-ink)] hover:border-[var(--highlight)]"
             }`}
           >
             {busyAction === "clear"

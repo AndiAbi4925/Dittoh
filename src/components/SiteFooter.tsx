@@ -61,20 +61,20 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
               <h2 className="font-sans text-xs font-semibold text-[var(--ink)]">
                 {col.heading}
               </h2>
-              <ul className="space-y-2 text-xs text-[var(--muted-ink)]">
+              <ul className="space-y-0.5 text-xs text-[var(--muted-ink)]">
                 {col.links.map((item) => (
                   <li key={item.label}>
                     {item.externalMail ? (
                       <a
                         href={item.href}
-                        className="transition-colors hover:text-[var(--highlight)]"
+                        className="inline-flex min-h-[28px] items-center py-0.5 transition-colors hover:text-[var(--highlight-ink)]"
                       >
                         {item.label}
                       </a>
                     ) : (
                       <Link
                         href={item.href}
-                        className="transition-colors hover:text-[var(--highlight)]"
+                        className="inline-flex min-h-[28px] items-center py-0.5 transition-colors hover:text-[var(--highlight-ink)]"
                       >
                         {item.label}
                       </Link>

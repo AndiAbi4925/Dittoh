@@ -5,7 +5,7 @@ const CHANNEL_BG: Record<Op1ChannelId, string> = {
   orange: "var(--op-orange)",
   blue: "var(--op-blue)",
   green: "var(--op-green)",
-  ochre: "var(--op-ochre)",
+  ochre: "var(--op-ochre-fill)",
 };
 
 export interface StickerRibbonProps {

@@ -48,6 +48,12 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
     expect(css).toContain("--shadow-accent:");
     expect(css).toContain("--eased-scrim-top:");
     expect(css).toContain("--eased-scrim-bottom:");
+    expect(css).toContain("--highlight-ink:");
+    expect(css).toContain("--highlight-fill:");
+    expect(css).toContain("caret-color: var(--highlight)");
+    expect(css).toContain("text-wrap: balance");
+    expect(css).toContain("text-wrap: pretty");
+    expect(css).not.toContain("animation-duration: 0.01ms !important");
   });
 
   it("ships OpenGraph & Twitter preview image routes and complete root metadata", () => {
@@ -167,8 +173,14 @@ describe("Dittoh v4.1 17 UI Craft & Polish Values", () => {
       "app/guide/page.tsx",
       "app/privacy/page.tsx",
       "app/terms/page.tsx",
+      "app/error.tsx",
+      "app/not-found.tsx",
       "components/CommandPalette.tsx",
+      "components/CopyEmailButton.tsx",
       "components/home/LocalManifestoSection.tsx",
+      "components/studio/StepProgressHeader.tsx",
+      "components/studio/MediaDropzone.tsx",
+      "components/studio/ConvertStepViews.tsx",
       "components/design/ColourAtlasStudio.tsx",
       "components/print/ZineImposerStudio.tsx",
       "components/pdf/PdfDropzone.tsx",

@@ -51,21 +51,27 @@ export function StudioShell({
                 aria-label="Breadcrumb"
                 className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-ink)]"
               >
-                <span className="whitespace-nowrap" style={{ color: channelSpec.cssVar }}>
+                <span className="whitespace-nowrap" style={{ color: channelSpec.inkCssVar }}>
                   {channelSpec.code}
                 </span>
                 <span aria-hidden="true">/</span>
-                <Link href="/tools" className="whitespace-nowrap hover:text-[var(--ink)]">
+                <Link
+                  href="/tools"
+                  className="inline-flex min-h-[24px] items-center whitespace-nowrap hover:text-[var(--ink)]"
+                >
                   Studios
                 </Link>
                 <span aria-hidden="true">/</span>
-                <Link href={sectionHref} className="whitespace-nowrap hover:text-[var(--ink)]">
+                <Link
+                  href={sectionHref}
+                  className="inline-flex min-h-[24px] items-center whitespace-nowrap hover:text-[var(--ink)]"
+                >
                   {sectionLabel}
                 </Link>
               </nav>
 
               {isNetworkAssist && (
-                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--highlight)]">
+                <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--highlight-ink)]">
                   Network Assist
                 </span>
               )}
@@ -98,7 +104,7 @@ export function StudioShell({
                       href={tool.href}
                       className={`whitespace-nowrap rounded-[2px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                         active
-                          ? "border-[var(--highlight)] bg-[var(--highlight)] text-[var(--pure-white)]"
+                          ? "border-[var(--highlight-fill)] bg-[var(--highlight-fill)] text-[var(--pure-white)]"
                           : "border-[var(--rule)] bg-[var(--card)] text-[var(--muted-ink)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
                       }`}
                     >
@@ -155,7 +161,7 @@ export function HandoffBar({
                 });
                 router.push(target.href);
               }}
-              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--highlight)] hover:bg-[var(--highlight)] hover:text-[var(--pure-white)]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3 py-1.5 font-mono text-[11px] text-[var(--ink)] hover:border-[var(--highlight-fill)] hover:bg-[var(--highlight-fill)] hover:text-[var(--pure-white)]"
             >
               <span>{target.shortTitle}</span>
               <IconSendPipe className="h-3 w-3" />

@@ -7,6 +7,7 @@ export interface Op1ChannelSpec {
   lightHex: string;
   darkHex: string;
   cssVar: string;
+  inkCssVar: string;
   role: string;
 }
 
@@ -20,10 +21,12 @@ export const V4_PALETTE = {
     subtle: "#e3e1da",
     ink: "#18191b",
     muted: "#575651",
-    quiet: "#73726c",
+    quiet: "#62615b",
     rule: "#d8d6ce",
     ruleStrong: "#bab7ad",
     highlight: "#ff5722",
+    highlightInk: "#b8350b",
+    highlightFill: "#c93a0c",
     highlightSoft: "#fdece6",
     success: "#008f66",
     surfaceDont: "#f8ebe6",
@@ -36,10 +39,12 @@ export const V4_PALETTE = {
     subtle: "#26282e",
     ink: "#f5f4f0",
     muted: "#a3a29c",
-    quiet: "#7e7d78",
+    quiet: "#92918b",
     rule: "#2e3038",
     ruleStrong: "#434651",
     highlight: "#ff5722",
+    highlightInk: "#ff784c",
+    highlightFill: "#c93a0c",
     highlightSoft: "#2b1914",
     success: "#00a878",
     surfaceDont: "#271916",
@@ -92,6 +97,7 @@ export const OP1_CHANNELS: Record<Op1ChannelId, Op1ChannelSpec> = {
     lightHex: "#ff5722",
     darkHex: "#ff5722",
     cssVar: "var(--op-orange)",
+    inkCssVar: "var(--op-orange-ink)",
     role: "Primary action, active channel, photo, PDF, and sticker controls",
   },
   blue: {
@@ -101,6 +107,7 @@ export const OP1_CHANNELS: Record<Op1ChannelId, Op1ChannelSpec> = {
     lightHex: "#2563eb",
     darkHex: "#3b82f6",
     cssVar: "var(--op-blue)",
+    inkCssVar: "var(--op-blue-ink)",
     role: "PDF OCR, social mockups, and vector alignment controls",
   },
   green: {
@@ -110,6 +117,7 @@ export const OP1_CHANNELS: Record<Op1ChannelId, Op1ChannelSpec> = {
     lightHex: "#008f66",
     darkHex: "#00a878",
     cssVar: "var(--op-green)",
+    inkCssVar: "var(--op-green-ink)",
     role: "File to Markdown, isometric diagrams, colour, and local status states",
   },
   ochre: {
@@ -119,6 +127,7 @@ export const OP1_CHANNELS: Record<Op1ChannelId, Op1ChannelSpec> = {
     lightHex: "#d97706",
     darkHex: "#e5890a",
     cssVar: "var(--op-ochre)",
+    inkCssVar: "var(--op-ochre-ink)",
     role: "Whisper captions, chat stories, timeline playhead, and audio controls",
   },
 } as const;

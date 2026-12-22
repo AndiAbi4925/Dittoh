@@ -89,7 +89,7 @@ export function VisualPresetRail({
               </div>
               <span
                 className={`w-full truncate text-[11px] font-semibold ${
-                  active ? "text-[var(--highlight)]" : "text-[var(--muted-ink)]"
+                  active ? "text-[var(--highlight-ink)]" : "text-[var(--muted-ink)]"
                 }`}
               >
                 {preset.label}

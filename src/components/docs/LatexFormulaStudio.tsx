@@ -580,7 +580,7 @@ export function LatexFormulaStudio() {
                       });
                       setStatusMessage(`Loaded "${starter.title}" starter.`);
                     }}
-                    className="rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--highlight)] hover:text-[var(--highlight)]"
+                    className="min-h-[28px] rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink)] transition-colors hover:border-[var(--highlight)] hover:text-[var(--highlight-ink)]"
                   >
                     {starter.label}
                   </button>
@@ -601,7 +601,7 @@ export function LatexFormulaStudio() {
                         key={snip.label}
                         type="button"
                         onClick={() => handleInsertSnippet(snip.insert)}
-                        className="rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
+                        className="min-h-[28px] rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-2.5 py-1 font-mono text-[10.5px] text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
                       >
                         {snip.label}
                       </button>

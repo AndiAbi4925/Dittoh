@@ -208,7 +208,7 @@ export function FlagshipSpotlightsSection() {
             <div>
               <Link
                 href="/studio/pdf"
-                className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-orange)] bg-[var(--op-orange)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+                className="dittoh-shadow-accent inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
               >
                 <span>Open tool</span>
                 <IconSendPipe className="h-3.5 w-3.5" />
@@ -237,7 +237,7 @@ export function FlagshipSpotlightsSection() {
             <div>
               <Link
                 href="/studio/docs/to-markdown"
-                className="dittoh-shadow-green inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-green)] bg-[var(--op-green)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+                className="dittoh-shadow-green inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-green-fill)] bg-[var(--op-green-fill)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
               >
                 <span>Open tool</span>
                 <IconSendPipe className="h-3.5 w-3.5" />
@@ -266,7 +266,7 @@ export function FlagshipSpotlightsSection() {
             <div>
               <Link
                 href="/studio/social/chat"
-                className="dittoh-shadow-ochre inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-ochre)] bg-[var(--op-ochre)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
+                className="dittoh-shadow-ochre inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[2px] border border-[var(--op-ochre-fill)] bg-[var(--op-ochre-fill)] px-4 py-2.5 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90"
               >
                 <span>Open tool</span>
                 <IconSendPipe className="h-3.5 w-3.5" />

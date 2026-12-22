@@ -10,17 +10,25 @@
   --pure-white: #ffffff;
   --ink: #18191b;
   --muted-ink: #575651;
-  --quiet-ink: #73726c;
+  --quiet-ink: #62615b;
   --rule: #d8d6ce;
   --rule-strong: #bab7ad;
   --highlight: #ff5722;
+  --highlight-ink: #b8350b;
+  --highlight-fill: #c93a0c;
   --highlight-soft: #fdece6;
 
   /* Four OP-1 hardware encoder channels */
   --op-orange: #ff5722;
+  --op-orange-ink: #b8350b;
   --op-blue: #2563eb;
+  --op-blue-ink: #1d4ed8;
   --op-green: #008f66;
+  --op-green-ink: #006b4b;
+  --op-green-fill: #007554;
   --op-ochre: #d97706;
+  --op-ochre-ink: #8f4a03;
+  --op-ochre-fill: #9a5204;
 
   /* Tinted elevation & color-matched shadows (zero raw black shadows) */
   --shadow-paper-sm: 0 1px 2px rgba(24, 25, 27, 0.06), 0 3px 10px -4px rgba(24, 25, 27, 0.08);
@@ -104,6 +112,8 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-width: thin;
 }
 
 html,
@@ -115,6 +125,27 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--highlight);
 }
 
 /* Slashed zeros + tabular alignment in code and monospace readouts */
@@ -354,16 +385,24 @@ html[data-theme="dark"] {
   --pure-white: #ffffff;
   --ink: #f5f4f0;
   --muted-ink: #a3a29c;
-  --quiet-ink: #7e7d78;
+  --quiet-ink: #92918b;
   --rule: #2e3038;
   --rule-strong: #434651;
   --highlight: #ff5722;
+  --highlight-ink: #ff784c;
+  --highlight-fill: #c93a0c;
   --highlight-soft: #2b1914;
 
   --op-orange: #ff5722;
+  --op-orange-ink: #ff784c;
   --op-blue: #3b82f6;
+  --op-blue-ink: #60a5fa;
   --op-green: #00a878;
+  --op-green-ink: #22c997;
+  --op-green-fill: #007554;
   --op-ochre: #e5890a;
+  --op-ochre-ink: #f5a623;
+  --op-ochre-fill: #9a5204;
 
   --shadow-paper-sm: 0 1px 2px rgba(8, 8, 10, 0.32), 0 4px 12px -4px rgba(8, 8, 10, 0.42);
   --shadow-paper-md: 0 6px 18px -4px rgba(8, 8, 10, 0.42), 0 16px 34px -10px rgba(8, 8, 10, 0.54);
@@ -416,6 +455,7 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body {
   background-color: var(--paper);
   color: var(--ink);
+  letter-spacing: 0.005em;
 }
 
 html[data-theme="dark"] :where(
@@ -606,13 +646,21 @@ html.dittoh-theme-transition *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .dittoh-pixel-pulse,
+  .iso-line[data-flow] {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 80ms !important;
   }
 }
 

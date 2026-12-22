@@ -205,7 +205,7 @@ export function MinimalHomeHero() {
             />
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="flex flex-1 items-center gap-2.5 rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-2 focus-within:border-[var(--ink)] focus-within:bg-[var(--card)]">
+              <div className="flex flex-1 items-center gap-2.5 rounded-[2px] border border-[var(--rule)] bg-[var(--paper)] px-3 py-1 focus-within:border-[var(--ink)] focus-within:bg-[var(--card)]">
                 <IconUploadGrid className="h-4 w-4 shrink-0 text-[var(--muted-ink)]" />
                 <input
                   type="text"
@@ -222,7 +222,7 @@ export function MinimalHomeHero() {
                       : "Drop a PDF, video, image, or doc, etc."
                   }
                   aria-label="Drop a file, search studios, or paste a colour or link"
-                  className="w-full bg-transparent font-sans text-xs text-[var(--ink)] placeholder:text-[var(--muted-ink)] sm:text-[13px]"
+                  className="min-h-[32px] w-full bg-transparent py-1 font-sans text-xs text-[var(--ink)] placeholder:text-[var(--muted-ink)] sm:text-[13px]"
                 />
               </div>
 
@@ -230,14 +230,14 @@ export function MinimalHomeHero() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="dittoh-shadow-accent inline-flex flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--highlight)] bg-[var(--highlight)] px-4 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 sm:flex-none"
+                  className="dittoh-shadow-accent inline-flex min-h-[40px] flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-4 py-2 font-sans text-xs font-semibold text-[var(--pure-white)] transition-opacity hover:opacity-90 sm:flex-none"
                 >
                   Choose Files
                 </button>
                 <button
                   type="button"
                   onClick={() => void handlePasteFromClipboard()}
-                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel)]"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-[2px] border border-[var(--rule)] bg-[var(--subtle)] px-3.5 py-2 font-sans text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--panel)]"
                 >
                   Paste
                 </button>
@@ -280,7 +280,7 @@ export function MinimalHomeHero() {
                       href={tool.href}
                       className="flex flex-col items-start justify-between gap-1 rounded-[4px] border border-[var(--rule)] bg-[var(--paper)] p-3 text-left transition-colors hover:border-[var(--highlight)] hover:bg-[var(--card)]"
                     >
-                      <span className="font-sticker text-base leading-snug text-[var(--highlight)]">
+                      <span className="font-sticker text-base leading-snug text-[var(--highlight-ink)]">
                         {tool.shortTitle}
                       </span>
                       <span className="text-[11px] text-[var(--muted-ink)]">

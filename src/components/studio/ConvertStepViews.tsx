@@ -94,7 +94,7 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
         </div>
         <Link
           href="/video"
-          className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-3.5 py-2 text-xs text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+          className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-3.5 py-2 text-xs text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
         >
           Convert Video Instead
         </Link>
@@ -120,16 +120,16 @@ export function StepPhotoView({ initialSample }: StepPhotoViewProps) {
       />
 
       {decoded && (
-        <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/convert/style"
-            className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-6 py-3.5 text-sm text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+            className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-6 py-3.5 text-sm text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
           >
             Skip to Style
           </Link>
           <Link
             href="/convert/background"
-            className="dittoh-btn border border-[#000000] bg-[#000000] px-8 py-4 text-sm text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-8 py-4 text-sm text-[var(--pure-white)] hover:opacity-90"
           >
             Next: Remove Background
           </Link>
@@ -162,10 +162,10 @@ export function StepBackgroundView() {
       className="space-y-6"
     >
       <div className="space-y-1.5">
-        <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
+        <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
           Background
         </h1>
-        <p className="text-sm text-[#525252]">
+        <p className="text-sm text-[var(--muted-ink)]">
           Step 2 of 4. Remove the background automatically or with magic-assisted manual tools, or skip as is.
         </p>
       </div>
@@ -190,16 +190,16 @@ export function StepBackgroundView() {
             onResetCutout={resetCutout}
           />
 
-          <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/convert/photo"
-              className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-6 py-3.5 text-sm text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-6 py-3.5 text-sm text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
             >
               Back to Photo
             </Link>
             <Link
               href="/convert/style"
-              className="dittoh-btn border border-[#000000] bg-[#000000] px-8 py-4 text-sm text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-8 py-4 text-sm text-[var(--pure-white)] hover:opacity-90"
             >
               {cutout ? "Next: Style" : "Skip & Choose Style"}
             </Link>
@@ -289,10 +289,10 @@ export function StepStyleView() {
       className="space-y-6"
     >
       <div className="space-y-1.5">
-        <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
+        <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
           Customize style
         </h1>
-        <p className="text-sm text-[#525252]">
+        <p className="text-sm text-[var(--muted-ink)]">
           Step 3 of 4. Try a one-click recipe or dial in character set, palettes, dithering, and backdrop effects.
         </p>
       </div>
@@ -304,7 +304,7 @@ export function StepStyleView() {
           {renderError && (
             <div
               role="alert"
-              className="border border-[#d71921] bg-[#ffffff] px-4 py-3 text-sm text-[#d71921]"
+              className="rounded-[4px] border border-[var(--highlight)] bg-[var(--highlight-soft)] px-4 py-3 text-sm text-[var(--highlight-ink)]"
             >
               {renderError}
             </div>
@@ -360,16 +360,16 @@ export function StepStyleView() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/convert/background"
-              className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-6 py-3.5 text-sm text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-6 py-3.5 text-sm text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
             >
               Back to Background
             </Link>
             <Link
               href="/convert/export"
-              className="dittoh-btn border border-[#000000] bg-[#000000] px-8 py-4 text-sm text-[#ffffff] hover:border-[#d71921] hover:bg-[#d71921]"
+              className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-8 py-4 text-sm text-[var(--pure-white)] hover:opacity-90"
             >
               Next: Save &amp; Copy
             </Link>
@@ -404,10 +404,10 @@ export function StepExportView() {
       className="mx-auto max-w-4xl space-y-6"
     >
       <div className="space-y-1.5">
-        <h1 className="font-display text-3xl tracking-tight text-[#000000] sm:text-4xl">
+        <h1 className="font-display text-3xl tracking-tight text-[var(--ink)] sm:text-4xl">
           Save your art
         </h1>
-        <p className="text-sm text-[#525252]">
+        <p className="text-sm text-[var(--muted-ink)]">
           Step 4 of 4. Copy text or PNG, preview in Terminal or Poster frames, or download in 8 formats.
         </p>
       </div>
@@ -447,10 +447,10 @@ export function StepExportView() {
             sourceImage={activeBufferPayload}
           />
 
-          <div className="flex flex-col gap-3 border-t border-[#e5e5e5] pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[var(--rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
             <Link
               href="/convert/style"
-              className="dittoh-btn border border-[#d4d4d4] bg-[#ffffff] px-6 py-3.5 text-sm text-[#000000] hover:border-[#000000] hover:bg-[#f4f4f4]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--card)] px-6 py-3.5 text-sm text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--panel)]"
             >
               Back to Style
             </Link>
@@ -460,7 +460,7 @@ export function StepExportView() {
                 handleClear();
                 router.push("/convert/photo");
               }}
-              className="dittoh-btn border border-[#000000] bg-[#ffffff] px-7 py-3.5 text-sm text-[#000000] hover:bg-[#000000] hover:text-[#ffffff]"
+              className="dittoh-btn border border-[var(--rule-strong)] bg-[var(--panel)] px-7 py-3.5 text-sm text-[var(--ink)] hover:border-[var(--ink)] hover:bg-[var(--subtle)]"
             >
               Convert Another Photo
             </button>

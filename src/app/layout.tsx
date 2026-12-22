@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     url: "/",
     title: "Dittoh | Your All-in-One Creative Tool",
     description:
-      "33 local creative studios for PDFs, 13-format Markdown, Whisper captions, die-cut stickers, chat stories, motion charts, SVG tracing, and 4K exports. Zero uploads.",
+      "34 local creative studios for PDFs, LaTeX formulas, 13-format Markdown, Whisper captions, die-cut stickers, chat stories, motion charts, SVG tracing, and 4K exports. Zero uploads.",
     images: [
       {
         url: "/opengraph-image",
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Dittoh | Your All-in-One Creative Tool",
     description:
-      "33 free local creative studios for PDFs, Markdown, Whisper captions, stickers, chat stories, and motion charts. Zero uploads.",
+      "34 free local creative studios for PDFs, LaTeX formulas, Markdown, Whisper captions, stickers, chat stories, and motion charts. Zero uploads.",
     images: ["/twitter-image"],
   },
   robots: {

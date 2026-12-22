@@ -144,7 +144,7 @@ export function ExportPressPlate() {
           </div>
           <Link
             href="/templates"
-            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight)] bg-[var(--highlight)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
+            className="dittoh-btn dittoh-shadow-accent border border-[var(--highlight-fill)] bg-[var(--highlight-fill)] px-3.5 py-2 text-xs text-[var(--pure-white)] hover:opacity-90"
           >
             Try 32 Recipes
           </Link>
@@ -179,7 +179,7 @@ export function ExportPressPlate() {
             selectTier(PRESS_TIERS.length - 1);
           }
         }}
-        className="mx-auto max-w-[740px] cursor-pointer rounded-[4px]"
+        className="mx-auto max-w-[740px] cursor-pointer touch-pan-y select-none rounded-[4px]"
       >
         <svg
           className="iso-svg"

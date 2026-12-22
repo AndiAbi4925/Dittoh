@@ -467,7 +467,7 @@ export function PdfSignStudio() {
                       top: `${yRatio * 100}%`,
                       width: `${widthRatio * 100}%`,
                     }}
-                    className="pointer-events-none absolute border border-dashed border-[#d71921] bg-white/40"
+                    className="pointer-events-none absolute border border-dashed border-[var(--highlight)] bg-[var(--card)]/40"
                   />
                 )}
               </div>
