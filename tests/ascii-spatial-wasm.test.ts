@@ -208,4 +208,57 @@ describe("ASCII Braille 2x4 and Quadrants 2x2 spatial baseline behavior", () => 
       engine.dispose();
     }
   });
+
+  it("handles alpha-silhouette fallback parity and transparently falls back to JS if accelerator is disposed", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+
+    // Pure white square on transparent background triggers alpha-silhouette fallback
+    const w = 32;
+    const h = 32;
+    const whiteCutout = new Uint8ClampedArray(w * h * 4);
+    for (let y = 8; y < 24; y += 1) {
+      for (let x = 8; x < 24; x += 1) {
+        const idx = (y * w + x) * 4;
+        whiteCutout[idx] = 255;
+        whiteCutout[idx + 1] = 255;
+        whiteCutout[idx + 2] = 255;
+        whiteCutout[idx + 3] = 255;
+      }
+    }
+    const settings: AsciiConversionSettings = {
+      ...DEFAULT_ASCII_SETTINGS,
+      presetId: "braille",
+      columns: 16,
+      aspectRatioCorrection: 1.0,
+      transparentBackground: true,
+      colorMode: "custom",
+      customForegroundHex: "#000000",
+      ditherMode: "none",
+    };
+
+    const tsGrid = convertRgbaToAsciiGrid(whiteCutout, w, h, settings);
+    const wasmGrid = convertRgbaToAsciiGrid(whiteCutout, w, h, settings, engine);
+    expect(wasmGrid.lines).toEqual(tsGrid.lines);
+
+    // Disposed engine returns null masks -> convertRgbaToAsciiGrid falls back cleanly to TS
+    engine.dispose();
+    expect(
+      engine.computeAsciiSpatialMasks(whiteCutout, w, h, new Uint8Array(16 * 16).fill(1), {
+        columns: 16,
+        rows: 16,
+        isBraille: true,
+        alphaThreshold: 24,
+        brightness: 0,
+        contrast: 0,
+        gamma: 1,
+        darkBackground: false,
+        invert: false,
+        alphaSilhouetteFallback: false,
+        ditherCode: 0,
+      })
+    ).toBeNull();
+    const fallbackGrid = convertRgbaToAsciiGrid(whiteCutout, w, h, settings, engine);
+    expect(fallbackGrid.lines).toEqual(tsGrid.lines);
+  });
 });

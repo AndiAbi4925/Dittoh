@@ -75,12 +75,15 @@ async function main() {
   try {
     const halftone = await server.ssrLoadModule("/src/lib/media/halftone-engine.ts");
     const diecut = await server.ssrLoadModule("/src/lib/image/diecut-outline.ts");
+    const ascii = await server.ssrLoadModule("/src/lib/ascii/engine.ts");
+    const asciiPresets = await server.ssrLoadModule("/src/lib/ascii/presets.ts");
     const wasmMod = await server.ssrLoadModule("/src/lib/wasm/pixel-engine.ts");
 
     const wasmBytes = fs.existsSync(WASM_PATH) ? fs.readFileSync(WASM_PATH) : null;
     const engine = wasmBytes ? await wasmMod.PixelWasmEngine.fromBytes(wasmBytes) : null;
 
     const img1200 = makeSyntheticPhoto(1200, 900, false);
+    const img2400 = makeSyntheticPhoto(2400, 1800, false);
     const cutout1200 = makeSyntheticPhoto(1200, 1200, true);
     const cutout2400 = makeSyntheticPhoto(2400, 2400, true);
     const opts = {
@@ -150,6 +153,35 @@ async function main() {
         );
       } else {
         console.log(`${dc.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms`);
+      }
+    }
+
+    const baseAscii = {
+      ...asciiPresets.DEFAULT_ASCII_SETTINGS,
+      effects: { ...asciiPresets.DEFAULT_ASCII_EFFECTS },
+      presetId: "braille",
+      ditherMode: "bayer-4x4",
+    };
+    const asciiCases = [
+      { label: "ascii braille 2x4 (1200x900, 140c)", buf: img1200, w: 1200, h: 900, cols: 140, iters: 11 },
+      { label: "ascii braille 2x4 (2400x1800, 240c)", buf: img2400, w: 2400, h: 1800, cols: 240, iters: 7 },
+    ];
+    for (const ac of asciiCases) {
+      const cfg = { ...baseAscii, columns: ac.cols };
+      const js = runBench(() => ascii.convertRgbaToAsciiGrid(ac.buf, ac.w, ac.h, cfg), 2, ac.iters);
+      if (engine) {
+        const wasm = runBench(
+          () => ascii.convertRgbaToAsciiGrid(ac.buf, ac.w, ac.h, cfg, engine),
+          2,
+          ac.iters
+        );
+        const exact = js.out.lines.join("\n") === wasm.out.lines.join("\n");
+        const speedup = (js.median / Math.max(0.01, wasm.median)).toFixed(2);
+        console.log(
+          `${ac.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms  WASM=${String(wasm.median).padStart(6)}ms  speedup=${speedup}x  exact=${exact}`
+        );
+      } else {
+        console.log(`${ac.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms`);
       }
     }
 

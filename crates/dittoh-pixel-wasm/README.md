@@ -13,6 +13,7 @@ Zero-dependency Rust/WebAssembly compute kernels for Dittoh's client-side pixel 
 
 - `render_print_fx_rgba`: Halftone (0 deg & rotated), 2-Ink Risograph overprint, Bayer 4x4 ordered dither, 1-bit Atkinson error diffusion, and Stipple Ink + deterministic SplitMix32 paper grain.
 - `build_diecut_sticker_rgba`: 32x32 cache-tiled 2D Felzenszwalb-Huttenlocher exact Euclidean Distance Transform with anti-aliased vinyl border feathering and optional outer hairline.
+- `ascii_spatial_masks`: Alpha-weighted sub-cell luminance sampler and ordered dither encoder for Braille 2x4 and Quadrant 2x2 ASCII art.
 
 ## Rebuilding the WASM Asset
 
