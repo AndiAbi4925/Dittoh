@@ -24,6 +24,9 @@ next-env.d.ts
 /coverage
 /.qa-artifacts/
 
+# Rust/WASM build outputs
+/crates/*/target/
+
 # Vercel
 /.vercel
 
