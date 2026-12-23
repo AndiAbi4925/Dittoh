@@ -5,6 +5,11 @@ import {
   buildDieCutStickerRgba,
   computeAlphaDistanceField,
 } from "@/lib/image/diecut-outline";
+import {
+  computeStickerWorkSize,
+  getDieCutLayerCacheKey,
+} from "@/lib/image/sticker-renderer";
+import { DEFAULT_STICKER_CONFIG } from "@/lib/image/sticker-types";
 import { PixelWasmEngine, PIXEL_WASM_URL } from "@/lib/wasm/pixel-engine";
 import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
 
@@ -156,5 +161,55 @@ describe("Sticker die-cut 2D EDT baseline and boundary behavior", () => {
     } finally {
       client.dispose();
     }
+  });
+
+  it("keeps die-cut cache key stable across transform/finish dials while invalidating on cut-geometry changes", () => {
+    const baseKey = getDieCutLayerCacheKey(1, 752, DEFAULT_STICKER_CONFIG);
+
+    // Rotation, shadow, peel, finish, and backdrop must reuse the cached 2D EDT layer
+    expect(
+      getDieCutLayerCacheKey(1, 752, {
+        ...DEFAULT_STICKER_CONFIG,
+        rotationDeg: 18,
+        shadowBlur: 50,
+        peelAmount: 84,
+        finish: "holographic",
+        previewBackdrop: "dark",
+      })
+    ).toBe(baseKey);
+
+    // Changing source epoch, work size, border width, or border colors invalidates the cache
+    expect(getDieCutLayerCacheKey(2, 752, DEFAULT_STICKER_CONFIG)).not.toBe(baseKey);
+    expect(getDieCutLayerCacheKey(1, 1312, DEFAULT_STICKER_CONFIG)).not.toBe(baseKey);
+    expect(
+      getDieCutLayerCacheKey(1, 752, { ...DEFAULT_STICKER_CONFIG, borderWidthPx: 42 })
+    ).not.toBe(baseKey);
+    expect(
+      getDieCutLayerCacheKey(1, 752, { ...DEFAULT_STICKER_CONFIG, borderHex: "#d65530" })
+    ).not.toBe(baseKey);
+
+    const sized = computeStickerWorkSize(DEFAULT_STICKER_CONFIG, 880);
+    expect(sized.size).toBe(880);
+    expect(sized.workSize).toBe(880 - DEFAULT_STICKER_CONFIG.paddingPx * 2);
+  });
+
+  it("handles extreme border radii and disposed engines safely without trapping WASM", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+    const src = makeCutoutSilhouette(40, 40);
+    const maxRadiusOpts = {
+      borderWidthPx: 64,
+      borderHex: "invalid-hex",
+      edgeStrokeHex: "#18191b",
+    };
+
+    expect(engine.buildDieCutSticker(src, 40, 40, maxRadiusOpts)).toEqual(
+      buildDieCutStickerRgba(src, 40, 40, maxRadiusOpts)
+    );
+
+    engine.dispose();
+    expect(engine.buildDieCutSticker(src, 40, 40, maxRadiusOpts)).toEqual(
+      buildDieCutStickerRgba(src, 40, 40, maxRadiusOpts)
+    );
   });
 });

@@ -6,8 +6,12 @@ import { performance } from "node:perf_hooks";
 const ROOT = process.cwd();
 const WASM_PATH = path.join(ROOT, "public/wasm/pixel/dittoh_pixel.wasm");
 
-function makeSyntheticPhoto(width, height) {
+function makeSyntheticPhoto(width, height, withAlphaCutout = false) {
   const rgba = new Uint8ClampedArray(width * height * 4);
+  const cx = width * 0.5;
+  const cy = height * 0.5;
+  const rx = width * 0.34;
+  const ry = height * 0.36;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const idx = (y * width + x) * 4;
@@ -17,7 +21,14 @@ function makeSyntheticPhoto(width, height) {
       rgba[idx] = Math.max(0, Math.min(255, Math.round(40 + 185 * nx + 30 * wave)));
       rgba[idx + 1] = Math.max(0, Math.min(255, Math.round(35 + 170 * ny - 25 * wave)));
       rgba[idx + 2] = Math.max(0, Math.min(255, Math.round(210 - 150 * nx * ny + 20 * wave)));
-      rgba[idx + 3] = 255;
+      if (withAlphaCutout) {
+        const dx = (x - cx) / rx;
+        const dy = (y - cy) / ry;
+        const d = Math.hypot(dx, dy);
+        rgba[idx + 3] = d < 0.92 ? 255 : d < 1.0 ? Math.round(((1.0 - d) / 0.08) * 255) : 0;
+      } else {
+        rgba[idx + 3] = 255;
+      }
     }
   }
   return rgba;
@@ -63,12 +74,15 @@ async function main() {
 
   try {
     const halftone = await server.ssrLoadModule("/src/lib/media/halftone-engine.ts");
+    const diecut = await server.ssrLoadModule("/src/lib/image/diecut-outline.ts");
     const wasmMod = await server.ssrLoadModule("/src/lib/wasm/pixel-engine.ts");
 
     const wasmBytes = fs.existsSync(WASM_PATH) ? fs.readFileSync(WASM_PATH) : null;
     const engine = wasmBytes ? await wasmMod.PixelWasmEngine.fromBytes(wasmBytes) : null;
 
-    const img1200 = makeSyntheticPhoto(1200, 900);
+    const img1200 = makeSyntheticPhoto(1200, 900, false);
+    const cutout1200 = makeSyntheticPhoto(1200, 1200, true);
+    const cutout2400 = makeSyntheticPhoto(2400, 2400, true);
     const opts = {
       cellSize: 6,
       contrast: 15,
@@ -99,10 +113,43 @@ async function main() {
         const parity = checkParity(js.out, wasm.out);
         const speedup = (js.median / Math.max(0.01, wasm.median)).toFixed(2);
         console.log(
-          `${c.label.padEnd(36)} JS=${String(js.median).padStart(6)}ms  WASM=${String(wasm.median).padStart(6)}ms  speedup=${speedup}x  maxDiff=${parity.maxDiff}`
+          `${c.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms  WASM=${String(wasm.median).padStart(6)}ms  speedup=${speedup}x  maxDiff=${parity.maxDiff}`
         );
       } else {
-        console.log(`${c.label.padEnd(36)} JS=${String(js.median).padStart(6)}ms`);
+        console.log(`${c.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms`);
+      }
+    }
+
+    const diecutCases = [
+      {
+        label: "sticker die-cut 2D EDT (1200x1200)",
+        buf: cutout1200,
+        w: 1200,
+        h: 1200,
+        opts: { borderWidthPx: 26, borderHex: "#fbf8f3", edgeStrokeHex: "#18191b" },
+        iters: 11,
+      },
+      {
+        label: "sticker die-cut 2D EDT (2400x2400 2K)",
+        buf: cutout2400,
+        w: 2400,
+        h: 2400,
+        opts: { borderWidthPx: 48, borderHex: "#fbf8f3", edgeStrokeHex: "#18191b" },
+        iters: 5,
+      },
+    ];
+
+    for (const dc of diecutCases) {
+      const js = runBench(() => diecut.buildDieCutStickerRgba(dc.buf, dc.w, dc.h, dc.opts), 2, dc.iters);
+      if (engine) {
+        const wasm = runBench(() => engine.buildDieCutSticker(dc.buf, dc.w, dc.h, dc.opts), 2, dc.iters);
+        const parity = checkParity(js.out, wasm.out);
+        const speedup = (js.median / Math.max(0.01, wasm.median)).toFixed(2);
+        console.log(
+          `${dc.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms  WASM=${String(wasm.median).padStart(6)}ms  speedup=${speedup}x  maxDiff=${parity.maxDiff}`
+        );
+      } else {
+        console.log(`${dc.label.padEnd(38)} JS=${String(js.median).padStart(6)}ms`);
       }
     }
 

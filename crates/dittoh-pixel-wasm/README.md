@@ -9,6 +9,11 @@ Zero-dependency Rust/WebAssembly compute kernels for Dittoh's client-side pixel 
 - **Strict CSP compatibility**: Uses a direct `extern "C"` linear-memory ABI (`wasm_alloc`, `wasm_dealloc`, `wasm_abi_version`) with zero JS code-generation glue, requiring no `eval` or `new Function`.
 - **Automatic pure-TypeScript fallback**: Every kernel retains a bit-exact pure TypeScript reference implementation in `src/lib/` used automatically if WebAssembly or Web Workers are unavailable.
 
+## Exported Kernels
+
+- `render_print_fx_rgba`: Halftone (0 deg & rotated), 2-Ink Risograph overprint, Bayer 4x4 ordered dither, 1-bit Atkinson error diffusion, and Stipple Ink + deterministic SplitMix32 paper grain.
+- `build_diecut_sticker_rgba`: 32x32 cache-tiled 2D Felzenszwalb-Huttenlocher exact Euclidean Distance Transform with anti-aliased vinyl border feathering and optional outer hairline.
+
 ## Rebuilding the WASM Asset
 
 Requires Rust `stable` with the `wasm32-unknown-unknown` target (plus optional `wasm-opt` from `binaryen`):
