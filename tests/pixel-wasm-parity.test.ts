@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   deterministicHash01,
@@ -5,6 +7,17 @@ import {
   type PrintFxMode,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
+import {
+  PixelWasmEngine,
+  PIXEL_WASM_URL,
+} from "@/lib/wasm/pixel-engine";
+import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
+
+const WASM_DISK_PATH = path.join(
+  process.cwd(),
+  "public",
+  PIXEL_WASM_URL.replace(/^\//, "")
+);
 
 function makeDeterministicGradient(width: number, height: number): Uint8ClampedArray {
   const rgba = new Uint8ClampedArray(width * height * 4);
@@ -34,7 +47,7 @@ const BASE_PRINT_OPTIONS: PrintFxOptions = {
   dotAngleDeg: 45,
 };
 
-describe("Print FX deterministic baseline and edge cases", () => {
+describe("Print FX deterministic baseline and Rust/WASM byte-for-byte parity", () => {
   it("produces uniform, deterministic SplitMix32 hash values in [0, 1)", () => {
     const first = deterministicHash01(0);
     expect(first).toBe(deterministicHash01(0));
@@ -54,31 +67,43 @@ describe("Print FX deterministic baseline and edge cases", () => {
     expect(mean).toBeLessThan(0.55);
   });
 
-  it("renders deterministic, opaque RGBA frames across all 5 Print FX modes and angles", () => {
-    const w = 47;
-    const h = 35;
-    const src = makeDeterministicGradient(w, h);
-    const configs: PrintFxOptions[] = [
-      { ...BASE_PRINT_OPTIONS, mode: "halftone", dotAngleDeg: 0, grainAmount: 0 },
-      { ...BASE_PRINT_OPTIONS, mode: "halftone", dotAngleDeg: 45, grainAmount: 16 },
-      { ...BASE_PRINT_OPTIONS, mode: "risograph", misalignPx: -5, grainAmount: 12 },
-      { ...BASE_PRINT_OPTIONS, mode: "bayer-dither", cellSize: 8, grainAmount: 0 },
-      { ...BASE_PRINT_OPTIONS, mode: "atkinson", contrast: -15, grainAmount: 10 },
-      { ...BASE_PRINT_OPTIONS, mode: "stipple", cellSize: 5, grainAmount: 14 },
-    ];
+  it("ships compiled dittoh_pixel.wasm on disk and matches TypeScript Print FX byte-for-byte across all 5 modes", async () => {
+    expect(fs.existsSync(WASM_DISK_PATH)).toBe(true);
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    expect(bytes.byteLength).toBeGreaterThan(4096);
+    expect(bytes.byteLength).toBeLessThan(100_000);
 
-    for (const cfg of configs) {
-      const passA = renderPrintFxRgba(src, w, h, cfg);
-      const passB = renderPrintFxRgba(src, w, h, cfg);
-      expect(passA.length).toBe(w * h * 4);
-      expect(passA).toEqual(passB);
-      for (let i = 3; i < passA.length; i += 4) {
-        expect(passA[i]).toBe(255);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+    try {
+      const w = 83;
+      const h = 61;
+      const src = makeDeterministicGradient(w, h);
+      const configs: PrintFxOptions[] = [
+        { ...BASE_PRINT_OPTIONS, mode: "halftone", dotAngleDeg: 0, grainAmount: 0 },
+        { ...BASE_PRINT_OPTIONS, mode: "halftone", dotAngleDeg: 45, grainAmount: 18 },
+        { ...BASE_PRINT_OPTIONS, mode: "halftone", dotAngleDeg: 22.5, cellSize: 9, grainAmount: 8 },
+        { ...BASE_PRINT_OPTIONS, mode: "risograph", misalignPx: 4, grainAmount: 16 },
+        { ...BASE_PRINT_OPTIONS, mode: "risograph", misalignPx: -6, grainAmount: 0 },
+        { ...BASE_PRINT_OPTIONS, mode: "bayer-dither", cellSize: 8, grainAmount: 10 },
+        { ...BASE_PRINT_OPTIONS, mode: "atkinson", contrast: -15, grainAmount: 12 },
+        { ...BASE_PRINT_OPTIONS, mode: "atkinson", contrast: 30, grainAmount: 0 },
+        { ...BASE_PRINT_OPTIONS, mode: "stipple", cellSize: 5, grainAmount: 14 },
+      ];
+
+      for (const cfg of configs) {
+        const tsOut = renderPrintFxRgba(src, w, h, cfg);
+        const wasmOut = engine.renderPrintFx(src, w, h, cfg);
+        expect(wasmOut.length).toBe(tsOut.length);
+        expect(wasmOut).toEqual(tsOut);
       }
+    } finally {
+      engine.dispose();
     }
   });
 
-  it("handles 1x1 and tiny non-square dimensions without out-of-bounds failures", () => {
+  it("handles 1x1, non-square edge dimensions, and scratch buffer growth cleanly in WASM", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
     const modes: PrintFxMode[] = [
       "halftone",
       "risograph",
@@ -86,21 +111,39 @@ describe("Print FX deterministic baseline and edge cases", () => {
       "atkinson",
       "stipple",
     ];
-    for (const [w, h] of [
-      [1, 1],
-      [3, 5],
-      [5, 2],
-    ] as const) {
-      const src = makeDeterministicGradient(w, h);
-      for (const mode of modes) {
-        const out = renderPrintFxRgba(src, w, h, {
-          ...BASE_PRINT_OPTIONS,
-          mode,
-          dotAngleDeg: mode === "halftone" ? 30 : 0,
-        });
-        expect(out.length).toBe(w * h * 4);
-        expect(out[3]).toBe(255);
+    try {
+      for (const [w, h] of [
+        [1, 1],
+        [3, 5],
+        [5, 2],
+        [64, 48],
+      ] as const) {
+        const src = makeDeterministicGradient(w, h);
+        for (const mode of modes) {
+          const opts: PrintFxOptions = {
+            ...BASE_PRINT_OPTIONS,
+            mode,
+            dotAngleDeg: mode === "halftone" ? 35 : 0,
+          };
+          const tsOut = renderPrintFxRgba(src, w, h, opts);
+          const wasmOut = engine.renderPrintFx(src, w, h, opts);
+          expect(wasmOut).toEqual(tsOut);
+        }
       }
+    } finally {
+      engine.dispose();
+    }
+  });
+
+  it("falls back cleanly to pure TypeScript in PixelWorkerClient when Web Workers are unavailable", async () => {
+    const client = new PixelWorkerClient();
+    try {
+      const src = makeDeterministicGradient(16, 12);
+      const res = await client.renderPrintFx(src, 16, 12, BASE_PRINT_OPTIONS);
+      expect(res.backend).toBe("js");
+      expect(res.rgba).toEqual(renderPrintFxRgba(src, 16, 12, BASE_PRINT_OPTIONS));
+    } finally {
+      client.dispose();
     }
   });
 });
