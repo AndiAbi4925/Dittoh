@@ -31,14 +31,25 @@ function medianMs(samples) {
 }
 
 function runBench(fn, warmup = 3, iters = 11) {
-  for (let i = 0; i < warmup; i += 1) fn();
+  let out;
+  for (let i = 0; i < warmup; i += 1) out = fn();
   const samples = [];
   for (let i = 0; i < iters; i += 1) {
     const t0 = performance.now();
-    fn();
+    out = fn();
     samples.push(performance.now() - t0);
   }
-  return medianMs(samples);
+  return { median: medianMs(samples), out };
+}
+
+function checkParity(a, b) {
+  if (a.length !== b.length) return { exact: false, maxDiff: 255 };
+  let maxDiff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const d = Math.abs(a[i] - b[i]);
+    if (d > maxDiff) maxDiff = d;
+  }
+  return { exact: maxDiff === 0, maxDiff };
 }
 
 async function main() {
@@ -52,6 +63,11 @@ async function main() {
 
   try {
     const halftone = await server.ssrLoadModule("/src/lib/media/halftone-engine.ts");
+    const wasmMod = await server.ssrLoadModule("/src/lib/wasm/pixel-engine.ts");
+
+    const wasmBytes = fs.existsSync(WASM_PATH) ? fs.readFileSync(WASM_PATH) : null;
+    const engine = wasmBytes ? await wasmMod.PixelWasmEngine.fromBytes(wasmBytes) : null;
+
     const img1200 = makeSyntheticPhoto(1200, 900);
     const opts = {
       cellSize: 6,
@@ -64,26 +80,33 @@ async function main() {
     };
 
     console.log("=== Dittoh Pixel Kernel Benchmark (Node/V8) ===");
-    const hasWasm = fs.existsSync(WASM_PATH);
     console.log(
-      hasWasm
-        ? `WASM binary: ${WASM_PATH} (${fs.statSync(WASM_PATH).size} bytes)`
-        : "WASM binary: not built yet (JS baseline only)"
+      wasmBytes
+        ? `WASM binary: public/wasm/pixel/dittoh_pixel.wasm (${wasmBytes.byteLength} bytes)`
+        : "WASM binary: missing (JS baseline only)"
     );
 
-    const jsHalftone45 = runBench(() =>
-      halftone.renderPrintFxRgba(img1200, 1200, 900, { ...opts, mode: "halftone", dotAngleDeg: 45 })
-    );
-    const jsRiso = runBench(() =>
-      halftone.renderPrintFxRgba(img1200, 1200, 900, { ...opts, mode: "risograph" })
-    );
-    const jsAtkinson = runBench(() =>
-      halftone.renderPrintFxRgba(img1200, 1200, 900, { ...opts, mode: "atkinson" })
-    );
+    const cases = [
+      { label: "halftone 45deg (1200x900 + grain)", cfg: { ...opts, mode: "halftone", dotAngleDeg: 45 } },
+      { label: "risograph 2-ink (1200x900 + grain)", cfg: { ...opts, mode: "risograph" } },
+      { label: "atkinson 1-bit (1200x900 + grain)", cfg: { ...opts, mode: "atkinson" } },
+    ];
 
-    console.log(`halftone 45deg (1200x900 + grain)  JS=${jsHalftone45}ms`);
-    console.log(`risograph 2-ink (1200x900 + grain) JS=${jsRiso}ms`);
-    console.log(`atkinson 1-bit (1200x900 + grain)  JS=${jsAtkinson}ms`);
+    for (const c of cases) {
+      const js = runBench(() => halftone.renderPrintFxRgba(img1200, 1200, 900, c.cfg));
+      if (engine) {
+        const wasm = runBench(() => engine.renderPrintFx(img1200, 1200, 900, c.cfg));
+        const parity = checkParity(js.out, wasm.out);
+        const speedup = (js.median / Math.max(0.01, wasm.median)).toFixed(2);
+        console.log(
+          `${c.label.padEnd(36)} JS=${String(js.median).padStart(6)}ms  WASM=${String(wasm.median).padStart(6)}ms  speedup=${speedup}x  maxDiff=${parity.maxDiff}`
+        );
+      } else {
+        console.log(`${c.label.padEnd(36)} JS=${String(js.median).padStart(6)}ms`);
+      }
+    }
+
+    engine?.dispose();
   } finally {
     await server.close();
   }

@@ -8,8 +8,10 @@ import {
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
 import {
+  getSharedPixelWasmEngine,
   PixelWasmEngine,
   PIXEL_WASM_URL,
+  resetSharedPixelWasmEngineForTest,
 } from "@/lib/wasm/pixel-engine";
 import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
 
@@ -145,5 +147,43 @@ describe("Print FX deterministic baseline and Rust/WASM byte-for-byte parity", (
     } finally {
       client.dispose();
     }
+  });
+
+  it("recovers safely on disposed engines, malformed hex colors, invalid dimensions, and failed WASM fetches", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+
+    // Shorthand & malformed hex colors stay 100% consistent with TS hexToRgb
+    const src = makeDeterministicGradient(16, 16);
+    const funkyOpts: PrintFxOptions = {
+      ...BASE_PRINT_OPTIONS,
+      inkPrimaryHex: "#123",
+      inkSecondaryHex: "not-a-hex",
+      paperHex: "#fff",
+      mode: "risograph",
+    };
+    expect(engine.renderPrintFx(src, 16, 16, funkyOpts)).toEqual(
+      renderPrintFxRgba(src, 16, 16, funkyOpts)
+    );
+
+    // Zero or truncated buffer safely falls back instead of trapping WASM memory
+    expect(engine.renderPrintFx(new Uint8ClampedArray(0), 0, 0, BASE_PRINT_OPTIONS).length).toBe(0);
+    const truncated = new Uint8ClampedArray(4);
+    expect(engine.renderPrintFx(truncated, 4, 4, BASE_PRINT_OPTIONS)).toEqual(
+      renderPrintFxRgba(truncated, 4, 4, BASE_PRINT_OPTIONS)
+    );
+
+    // Disposed engine transparently falls back to pure-TS output
+    engine.dispose();
+    engine.dispose();
+    expect(engine.renderPrintFx(src, 16, 16, BASE_PRINT_OPTIONS)).toEqual(
+      renderPrintFxRgba(src, 16, 16, BASE_PRINT_OPTIONS)
+    );
+
+    // Failed URL fetch resolves cleanly to null without unhandled rejection
+    resetSharedPixelWasmEngineForTest();
+    const unavailable = await getSharedPixelWasmEngine("http://127.0.0.1:1/missing.wasm");
+    expect(unavailable).toBeNull();
+    resetSharedPixelWasmEngineForTest();
   });
 });
