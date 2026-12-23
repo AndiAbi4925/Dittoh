@@ -1,8 +1,12 @@
+import { buildDieCutStickerRgba } from "@/lib/image/diecut-outline";
 import {
   renderPrintFxRgba,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
-import { getSharedPixelWasmEngine } from "@/lib/wasm/pixel-engine";
+import {
+  getSharedPixelWasmEngine,
+  type DieCutWasmOptions,
+} from "@/lib/wasm/pixel-engine";
 
 export type PixelWorkerBackend = "wasm" | "js";
 
@@ -15,7 +19,16 @@ export interface PixelPrintFxRequest {
   options: PrintFxOptions;
 }
 
-export type PixelWorkerRequest = PixelPrintFxRequest;
+export interface PixelDieCutRequest {
+  id: number;
+  kind: "diecut";
+  rgbaBuffer: ArrayBuffer;
+  width: number;
+  height: number;
+  options: DieCutWasmOptions;
+}
+
+export type PixelWorkerRequest = PixelPrintFxRequest | PixelDieCutRequest;
 
 export type PixelWorkerResponse =
   | {
@@ -61,7 +74,15 @@ workerScope.onmessage = async (event: MessageEvent<PixelWorkerRequest>) => {
     let out: Uint8ClampedArray;
     let backend: PixelWorkerBackend;
 
-    if (engine) {
+    if (req.kind === "diecut") {
+      if (engine) {
+        out = engine.buildDieCutSticker(src, req.width, req.height, req.options);
+        backend = "wasm";
+      } else {
+        out = buildDieCutStickerRgba(src, req.width, req.height, req.options);
+        backend = "js";
+      }
+    } else if (engine) {
       out = engine.renderPrintFx(src, req.width, req.height, req.options);
       backend = "wasm";
     } else {

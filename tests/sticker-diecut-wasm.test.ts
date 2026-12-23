@@ -1,8 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildDieCutStickerRgba,
   computeAlphaDistanceField,
 } from "@/lib/image/diecut-outline";
+import { PixelWasmEngine, PIXEL_WASM_URL } from "@/lib/wasm/pixel-engine";
+import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
+
+const WASM_DISK_PATH = path.join(
+  process.cwd(),
+  "public",
+  PIXEL_WASM_URL.replace(/^\//, "")
+);
 
 function makeCutoutSilhouette(width: number, height: number): Uint8ClampedArray {
   const rgba = new Uint8ClampedArray(width * height * 4);
@@ -95,5 +105,56 @@ describe("Sticker die-cut 2D EDT baseline and boundary behavior", () => {
       edgeStrokeHex: "#18191b",
     });
     expect(out).toEqual(opaque);
+  });
+
+  it("matches TypeScript buildDieCutStickerRgba byte-for-byte in compiled Rust/WASM", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+
+    try {
+      const cases = [
+        { w: 53, h: 37, borderWidthPx: 10, borderHex: "#fbf8f3", edgeStrokeHex: "#18191b", alphaThreshold: 32 },
+        { w: 64, h: 64, borderWidthPx: 26, borderHex: "#d65530", edgeStrokeHex: undefined, alphaThreshold: 32 },
+        { w: 48, h: 48, borderWidthPx: 0, borderHex: "#fbf8f3", edgeStrokeHex: "#18191b", alphaThreshold: 32 },
+        { w: 31, h: 31, borderWidthPx: 12, borderHex: "#2b7cd3", edgeStrokeHex: "#1f1a14", alphaThreshold: 128 },
+      ];
+
+      for (const c of cases) {
+        const src = makeCutoutSilhouette(c.w, c.h);
+        const tsOut = buildDieCutStickerRgba(src, c.w, c.h, c);
+        const wasmOut = engine.buildDieCutSticker(src, c.w, c.h, c);
+        expect(wasmOut.length).toBe(tsOut.length);
+        expect(wasmOut).toEqual(tsOut);
+      }
+
+      // Empty transparent silhouette parity
+      const empty = new Uint8ClampedArray(20 * 20 * 4);
+      expect(
+        engine.buildDieCutSticker(empty, 20, 20, {
+          borderWidthPx: 14,
+          borderHex: "#fbf8f3",
+          edgeStrokeHex: "#18191b",
+        })
+      ).toEqual(empty);
+    } finally {
+      engine.dispose();
+    }
+  });
+
+  it("falls back cleanly to pure TypeScript in PixelWorkerClient.buildDieCutSticker when Workers are absent", async () => {
+    const client = new PixelWorkerClient();
+    try {
+      const src = makeCutoutSilhouette(28, 28);
+      const opts = {
+        borderWidthPx: 8,
+        borderHex: "#fbf8f3",
+        edgeStrokeHex: "#18191b",
+      };
+      const res = await client.buildDieCutSticker(src, 28, 28, opts);
+      expect(res.backend).toBe("js");
+      expect(res.rgba).toEqual(buildDieCutStickerRgba(src, 28, 28, opts));
+    } finally {
+      client.dispose();
+    }
   });
 });

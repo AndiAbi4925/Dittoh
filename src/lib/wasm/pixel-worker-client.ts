@@ -1,7 +1,9 @@
+import { buildDieCutStickerRgba } from "@/lib/image/diecut-outline";
 import {
   renderPrintFxRgba,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
+import type { DieCutWasmOptions } from "@/lib/wasm/pixel-engine";
 import type {
   PixelWorkerBackend,
   PixelWorkerRequest,
@@ -127,6 +129,44 @@ export class PixelWorkerClient {
         reject,
         fallback: () => ({
           rgba: renderPrintFxRgba(sourceRgba, width, height, options),
+          backend: "js",
+        }),
+      });
+      worker.postMessage(request, [request.rgbaBuffer]);
+    });
+  }
+
+  public async buildDieCutSticker(
+    sourceRgba: Uint8ClampedArray,
+    width: number,
+    height: number,
+    options: DieCutWasmOptions
+  ): Promise<PixelRenderResult> {
+    const worker = this.ensureWorker();
+    if (!worker) {
+      return {
+        rgba: buildDieCutStickerRgba(sourceRgba, width, height, options),
+        backend: "js",
+      };
+    }
+
+    const id = this.nextId++;
+    const copy = sourceRgba.slice();
+    const request: PixelWorkerRequest = {
+      id,
+      kind: "diecut",
+      rgbaBuffer: copy.buffer,
+      width,
+      height,
+      options,
+    };
+
+    return new Promise<PixelRenderResult>((resolve, reject) => {
+      this.pending.set(id, {
+        resolve,
+        reject,
+        fallback: () => ({
+          rgba: buildDieCutStickerRgba(sourceRgba, width, height, options),
           backend: "js",
         }),
       });

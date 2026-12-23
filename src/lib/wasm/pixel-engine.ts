@@ -1,9 +1,18 @@
 import { hexToRgb } from "@/lib/design/colour-engine";
+import { buildDieCutStickerRgba } from "@/lib/image/diecut-outline";
+import { parseHexToRgb } from "@/lib/media/colors";
 import {
   renderPrintFxRgba,
   type PrintFxMode,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
+
+export interface DieCutWasmOptions {
+  borderWidthPx: number;
+  borderHex: string;
+  edgeStrokeHex?: string;
+  alphaThreshold?: number;
+}
 
 export const PIXEL_WASM_URL = "/wasm/pixel/dittoh_pixel.wasm";
 export const EXPECTED_PIXEL_WASM_ABI = 1;
@@ -31,6 +40,17 @@ interface PixelWasmExports extends WebAssembly.Exports {
     sinA: number,
     useAngle: number
   ) => void;
+  build_diecut_sticker_rgba: (
+    srcPtr: number,
+    outPtr: number,
+    width: number,
+    height: number,
+    borderWidthPx: number,
+    borderRgb: number,
+    edgeRgb: number,
+    hasEdge: number,
+    alphaThreshold: number
+  ) => void;
 }
 
 const PRINT_FX_MODE_CODE: Record<PrintFxMode, number> = {
@@ -51,7 +71,8 @@ function isValidExports(exports: WebAssembly.Exports): exports is PixelWasmExpor
     typeof exports.wasm_abi_version === "function" &&
     typeof exports.wasm_alloc === "function" &&
     typeof exports.wasm_dealloc === "function" &&
-    typeof exports.render_print_fx_rgba === "function"
+    typeof exports.render_print_fx_rgba === "function" &&
+    typeof exports.build_diecut_sticker_rgba === "function"
   );
 }
 
@@ -223,6 +244,63 @@ export class PixelWasmEngine {
       useAngle ? Math.cos(rad) : 1,
       useAngle ? Math.sin(rad) : 0,
       useAngle ? 1 : 0
+    );
+
+    const outCopy = new Uint8ClampedArray(byteLen);
+    outCopy.set(
+      new Uint8Array(this.exports.memory.buffer, this.outPtr, byteLen)
+    );
+    return outCopy;
+  }
+
+  public buildDieCutSticker(
+    sourceRgba: Uint8ClampedArray,
+    width: number,
+    height: number,
+    options: DieCutWasmOptions
+  ): Uint8ClampedArray {
+    const safeW = Math.floor(width);
+    const safeH = Math.floor(height);
+    const byteLen = safeW * safeH * 4;
+
+    if (
+      this.disposed ||
+      safeW <= 0 ||
+      safeH <= 0 ||
+      !Number.isSafeInteger(byteLen) ||
+      sourceRgba.length < byteLen ||
+      !this.ensureScratchBuffers(byteLen)
+    ) {
+      return buildDieCutStickerRgba(sourceRgba, width, height, options);
+    }
+
+    const srcView = new Uint8Array(
+      this.exports.memory.buffer,
+      this.srcPtr,
+      byteLen
+    );
+    srcView.set(sourceRgba.subarray(0, byteLen));
+
+    const borderRgb = parseHexToRgb(options.borderHex) ?? {
+      r: 251,
+      g: 248,
+      b: 243,
+      a: 255,
+    };
+    const edgeRgb = options.edgeStrokeHex
+      ? parseHexToRgb(options.edgeStrokeHex)
+      : null;
+
+    this.exports.build_diecut_sticker_rgba(
+      this.srcPtr,
+      this.outPtr,
+      safeW,
+      safeH,
+      options.borderWidthPx,
+      packRgb(borderRgb.r, borderRgb.g, borderRgb.b),
+      edgeRgb ? packRgb(edgeRgb.r, edgeRgb.g, edgeRgb.b) : 0,
+      edgeRgb ? 1 : 0,
+      Math.max(0, Math.min(255, Math.round(options.alphaThreshold ?? 32)))
     );
 
     const outCopy = new Uint8ClampedArray(byteLen);
