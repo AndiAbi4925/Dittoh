@@ -1,5 +1,6 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
+pub mod diecut;
 pub mod print_fx;
 
 use std::alloc::{alloc, dealloc, Layout};
@@ -99,6 +100,56 @@ pub unsafe extern "C" fn render_print_fx_rgba(
         cos_a,
         sin_a,
         use_angle != 0,
+    );
+}
+
+/// FFI entry point for exact 2D Euclidean Distance Transform die-cut sticker borders.
+///
+/// # Safety
+/// `src_ptr` and `out_ptr` must be valid, non-overlapping allocations of at least
+/// `width * height * 4` bytes in WASM linear memory.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn build_diecut_sticker_rgba(
+    src_ptr: *const u8,
+    out_ptr: *mut u8,
+    width: u32,
+    height: u32,
+    border_width_px: f64,
+    border_rgb: u32,
+    edge_rgb: u32,
+    has_edge: u32,
+    alpha_threshold: u32,
+) {
+    let w = width as usize;
+    let h = height as usize;
+    let Some(byte_len) = w.checked_mul(h).and_then(|px| px.checked_mul(4)) else {
+        return;
+    };
+    if src_ptr.is_null() || out_ptr.is_null() || byte_len == 0 || byte_len > MAX_WASM_ALLOC_BYTES {
+        return;
+    }
+    // SAFETY: Caller allocated `src_ptr` and `out_ptr` for at least `byte_len` non-overlapping bytes.
+    let src = unsafe { std::slice::from_raw_parts(src_ptr, byte_len) };
+    // SAFETY: Caller allocated `out_ptr` exclusively for `byte_len` bytes.
+    let out = unsafe { std::slice::from_raw_parts_mut(out_ptr, byte_len) };
+
+    let border = unpack_rgb(border_rgb);
+    let edge = if has_edge != 0 {
+        Some(unpack_rgb(edge_rgb))
+    } else {
+        None
+    };
+
+    diecut::build_diecut_sticker_core(
+        src,
+        out,
+        w,
+        h,
+        border_width_px,
+        border,
+        edge,
+        alpha_threshold.min(255) as u8,
     );
 }
 
