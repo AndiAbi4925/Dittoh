@@ -14,6 +14,22 @@ export interface DieCutWasmOptions {
   alphaThreshold?: number;
 }
 
+export type AsciiSpatialDitherCode = 0 | 1 | 2 | 3;
+
+export interface AsciiSpatialMasksOptions {
+  columns: number;
+  rows: number;
+  isBraille: boolean;
+  alphaThreshold: number;
+  brightness: number;
+  contrast: number;
+  gamma: number;
+  darkBackground: boolean;
+  invert: boolean;
+  alphaSilhouetteFallback: boolean;
+  ditherCode: AsciiSpatialDitherCode;
+}
+
 export const PIXEL_WASM_URL = "/wasm/pixel/dittoh_pixel.wasm";
 export const EXPECTED_PIXEL_WASM_ABI = 1;
 export const MAX_WASM_PIXEL_BYTES = 64 * 1024 * 1024;
@@ -51,6 +67,24 @@ interface PixelWasmExports extends WebAssembly.Exports {
     hasEdge: number,
     alphaThreshold: number
   ) => void;
+  ascii_spatial_masks: (
+    srcPtr: number,
+    opaquePtr: number,
+    outMasksPtr: number,
+    srcWidth: number,
+    srcHeight: number,
+    columns: number,
+    rows: number,
+    isBraille: number,
+    alphaThreshold: number,
+    brightness: number,
+    contrast: number,
+    gamma: number,
+    darkBg: number,
+    invert: number,
+    alphaSilhouetteFallback: number,
+    ditherMode: number
+  ) => void;
 }
 
 const PRINT_FX_MODE_CODE: Record<PrintFxMode, number> = {
@@ -72,7 +106,8 @@ function isValidExports(exports: WebAssembly.Exports): exports is PixelWasmExpor
     typeof exports.wasm_alloc === "function" &&
     typeof exports.wasm_dealloc === "function" &&
     typeof exports.render_print_fx_rgba === "function" &&
-    typeof exports.build_diecut_sticker_rgba === "function"
+    typeof exports.build_diecut_sticker_rgba === "function" &&
+    typeof exports.ascii_spatial_masks === "function"
   );
 }
 
@@ -95,6 +130,9 @@ export class PixelWasmEngine {
   private bufferCap = 0;
   private srcPtr = 0;
   private outPtr = 0;
+  private auxCap = 0;
+  private auxInPtr = 0;
+  private auxOutPtr = 0;
   private disposed = false;
 
   private constructor(exports: PixelWasmExports) {
@@ -179,6 +217,45 @@ export class PixelWasmEngine {
     this.outPtr = nextOut;
     this.bufferCap = byteLen;
     return true;
+  }
+
+  private ensureAuxBuffers(byteLen: number): boolean {
+    if (this.disposed || byteLen <= 0 || byteLen > MAX_WASM_PIXEL_BYTES) {
+      return false;
+    }
+    if (
+      byteLen <= this.auxCap &&
+      this.auxInPtr !== 0 &&
+      this.auxOutPtr !== 0
+    ) {
+      return true;
+    }
+    this.releaseAuxBuffers();
+    const nextIn = this.exports.wasm_alloc(byteLen);
+    if (nextIn === 0) {
+      return false;
+    }
+    const nextOut = this.exports.wasm_alloc(byteLen);
+    if (nextOut === 0) {
+      this.exports.wasm_dealloc(nextIn, byteLen);
+      return false;
+    }
+    this.auxInPtr = nextIn;
+    this.auxOutPtr = nextOut;
+    this.auxCap = byteLen;
+    return true;
+  }
+
+  private releaseAuxBuffers(): void {
+    if (this.auxInPtr !== 0 && this.auxCap > 0) {
+      this.exports.wasm_dealloc(this.auxInPtr, this.auxCap);
+    }
+    if (this.auxOutPtr !== 0 && this.auxCap > 0) {
+      this.exports.wasm_dealloc(this.auxOutPtr, this.auxCap);
+    }
+    this.auxInPtr = 0;
+    this.auxOutPtr = 0;
+    this.auxCap = 0;
   }
 
   private releaseScratchBuffers(): void {
@@ -310,11 +387,74 @@ export class PixelWasmEngine {
     return outCopy;
   }
 
+  /**
+   * Computes Braille (2x4) or Quadrant (2x2) bitmasks via Rust/WASM.
+   * Returns null if dimensions or allocations cannot be handled so caller falls back to JS.
+   */
+  public computeAsciiSpatialMasks(
+    sourceRgba: Uint8ClampedArray,
+    srcWidth: number,
+    srcHeight: number,
+    cellOpaque: Uint8Array,
+    options: AsciiSpatialMasksOptions
+  ): Uint8Array | null {
+    const sw = Math.floor(srcWidth);
+    const sh = Math.floor(srcHeight);
+    const cols = Math.floor(options.columns);
+    const rows = Math.floor(options.rows);
+    const byteLen = sw * sh * 4;
+    const totalCells = cols * rows;
+
+    if (
+      this.disposed ||
+      sw <= 0 ||
+      sh <= 0 ||
+      cols <= 0 ||
+      rows <= 0 ||
+      !Number.isSafeInteger(byteLen) ||
+      !Number.isSafeInteger(totalCells) ||
+      sourceRgba.length < byteLen ||
+      cellOpaque.length < totalCells ||
+      !this.ensureScratchBuffers(byteLen) ||
+      !this.ensureAuxBuffers(totalCells)
+    ) {
+      return null;
+    }
+
+    const mem = new Uint8Array(this.exports.memory.buffer);
+    mem.set(sourceRgba.subarray(0, byteLen), this.srcPtr);
+    mem.set(cellOpaque.subarray(0, totalCells), this.auxInPtr);
+
+    this.exports.ascii_spatial_masks(
+      this.srcPtr,
+      this.auxInPtr,
+      this.auxOutPtr,
+      sw,
+      sh,
+      cols,
+      rows,
+      options.isBraille ? 1 : 0,
+      Math.max(0, Math.min(254, Math.round(options.alphaThreshold))),
+      options.brightness,
+      options.contrast,
+      options.gamma,
+      options.darkBackground ? 1 : 0,
+      options.invert ? 1 : 0,
+      options.alphaSilhouetteFallback ? 1 : 0,
+      options.ditherCode
+    );
+
+    const out = new Uint8Array(totalCells);
+    out.set(new Uint8Array(this.exports.memory.buffer, this.auxOutPtr, totalCells));
+    return out;
+  }
+
   public dispose(): void {
     if (this.disposed) {
       return;
     }
     this.releaseScratchBuffers();
+    this.releaseAuxBuffers();
     this.disposed = true;
   }
 }

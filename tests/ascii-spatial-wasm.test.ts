@@ -1,7 +1,23 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { convertRgbaToAsciiGrid } from "@/lib/ascii/engine";
 import { DEFAULT_ASCII_SETTINGS } from "@/lib/ascii/presets";
 import type { AsciiConversionSettings, AsciiDitherMode } from "@/lib/ascii/types";
+import { PixelWasmEngine, PIXEL_WASM_URL } from "@/lib/wasm/pixel-engine";
+
+const WASM_DISK_PATH = path.join(
+  process.cwd(),
+  "public",
+  PIXEL_WASM_URL.replace(/^\//, "")
+);
+
+const QUADRANT_CHARS = [
+  " ", "▘", "▝", "▀",
+  "▖", "▌", "▞", "▛",
+  "▗", "▚", "▐", "▜",
+  "▄", "▙", "▟", "█",
+];
 
 function makeTestPortrait(width: number, height: number, withCutout = false): Uint8ClampedArray {
   const rgba = new Uint8ClampedArray(width * height * 4);
@@ -82,5 +98,82 @@ describe("ASCII Braille 2x4 and Quadrants 2x2 spatial baseline behavior", () => 
     expect(grid.cellRgba[3]).toBe(0);
     const nonSpaceChars = grid.lines.join("").replace(/ /g, "").length;
     expect(nonSpaceChars).toBeGreaterThan(20);
+  });
+
+  it("matches TypeScript Braille 2x4 and Quadrants 2x2 character-for-character in compiled Rust/WASM", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+
+    try {
+      const src = makeTestPortrait(120, 90, false);
+      const cases: Array<{
+        presetId: "braille" | "quadrants";
+        ditherMode: AsciiDitherMode;
+        ditherCode: 0 | 1 | 2 | 3;
+        darkBg: boolean;
+        invert: boolean;
+        brightness: number;
+        contrast: number;
+        gamma: number;
+      }> = [
+        { presetId: "braille", ditherMode: "none", ditherCode: 0, darkBg: false, invert: false, brightness: 0, contrast: 0, gamma: 1 },
+        { presetId: "braille", ditherMode: "bayer-4x4", ditherCode: 1, darkBg: false, invert: false, brightness: 10, contrast: 20, gamma: 1.2 },
+        { presetId: "braille", ditherMode: "bayer-8x8", ditherCode: 2, darkBg: true, invert: true, brightness: -12, contrast: -15, gamma: 0.85 },
+        { presetId: "braille", ditherMode: "floyd-steinberg", ditherCode: 3, darkBg: false, invert: false, brightness: 0, contrast: 15, gamma: 1.0 },
+        { presetId: "quadrants", ditherMode: "bayer-4x4", ditherCode: 1, darkBg: true, invert: false, brightness: 5, contrast: 10, gamma: 1.1 },
+      ];
+
+      for (const c of cases) {
+        const settings: AsciiConversionSettings = {
+          ...DEFAULT_ASCII_SETTINGS,
+          presetId: c.presetId,
+          columns: 40,
+          ditherMode: c.ditherMode,
+          dithering: c.ditherMode !== "none",
+          colorMode: "custom",
+          customBackgroundHex: c.darkBg ? "#0a0a0a" : "#ffffff",
+          transparentBackground: false,
+          invert: c.invert,
+          brightness: c.brightness,
+          contrast: c.contrast,
+          gamma: c.gamma,
+        };
+        const tsGrid = convertRgbaToAsciiGrid(src, 120, 90, settings);
+        const opaque = new Uint8Array(tsGrid.columns * tsGrid.rows).fill(1);
+        const masks = engine.computeAsciiSpatialMasks(src, 120, 90, opaque, {
+          columns: tsGrid.columns,
+          rows: tsGrid.rows,
+          isBraille: c.presetId === "braille",
+          alphaThreshold: settings.alphaThreshold,
+          brightness: settings.brightness,
+          contrast: settings.contrast,
+          gamma: settings.gamma,
+          darkBackground: c.darkBg,
+          invert: c.invert,
+          alphaSilhouetteFallback: false,
+          ditherCode: c.ditherCode,
+        });
+
+        expect(masks).not.toBeNull();
+        const wasmLines: string[] = [];
+        for (let r = 0; r < tsGrid.rows; r += 1) {
+          let rowStr = "";
+          const off = r * tsGrid.columns;
+          for (let col = 0; col < tsGrid.columns; col += 1) {
+            const m = masks![off + col] ?? 0;
+            rowStr +=
+              c.presetId === "braille"
+                ? m === 0
+                  ? " "
+                  : String.fromCharCode(0x2800 + m)
+                : (QUADRANT_CHARS[m] ?? " ");
+          }
+          wasmLines.push(rowStr);
+        }
+        expect(wasmLines).toEqual(tsGrid.lines);
+      }
+    } finally {
+      engine.dispose();
+    }
   });
 });
