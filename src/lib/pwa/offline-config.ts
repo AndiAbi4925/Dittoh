@@ -1,4 +1,4 @@
-export const OFFLINE_SHELL_CACHE = "dittoh-shell-v21";
+export const OFFLINE_SHELL_CACHE = "dittoh-shell-v22";
 export const OFFLINE_WASM_CACHE = "dittoh-wasm-v1";
 
 export const OFFLINE_SHELL_ROUTES: readonly string[] = [
@@ -56,6 +56,7 @@ export const OFFLINE_CORE_ASSETS: readonly string[] = [
   "/pwa-icon-512.png",
   "/apple-touch-icon.png",
   "/wasm/pdf/pdf.worker.min.mjs",
+  "/wasm/pixel/dittoh_pixel.wasm",
 ] as const;
 
 /**

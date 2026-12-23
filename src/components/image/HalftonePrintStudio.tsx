@@ -23,10 +23,10 @@ import {
 } from "@/lib/media/canvas-export";
 import { runBatchImageZip } from "@/lib/image/batch-zip-export";
 import {
-  renderPrintFxRgba,
   type PrintFxMode,
   type PrintFxOptions,
 } from "@/lib/media/halftone-engine";
+import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
 import {
   PRINT_FX_VISUAL_PRESETS,
   getPrintFxPresetById,
@@ -51,6 +51,15 @@ export function HalftonePrintStudio() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const batchInputRef = useRef<HTMLInputElement | null>(null);
+  const pixelWorkerRef = useRef<PixelWorkerClient | null>(null);
+  const renderEpochRef = useRef<number>(0);
+
+  const getPixelWorker = (): PixelWorkerClient => {
+    if (!pixelWorkerRef.current) {
+      pixelWorkerRef.current = new PixelWorkerClient();
+    }
+    return pixelWorkerRef.current;
+  };
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [sourcePixels, setSourcePixels] = useState<{
     rgba: Uint8ClampedArray;
@@ -131,7 +140,12 @@ export function HalftonePrintStudio() {
             if (!ctx) return null;
             ctx.drawImage(bitmap, 0, 0, w, h);
             const raw = ctx.getImageData(0, 0, w, h);
-            const styled = renderPrintFxRgba(raw.data, w, h, options);
+            const { rgba: styled } = await getPixelWorker().renderPrintFx(
+              raw.data,
+              w,
+              h,
+              options
+            );
             ctx.putImageData(
               new ImageData(new Uint8ClampedArray(styled), w, h),
               0,
@@ -248,32 +262,61 @@ export function HalftonePrintStudio() {
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener(DITTOH_EXT_CUSTOM_EVENT, onExtCapture);
+      pixelWorkerRef.current?.dispose();
+      pixelWorkerRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !sourcePixels) return;
-    canvas.width = sourcePixels.width;
-    canvas.height = sourcePixels.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
 
-    const rendered = renderPrintFxRgba(
-      sourcePixels.rgba,
-      sourcePixels.width,
-      sourcePixels.height,
-      options
-    );
-    ctx.putImageData(
-      new ImageData(
-        new Uint8ClampedArray(rendered),
+    const epoch = ++renderEpochRef.current;
+    let cancelled = false;
+
+    void getPixelWorker()
+      .renderPrintFx(
+        sourcePixels.rgba,
         sourcePixels.width,
-        sourcePixels.height
-      ),
-      0,
-      0
-    );
+        sourcePixels.height,
+        options
+      )
+      .then(({ rgba: rendered }) => {
+        if (cancelled || renderEpochRef.current !== epoch) {
+          return;
+        }
+        const activeCanvas = canvasRef.current;
+        if (!activeCanvas) {
+          return;
+        }
+        if (
+          activeCanvas.width !== sourcePixels.width ||
+          activeCanvas.height !== sourcePixels.height
+        ) {
+          activeCanvas.width = sourcePixels.width;
+          activeCanvas.height = sourcePixels.height;
+        }
+        const ctx = activeCanvas.getContext("2d");
+        if (!ctx) {
+          return;
+        }
+        ctx.putImageData(
+          new ImageData(
+            new Uint8ClampedArray(rendered),
+            sourcePixels.width,
+            sourcePixels.height
+          ),
+          0,
+          0
+        );
+      })
+      .catch(() => {
+        // Ignore superseded renders cancelled on unmount.
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [sourcePixels, options]);
 
   const handleDownload = async () => {
