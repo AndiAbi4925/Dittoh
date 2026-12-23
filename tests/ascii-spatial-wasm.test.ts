@@ -176,4 +176,36 @@ describe("ASCII Braille 2x4 and Quadrants 2x2 spatial baseline behavior", () => 
       engine.dispose();
     }
   });
+
+  it("integrates seamlessly through convertRgbaToAsciiGrid accelerator hook including transparent cutouts", async () => {
+    const bytes = fs.readFileSync(WASM_DISK_PATH);
+    const engine = await PixelWasmEngine.fromBytes(bytes);
+
+    try {
+      const cutout = makeTestPortrait(120, 90, true);
+      for (const presetId of ["braille", "quadrants"] as const) {
+        const settings: AsciiConversionSettings = {
+          ...DEFAULT_ASCII_SETTINGS,
+          presetId,
+          columns: 48,
+          transparentBackground: true,
+          ditherMode: "bayer-4x4",
+          brightness: 4,
+          contrast: 12,
+          gamma: 1.05,
+        };
+        const tsGrid = convertRgbaToAsciiGrid(cutout, 120, 90, settings);
+        const wasmGrid = convertRgbaToAsciiGrid(cutout, 120, 90, settings, engine);
+
+        expect(wasmGrid.columns).toBe(tsGrid.columns);
+        expect(wasmGrid.rows).toBe(tsGrid.rows);
+        expect(wasmGrid.lines).toEqual(tsGrid.lines);
+        expect(wasmGrid.cellRgba).toEqual(tsGrid.cellRgba);
+        expect(wasmGrid.backgroundColorHex).toBe(tsGrid.backgroundColorHex);
+        expect(wasmGrid.defaultForegroundHex).toBe(tsGrid.defaultForegroundHex);
+      }
+    } finally {
+      engine.dispose();
+    }
+  });
 });

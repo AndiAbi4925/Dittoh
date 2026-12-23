@@ -1,5 +1,6 @@
 import { convertRgbaToAsciiGrid } from "@/lib/ascii/engine";
 import type { AsciiConversionSettings } from "@/lib/ascii/types";
+import { getSharedPixelWasmEngine } from "@/lib/wasm/pixel-engine";
 
 export interface AsciiWorkerRequest {
   id: number;
@@ -46,12 +47,22 @@ function toOwnedBuffer(bytes: Uint8ClampedArray): ArrayBuffer {
   return bytes.slice().buffer;
 }
 
-workerScope.onmessage = (event: MessageEvent<AsciiWorkerRequest>) => {
+workerScope.onmessage = async (event: MessageEvent<AsciiWorkerRequest>) => {
   const { id, rgbaBuffer, width, height, settings } = event.data;
 
   try {
     const rgba = new Uint8ClampedArray(rgbaBuffer);
-    const grid = convertRgbaToAsciiGrid(rgba, width, height, settings);
+    const accelerator =
+      settings.presetId === "braille" || settings.presetId === "quadrants"
+        ? await getSharedPixelWasmEngine()
+        : null;
+    const grid = convertRgbaToAsciiGrid(
+      rgba,
+      width,
+      height,
+      settings,
+      accelerator
+    );
     const ownedCellBuffer = toOwnedBuffer(grid.cellRgba);
 
     workerScope.postMessage(
