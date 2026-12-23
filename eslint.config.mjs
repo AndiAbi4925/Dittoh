@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "src/generated/**",
     "public/wasm/**",
+    "crates/**",
     "next-env.d.ts",
   ]),
 ]);

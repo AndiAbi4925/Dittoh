@@ -28,7 +28,14 @@ import {
   resolveInitialStickerPreset,
   toStickerVisualRailItems,
 } from "@/lib/image/sticker-presets";
-import { renderStickerToCanvas } from "@/lib/image/sticker-renderer";
+import {
+  buildDieCutLayerAsync,
+  computeStickerWorkSize,
+  getDieCutLayerCacheKey,
+  renderStickerToCanvas,
+  renderStickerToCanvasAsync,
+} from "@/lib/image/sticker-renderer";
+import { PixelWorkerClient } from "@/lib/wasm/pixel-worker-client";
 import { runBatchImageZip } from "@/lib/image/batch-zip-export";
 import {
   DEFAULT_STICKER_CONFIG,
@@ -80,6 +87,24 @@ export function StickerCutterStudio() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const batchInputRef = useRef<HTMLInputElement | null>(null);
   const processorRef = useRef<LocalWorkerProcessor | null>(null);
+  const pixelWorkerRef = useRef<PixelWorkerClient | null>(null);
+  const dieCutCacheRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
+  const previewEpochRef = useRef<number>(0);
+
+  const getPixelWorker = useCallback((): PixelWorkerClient => {
+    if (!pixelWorkerRef.current) {
+      pixelWorkerRef.current = new PixelWorkerClient();
+    }
+    return pixelWorkerRef.current;
+  }, []);
+
+  const clearDieCutCache = useCallback(() => {
+    if (dieCutCacheRef.current) {
+      dieCutCacheRef.current.canvas.width = 0;
+      dieCutCacheRef.current.canvas.height = 0;
+      dieCutCacheRef.current = null;
+    }
+  }, []);
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
     initialPreset.id
@@ -119,24 +144,30 @@ export function StickerCutterStudio() {
   }, []);
 
   const buildTransparentExportCanvas = useCallback(
-    (tier: ExportQualityTier): HTMLCanvasElement | null => {
+    async (tier: ExportQualityTier): Promise<HTMLCanvasElement | null> => {
       const source = sourceCanvasRef.current;
       if (!source) return null;
       const out = document.createElement("canvas");
       const baseSize = Math.min(1440, qualityTierToMaxEdge(tier));
-      renderStickerToCanvas(out, source, config, {
-        includeBackdrop: false,
-        outputSizePx: baseSize,
-      });
+      await renderStickerToCanvasAsync(
+        out,
+        source,
+        config,
+        {
+          includeBackdrop: false,
+          outputSizePx: baseSize,
+        },
+        getPixelWorker()
+      );
       return out;
     },
-    [config]
+    [config, getPixelWorker]
   );
 
   const handleDownloadPng = useCallback(async () => {
     setIsExporting(true);
     try {
-      const canvas = buildTransparentExportCanvas(exportQuality);
+      const canvas = await buildTransparentExportCanvas(exportQuality);
       if (!canvas) return;
       const blob = await canvasToPngBlob(canvas, exportQuality);
       canvas.width = 0;
@@ -155,7 +186,7 @@ export function StickerCutterStudio() {
   }, [buildTransparentExportCanvas, config.mode, exportQuality, sourceName]);
 
   const handleCopyPng = useCallback(async () => {
-    const canvas = buildTransparentExportCanvas("HD");
+    const canvas = await buildTransparentExportCanvas("HD");
     if (!canvas) return;
     const ok = await copyCanvasToClipboard(canvas);
     canvas.width = 0;
@@ -175,7 +206,17 @@ export function StickerCutterStudio() {
     setIsRecording(true);
     setStatusMessage("Recording 2.2s animated sticker drop clip (WebM)...");
     const recCanvas = document.createElement("canvas");
+    let recDieCutLayer: HTMLCanvasElement | null = null;
     try {
+      if (config.mode === "die-cut") {
+        const { workSize } = computeStickerWorkSize(config, 720);
+        recDieCutLayer = await buildDieCutLayerAsync(
+          source,
+          workSize,
+          config,
+          getPixelWorker()
+        );
+      }
       const { blob } = await recordAnimatedCanvasVideo({
         canvas: recCanvas,
         durationMs: 2200,
@@ -185,6 +226,7 @@ export function StickerCutterStudio() {
             includeBackdrop: true,
             outputSizePx: 720,
             animationPhase01: progress01,
+            precomputedBaseLayer: recDieCutLayer,
           });
         },
       });
@@ -199,18 +241,25 @@ export function StickerCutterStudio() {
         err instanceof Error ? err.message : "Could not record WebM clip."
       );
     } finally {
+      if (recDieCutLayer) {
+        recDieCutLayer.width = 0;
+        recDieCutLayer.height = 0;
+      }
       recCanvas.width = 0;
       recCanvas.height = 0;
       setIsRecording(false);
     }
-  }, [config, isRecording, sourceName]);
+  }, [config, getPixelWorker, isRecording, sourceName]);
 
   useEffect(() => {
     return () => {
       processorRef.current?.dispose();
       processorRef.current = null;
+      pixelWorkerRef.current?.dispose();
+      pixelWorkerRef.current = null;
+      clearDieCutCache();
     };
-  }, []);
+  }, [clearDieCutCache]);
 
   const handleRemoveBackground = useCallback(async () => {
     if (!uploadedFile || isRemovingBg) {
@@ -271,10 +320,16 @@ export function StickerCutterStudio() {
     if (!source) return [];
     const out = document.createElement("canvas");
     try {
-      renderStickerToCanvas(out, source, config, {
-        includeBackdrop: false,
-        outputSizePx: 1600,
-      });
+      await renderStickerToCanvasAsync(
+        out,
+        source,
+        config,
+        {
+          includeBackdrop: false,
+          outputSizePx: 1600,
+        },
+        getPixelWorker()
+      );
       const blob = await canvasToPngBlob(out, "2K");
       if (!blob) return [];
       const stem = sanitizePdfStem(sourceName || "dittoh-sticker");
@@ -283,7 +338,7 @@ export function StickerCutterStudio() {
       out.width = 0;
       out.height = 0;
     }
-  }, [config, sourceName]);
+  }, [config, getPixelWorker, sourceName]);
 
   const handleBatchCutZip = useCallback(
     async (fileList: FileList | null) => {
@@ -302,10 +357,16 @@ export function StickerCutterStudio() {
             bitmap.close();
             const outCanvas = document.createElement("canvas");
             try {
-              renderStickerToCanvas(outCanvas, srcCanvas, config, {
-                includeBackdrop: false,
-                outputSizePx: qualityTierToMaxEdge(exportQuality),
-              });
+              await renderStickerToCanvasAsync(
+                outCanvas,
+                srcCanvas,
+                config,
+                {
+                  includeBackdrop: false,
+                  outputSizePx: qualityTierToMaxEdge(exportQuality),
+                },
+                getPixelWorker()
+              );
               return await canvasToPngBlob(outCanvas, exportQuality);
             } finally {
               srcCanvas.width = 0;
@@ -332,7 +393,7 @@ export function StickerCutterStudio() {
         setIsBatching(false);
       }
     },
-    [config, exportQuality]
+    [config, exportQuality, getPixelWorker]
   );
 
   const handleExportSpecPdf = useCallback(
@@ -342,10 +403,16 @@ export function StickerCutterStudio() {
       setIsPressingPdf(true);
       const out = document.createElement("canvas");
       try {
-        renderStickerToCanvas(out, source, config, {
-          includeBackdrop: true,
-          outputSizePx: 1400,
-        });
+        await renderStickerToCanvasAsync(
+          out,
+          source,
+          config,
+          {
+            includeBackdrop: true,
+            outputSizePx: 1400,
+          },
+          getPixelWorker()
+        );
         const pngBytes = await canvasToSpecSheetPngBytes(out);
         const bytes = await downloadSpecSheetPdf(
           {
@@ -384,7 +451,7 @@ export function StickerCutterStudio() {
         setIsPressingPdf(false);
       }
     },
-    [config, sourceName]
+    [config, getPixelWorker, sourceName]
   );
 
   const patchConfig = useCallback((partial: Partial<StickerConfig>) => {
@@ -482,32 +549,80 @@ export function StickerCutterStudio() {
       return;
     }
 
-    if (!isAnimating) {
-      renderStickerToCanvas(canvas, source, config, {
-        includeBackdrop: true,
-        outputSizePx: 880,
-      });
-      return;
-    }
-
+    const epoch = ++previewEpochRef.current;
+    let cancelled = false;
     let rafId = 0;
-    const start = performance.now();
-    const duration = 1800;
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const phase01 = (elapsed % duration) / duration;
-      renderStickerToCanvas(canvas, source, config, {
-        includeBackdrop: true,
-        outputSizePx: 880,
-        animationPhase01: phase01,
-      });
+    const startPreview = async () => {
+      let cachedLayer: HTMLCanvasElement | null = null;
+      if (config.mode === "die-cut") {
+        const { workSize } = computeStickerWorkSize(config, 880);
+        const cacheKey = getDieCutLayerCacheKey(sourceEpoch, workSize, config);
+        if (dieCutCacheRef.current?.key === cacheKey) {
+          cachedLayer = dieCutCacheRef.current.canvas;
+        } else {
+          const built = await buildDieCutLayerAsync(
+            source,
+            workSize,
+            config,
+            getPixelWorker()
+          );
+          if (cancelled || previewEpochRef.current !== epoch) {
+            built.width = 0;
+            built.height = 0;
+            return;
+          }
+          clearDieCutCache();
+          dieCutCacheRef.current = { key: cacheKey, canvas: built };
+          cachedLayer = built;
+        }
+      }
+
+      if (cancelled || previewEpochRef.current !== epoch) {
+        return;
+      }
+
+      if (!isAnimating) {
+        renderStickerToCanvas(canvas, source, config, {
+          includeBackdrop: true,
+          outputSizePx: 880,
+          precomputedBaseLayer: cachedLayer,
+        });
+        return;
+      }
+
+      const start = performance.now();
+      const duration = 1800;
+
+      const tick = (now: number) => {
+        if (cancelled) {
+          return;
+        }
+        const elapsed = now - start;
+        const phase01 = (elapsed % duration) / duration;
+        renderStickerToCanvas(canvas, source, config, {
+          includeBackdrop: true,
+          outputSizePx: 880,
+          animationPhase01: phase01,
+          precomputedBaseLayer: cachedLayer,
+        });
+        rafId = window.requestAnimationFrame(tick);
+      };
+
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [config, isAnimating, sourceEpoch]);
+    void startPreview().catch(() => {
+      // Ignore renders superseded during rapid dial drags or unmount.
+    });
+
+    return () => {
+      cancelled = true;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [clearDieCutCache, config, getPixelWorker, isAnimating, sourceEpoch]);
 
   return (
     <StudioShell

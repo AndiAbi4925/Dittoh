@@ -1,5 +1,5 @@
 /* Dittoh Offline-First Service Worker */
-const SHELL_CACHE = "dittoh-shell-v21";
+const SHELL_CACHE = "dittoh-shell-v22";
 const WASM_CACHE = "dittoh-wasm-v1";
 
 const SHELL_ROUTES = [
@@ -57,6 +57,7 @@ const CORE_ASSETS = [
   "/pwa-icon-512.png",
   "/apple-touch-icon.png",
   "/wasm/pdf/pdf.worker.min.mjs",
+  "/wasm/pixel/dittoh_pixel.wasm",
 ];
 
 const WASM_PACK_ASSETS = [

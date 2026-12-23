@@ -30,6 +30,20 @@ function clampByte(v: number): number {
   return Math.max(0, Math.min(255, Math.round(v)));
 }
 
+/**
+ * Deterministic SplitMix32 hash mapped to [0, 1).
+ * Uses 32-bit unsigned integer arithmetic so JS fallback and Rust/WASM
+ * produce bit-identical tactile paper grain and stipple distributions
+ * without slow transcendental trig calls.
+ */
+export function deterministicHash01(seed: number): number {
+  let x = (seed + 0x9e3779b9) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  return x / 4294967296;
+}
+
 function applyContrast01(lum01: number, contrast: number): number {
   const factor = 1 + contrast / 50;
   return Math.max(0, Math.min(1, (lum01 - 0.5) * factor + 0.5));
@@ -139,9 +153,9 @@ export function renderPrintFxRgba(
     for (let y = 0; y < height; y += scale) {
       for (let x = 0; x < width; x += scale) {
         const lum = applyContrast01(lumaAt(sourceRgba, width, x, y), options.contrast);
-        const h1 = Math.sin((x + 17) * 127.1 + (y + 31) * 311.7) * 43758.5453;
-        const h2 = Math.sin((x + 53) * 269.5 + (y + 11) * 183.3) * 24634.6345;
-        const hash = ((h1 - Math.floor(h1)) + (h2 - Math.floor(h2))) * 0.5;
+        const seed1 = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) >>> 0;
+        const seed2 = (seed1 ^ 0x27d4eb2d) >>> 0;
+        const hash = (deterministicHash01(seed1) + deterministicHash01(seed2)) * 0.5;
         if (1 - lum > hash) {
           const maxY = Math.min(height, y + scale);
           const maxX = Math.min(width, x + scale);
@@ -259,12 +273,14 @@ export function renderPrintFxRgba(
     }
   }
 
-  // Deterministic subtle tactile paper grain
+  // Deterministic subtle tactile paper grain (bit-identical between TS and Rust/WASM)
   if (options.grainAmount > 0) {
     const amp = Math.min(40, options.grainAmount * 0.4);
-    for (let i = 0; i < out.length; i += 4) {
-      const seed = Math.sin(i * 12.9898) * 43758.5453;
-      const noise = ((seed - Math.floor(seed)) - 0.5) * 2 * amp;
+    const scaleNoise = 2 * amp;
+    const totalPixels = width * height;
+    for (let px = 0; px < totalPixels; px++) {
+      const noise = Math.round((deterministicHash01(px) - 0.5) * scaleNoise);
+      const i = px * 4;
       out[i] = clampByte((out[i] ?? 0) + noise);
       out[i + 1] = clampByte((out[i + 1] ?? 0) + noise);
       out[i + 2] = clampByte((out[i + 2] ?? 0) + noise);

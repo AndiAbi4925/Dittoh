@@ -9,6 +9,20 @@ import type {
   AsciiGridResult,
 } from "@/lib/ascii/types";
 import { normalizeHexColor, parseHexToRgb } from "@/lib/media/colors";
+import type {
+  AsciiSpatialDitherCode,
+  AsciiSpatialMasksOptions,
+} from "@/lib/wasm/pixel-engine";
+
+export interface AsciiSpatialAccelerator {
+  computeAsciiSpatialMasks(
+    sourceRgba: Uint8ClampedArray,
+    srcWidth: number,
+    srcHeight: number,
+    cellOpaque: Uint8Array,
+    options: AsciiSpatialMasksOptions
+  ): Uint8Array | null;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -169,7 +183,8 @@ export function convertRgbaToAsciiGrid(
   rgba: Uint8ClampedArray,
   srcWidth: number,
   srcHeight: number,
-  settings: AsciiConversionSettings
+  settings: AsciiConversionSettings,
+  accelerator?: AsciiSpatialAccelerator | null
 ): AsciiGridResult {
   const startedAt =
     typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -407,75 +422,129 @@ export function convertRgbaToAsciiGrid(
     const subRows = isBraille ? 4 : 2;
     const subCols = 2;
 
-    for (let row = 0; row < rows; row += 1) {
-      const rowChars = new Array<string>(columns);
-      for (let col = 0; col < columns; col += 1) {
-        const flatIdx = row * columns + col;
-        const cellIdx = flatIdx * 4;
-        if (!cellOpaque[flatIdx]) {
-          rowChars[col] = " ";
-          cellRgba[cellIdx + 3] = 0;
-          continue;
+    const ditherCode: AsciiSpatialDitherCode =
+      ditherMode === "bayer-4x4"
+        ? 1
+        : ditherMode === "bayer-8x8"
+          ? 2
+          : useErrorDiffusion
+            ? 3
+            : 0;
+
+    const wasmMasks = accelerator
+      ? accelerator.computeAsciiSpatialMasks(
+          rgba,
+          srcWidth,
+          srcHeight,
+          cellOpaque,
+          {
+            columns,
+            rows,
+            isBraille,
+            alphaThreshold,
+            brightness: settings.brightness,
+            contrast: settings.contrast,
+            gamma: settings.gamma,
+            darkBackground,
+            invert: settings.invert,
+            alphaSilhouetteFallback: useAlphaSilhouetteFallback,
+            ditherCode,
+          }
+        )
+      : null;
+
+    if (wasmMasks) {
+      for (let row = 0; row < rows; row += 1) {
+        const rowChars = new Array<string>(columns);
+        for (let col = 0; col < columns; col += 1) {
+          const flatIdx = row * columns + col;
+          const cellIdx = flatIdx * 4;
+          if (!cellOpaque[flatIdx]) {
+            rowChars[col] = " ";
+            cellRgba[cellIdx + 3] = 0;
+            continue;
+          }
+          const mask = wasmMasks[flatIdx] ?? 0;
+          rowChars[col] = isBraille
+            ? mask === 0
+              ? " "
+              : String.fromCharCode(0x2800 + mask)
+            : QUADRANT_CHARS[mask] ?? " ";
+          assignCellColor(cellIdx, flatIdx, cellAdjustedLum[flatIdx] ?? 0);
         }
+        lines[row] = rowChars.join("");
+      }
+    } else {
+      for (let row = 0; row < rows; row += 1) {
+        const rowChars = new Array<string>(columns);
+        for (let col = 0; col < columns; col += 1) {
+          const flatIdx = row * columns + col;
+          const cellIdx = flatIdx * 4;
+          if (!cellOpaque[flatIdx]) {
+            rowChars[col] = " ";
+            cellRgba[cellIdx + 3] = 0;
+            continue;
+          }
 
-        let mask = 0;
-        const baseX = col * cellWidth;
-        const baseY = row * cellHeight;
-        const subW = cellWidth / subCols;
-        const subH = cellHeight / subRows;
+          let mask = 0;
+          const baseX = col * cellWidth;
+          const baseY = row * cellHeight;
+          const subW = cellWidth / subCols;
+          const subH = cellHeight / subRows;
 
-        for (let sy = 0; sy < subRows; sy += 1) {
-          for (let sx = 0; sx < subCols; sx += 1) {
-            const sub = sampleSubRegionLuminance(
-              rgba,
-              srcWidth,
-              srcHeight,
-              baseX + sx * subW,
-              baseY + sy * subH,
-              baseX + (sx + 1) * subW,
-              baseY + (sy + 1) * subH,
-              alphaThreshold,
-              settings.brightness,
-              settings.contrast,
-              settings.gamma
-            );
-            if (!sub.opaque) {
-              continue;
-            }
-            let density = darkBackground ? sub.lum : 1 - sub.lum;
-            if (settings.invert) {
-              density = 1 - density;
-            }
-            if (useAlphaSilhouetteFallback) {
-              density = 1 - density;
-            }
-            const thresholdBias = useOrderedDither
-              ? orderedDitherOffset(ditherMode, row * subRows + sy, col * subCols + sx) *
-                0.75
-              : useErrorDiffusion
-                ? orderedDitherOffset("bayer-4x4", row * subRows + sy, col * subCols + sx) *
-                  0.65
-                : 0;
+          for (let sy = 0; sy < subRows; sy += 1) {
+            for (let sx = 0; sx < subCols; sx += 1) {
+              const sub = sampleSubRegionLuminance(
+                rgba,
+                srcWidth,
+                srcHeight,
+                baseX + sx * subW,
+                baseY + sy * subH,
+                baseX + (sx + 1) * subW,
+                baseY + (sy + 1) * subH,
+                alphaThreshold,
+                settings.brightness,
+                settings.contrast,
+                settings.gamma
+              );
+              if (!sub.opaque) {
+                continue;
+              }
+              let density = darkBackground ? sub.lum : 1 - sub.lum;
+              if (settings.invert) {
+                density = 1 - density;
+              }
+              if (useAlphaSilhouetteFallback) {
+                density = 1 - density;
+              }
+              const thresholdBias = useOrderedDither
+                ? orderedDitherOffset(ditherMode, row * subRows + sy, col * subCols + sx) *
+                  0.75
+                : useErrorDiffusion
+                  ? orderedDitherOffset("bayer-4x4", row * subRows + sy, col * subCols + sx) *
+                    0.65
+                  : 0;
 
-            if (density + thresholdBias >= 0.5) {
-              if (isBraille) {
-                mask |= BRAILLE_BITS[sy]?.[sx] ?? 0;
-              } else {
-                mask |= 1 << (sy * 2 + sx);
+              if (density + thresholdBias >= 0.5) {
+                if (isBraille) {
+                  mask |= BRAILLE_BITS[sy]?.[sx] ?? 0;
+                } else {
+                  mask |= 1 << (sy * 2 + sx);
+                }
               }
             }
           }
+
+          rowChars[col] = isBraille
+            ? mask === 0
+              ? " "
+              : String.fromCharCode(0x2800 + mask)
+            : QUADRANT_CHARS[mask] ?? " ";
+
+          assignCellColor(cellIdx, flatIdx, cellAdjustedLum[flatIdx] ?? 0);
         }
-
-        rowChars[col] = isBraille
-          ? mask === 0
-            ? " "
-            : String.fromCharCode(0x2800 + mask)
-          : QUADRANT_CHARS[mask] ?? " ";
-
-        assignCellColor(cellIdx, flatIdx, cellAdjustedLum[flatIdx] ?? 0);
+        lines[row] = rowChars.join("");
       }
-      lines[row] = rowChars.join("");
     }
   } else if (settings.presetId === "edge") {
     const lumAt = (r: number, c: number): number => {
